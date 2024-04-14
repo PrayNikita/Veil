@@ -6,9 +6,7 @@ on:
           description: 'Upload to CI channel'
           required: false
           type: boolean
-  pull_request:
-    branches: ["dev"]
-
+          
 jobs:
   job_armv8:
     runs-on: macos-latest
