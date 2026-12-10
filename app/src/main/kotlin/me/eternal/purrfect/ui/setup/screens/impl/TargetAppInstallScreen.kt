@@ -292,7 +292,30 @@ open class TargetAppInstallScreen(
         suspend fun setProgress(value: Float) = withContext(Dispatchers.Main) { progress = value }
         suspend fun setDownloadedReleaseTag(value: String?) = withContext(Dispatchers.Main) { downloadedReleaseTag = value }
 
+        fun resolveCacheDir(): File? = listOfNotNull(
+            context.activity?.externalCacheDir,
+            context.androidContext.externalCacheDir,
+            context.androidContext.cacheDir
+        ).firstOrNull { it.exists() || it.mkdirs() }
+
+        fun copyBundledTargetApk(target: SetupInstallTarget): File? {
+            val assetPath = when (target.targetApp) {
+                TargetApp.SNAPCHAT -> "snapchat/snapchat.apk"
+                else -> return null
+            }
+            val cacheDir = resolveCacheDir() ?: return null
+            val outputFile = File(cacheDir, "snapchat-bundled.apk")
+            if (outputFile.exists() && outputFile.length() > 0L) return outputFile
+            return runCatching {
+                context.androidContext.assets.open(assetPath).use { input ->
+                    outputFile.outputStream().use { output -> input.copyTo(output) }
+                }
+                outputFile
+            }.getOrNull()
+        }
+
         suspend fun downloadTargetFromAutoPatchServer(target: SetupInstallTarget): File? = withContext(Dispatchers.IO) {
+            copyBundledTargetApk(target)?.let { return@withContext it }
             val latestApk = autoPatchServer.fetchLatestApk(target.targetApp) ?: return@withContext null
             if (target.targetApp == TargetApp.REDDIT) {
                 setDownloadedReleaseTag(latestApk.tagName)
@@ -307,11 +330,7 @@ open class TargetAppInstallScreen(
 
             okHttpClient.newCall(Request.Builder().url(latestApk.downloadUrl).build()).execute().use { response ->
                 if (!response.isSuccessful) return@withContext null
-                val cacheDir = listOfNotNull(
-                    context.activity?.externalCacheDir,
-                    context.androidContext.externalCacheDir,
-                    context.androidContext.cacheDir
-                ).firstOrNull { it.exists() || it.mkdirs() } ?: return@withContext null
+                val cacheDir = resolveCacheDir() ?: return@withContext null
                 val outputFile = File(cacheDir, latestApk.apkName)
                 if (outputFile.parentFile?.exists() == false && outputFile.parentFile?.mkdirs() == false) {
                     return@withContext null

@@ -35,7 +35,7 @@ class FeatureManager(
     }
 
     private fun register(vararg featureList: Feature) {
-        if (context.bridgeClient.getDebugProp("disable_feature_loading") == "true") {
+        if (context.bridgeClient.getDebugProp("disable_feature_loading") == "true" || context.debugFlag("nofeatures")) {
             context.log.warn("Feature loading is disabled")
             return
         }

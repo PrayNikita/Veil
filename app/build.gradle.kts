@@ -132,6 +132,9 @@ android {
         compose = true
         buildConfig = true
     }
+    androidResources {
+        noCompress += "apk"
+    }
     signingConfigs {
         create("release") {
             storeFile = File(System.getProperty("user.home"), ".android/purrfect-release.keystore")

@@ -9,7 +9,7 @@ class SnapClassCache (
     val snapShimsUUID by lazy { runCatching { classLoader.loadClass("com.snapchat.client.shims.UUID") }.getOrNull() }
     val snapManager by lazy { findClass("com.snapchat.client.messaging.SnapManager\$CppProxy") }
     val conversationManager by lazy { findClass("com.snapchat.client.messaging.ConversationManager\$CppProxy") }
-    val presenceSession by lazy { findClass("com.snapchat.talkcorev3.PresenceSession\$CppProxy") }
+    val presenceSession: Class<*>? by lazy { runCatching { findClass("com.snapchat.talkcorev3.PresenceSession\$CppProxy") }.getOrNull() }
     val message by lazy { findClass("com.snapchat.client.messaging.Message") }
     val messageUpdateEnum by lazy { findClass("com.snapchat.client.messaging.MessageUpdate") }
     val serverMessageIdentifier by lazy { findClass("com.snapchat.client.messaging.ServerMessageIdentifier") }

@@ -25,3 +25,9 @@ replay_pid*.log
 .vs
 _reference*
 _archive*
+
+# Large binaries / target APKs (GitHub 100MB file limit) - never commit
+/app/src/main/assets/snapchat/
+*.apk
+*.aab
+*.idsig
