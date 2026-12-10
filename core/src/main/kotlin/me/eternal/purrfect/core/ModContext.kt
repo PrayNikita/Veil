@@ -79,6 +79,31 @@ class ModContext(
     var isMainActivityPaused = true
     var disablePlugin = false
 
+    private val debugFlagCache = HashMap<String, Boolean>()
+
+    fun debugFlag(name: String): Boolean = debugFlagCache.getOrPut(name) {
+        val key = "debug.purrfect.$name"
+        val prop = runCatching {
+            val cls = Class.forName("android.os.SystemProperties")
+            val get = cls.getMethod("get", String::class.java, String::class.java)
+            (get.invoke(null, key, "") as? String).orEmpty()
+        }.getOrDefault("")
+        val exec = if (prop.isEmpty()) runCatching {
+            ProcessBuilder("getprop", key).redirectErrorStream(true).start()
+                .inputStream.bufferedReader().readText().trim()
+        }.getOrDefault("") else ""
+        val file = listOf(
+            "/storage/emulated/0/Android/data/com.snapchat.android/files/pf_$name",
+            "/storage/emulated/0/Android/data/me.eternal.purrfect/files/pf_$name",
+            "/sdcard/Android/data/com.snapchat.android/files/pf_$name",
+            "/sdcard/Android/data/me.eternal.purrfect/files/pf_$name"
+        ).firstOrNull { runCatching { java.io.File(it).exists() }.getOrDefault(false) }
+        val value = prop == "1" || prop.equals("true", true) ||
+            exec == "1" || exec.equals("true", true) || file != null
+        android.util.Log.w("PurrfectDebug", "[$name] prop='$prop' exec='$exec' file=$file => $value")
+        value
+    }
+
     fun <T : Feature> feature(featureClass: KClass<T>): T {
         return features.get(featureClass)!!
     }

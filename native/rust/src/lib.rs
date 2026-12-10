@@ -153,13 +153,40 @@ extern "system" fn setChecksums(mut env: JNIEnv, _class: JClass, checksums_json:
     *CHECKSUMS.lock().unwrap() = checksums;
 }
 
+fn debug_prop(name: &str) -> bool {
+    extern "C" {
+        fn __system_property_get(
+            name: *const std::os::raw::c_char,
+            value: *mut std::os::raw::c_char,
+        ) -> std::os::raw::c_int;
+    }
+    let key = match std::ffi::CString::new(format!("debug.purrfect.{}", name)) {
+        Ok(key) => key,
+        Err(_) => return false,
+    };
+    let mut buf = [0 as std::os::raw::c_char; 92];
+    let len = unsafe { __system_property_get(key.as_ptr(), buf.as_mut_ptr()) };
+    if len <= 0 {
+        return false;
+    }
+    let value = unsafe { std::ffi::CStr::from_ptr(buf.as_ptr()) }
+        .to_string_lossy()
+        .to_string();
+    value == "1" || value.eq_ignore_ascii_case("true")
+}
+
 extern "system" fn pre_init(_env: JNIEnv, _class: JObject) {
     debug!("Pre init");
-    for (name, init) in [
-        ("linker_hook", linker_hook::init as fn()),
-        ("custom_font_hook", custom_font_hook::init as fn()),
-        ("fstat_hook", fstat_hook::init as fn()),
+    let skip_all = debug_prop("nohooks");
+    for (name, prop, init) in [
+        ("linker_hook", "nolinker", linker_hook::init as fn()),
+        ("custom_font_hook", "nofont", custom_font_hook::init as fn()),
+        ("fstat_hook", "nofstat", fstat_hook::init as fn()),
     ] {
+        if skip_all || debug_prop(prop) {
+            info!("pre_init: skipping {} (debug prop)", name);
+            continue;
+        }
         if let Err(error) = std::panic::catch_unwind(init) {
             error!("{} init failed: {:?}", name, error);
         }
@@ -191,24 +218,44 @@ extern "system" fn init(mut env: JNIEnv, _class: JObject, signature_cache: JStri
 
     let mut threads: Vec<std::thread::JoinHandle<()>> = Vec::new();
 
+    let skip_all = debug_prop("nohooks");
+
     macro_rules! async_init {
-        ($(($name:expr, $f:expr)),* $(,)?) => {
+        ($(($name:expr, $prop:expr, $f:expr)),* $(,)?) => {
             $(
-                threads.push(std::thread::spawn(move || {
-                    if let Err(error) = std::panic::catch_unwind(|| { $f; }) {
-                        error!("{} init failed: {:?}", $name, error);
-                    }
-                }));
+                if skip_all || debug_prop($prop) {
+                    info!("init: skipping {} (debug prop)", $name);
+                } else {
+                    threads.push(std::thread::spawn(move || {
+                        if let Err(error) = std::panic::catch_unwind(|| { $f; }) {
+                            error!("{} init failed: {:?}", $name, error);
+                        }
+                    }));
+                }
             )*
         };
     }
 
     async_init!(
-        ("duplex_hook", duplex_hook::init()),
-        ("unary_call_hook", unary_call_hook::init()),
-        ("valdi_hook", valdi_hook::init()),
-        ("sqlite_hook", sqlite_hook::init())
+        ("duplex_hook", "noduplex", duplex_hook::init()),
+        ("valdi_hook", "novaldi", valdi_hook::init()),
+        ("sqlite_hook", "nosqlite", sqlite_hook::init())
     );
+
+    // The native unary_call hook corrupts Snapchat's content-manager dependency
+    // injection on newer clients (null deref in ContentManagerDependencyInjection_init).
+    // Unary request interception is still provided by the Java-level hook on
+    // UnifiedGrpcService.unaryCall, so this native hook is disabled unless explicitly
+    // enabled via `setprop debug.purrfect.enablenativeunary 1`.
+    if skip_all || debug_prop("nounary") || !debug_prop("enablenativeunary") {
+        info!("init: skipping unary_call_hook (disabled by default)");
+    } else {
+        threads.push(std::thread::spawn(move || {
+            if let Err(error) = std::panic::catch_unwind(|| { unary_call_hook::init(); }) {
+                error!("unary_call_hook init failed: {:?}", error);
+            }
+        }));
+    }
     
     threads.into_iter().for_each(|t| {
         if let Err(error) = t.join() {

@@ -151,17 +151,23 @@ class Messaging : Feature("Messaging") {
         }
 
         defer {
-            arrayOf("activate", "deactivate", "processTypingActivity").forEach { hook ->
-                context.classCache.presenceSession.hook(hook, HookStage.BEFORE, {
-                    shouldHideBitmojiPresence(stealthMode)
-                }) {
-                    it.setResult(null)
+            context.classCache.presenceSession?.let { presenceSession ->
+                arrayOf("activate", "deactivate", "processTypingActivity").forEach { hookName ->
+                    runCatching {
+                        presenceSession.hook(hookName, HookStage.BEFORE, {
+                            shouldHideBitmojiPresence(stealthMode)
+                        }) {
+                            it.setResult(null)
+                        }
+                    }
+                }
+
+                runCatching {
+                    presenceSession.hook("startPeeking", HookStage.BEFORE, {
+                        shouldHidePeek(stealthMode)
+                    }) { it.setResult(null) }
                 }
             }
-
-            context.classCache.presenceSession.hook("startPeeking", HookStage.BEFORE, {
-                shouldHidePeek(stealthMode)
-            }) { it.setResult(null) }
 
             context.classCache.conversationManager.hook("sendTypingNotification", HookStage.BEFORE, {
                 shouldHideTyping(stealthMode, hideTypingIndicator)

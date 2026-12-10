@@ -186,7 +186,7 @@ class Purrfect {
 
             reloadConfig()
             installAndroid9ValdiBindGuard()
-            initNative()
+            if (!debugFlag("nohooks")) initNative()
             initWidgetListener()
             scope.launch(Dispatchers.IO) {
                 translation.userLocale = getConfigLocale()
