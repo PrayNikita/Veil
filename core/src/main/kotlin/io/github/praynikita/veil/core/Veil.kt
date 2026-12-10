@@ -115,7 +115,7 @@ class Veil {
                     buildString {
                         append("Snapchat timed out while trying to connect to Veil\n\n")
                         append("Make sure you:\n")
-                        append(" - Have installed the latest Veil version (https://github.com/particle-box/Veil)\n")
+                        append(" - Have installed the latest Veil version (https://github.com/PrayNikita/Veil)\n")
                         append(" - Disabled battery optimizations\n")
                         append(" - Excluded Veil and Snapchat in HideMyApplist")
                     },

@@ -706,7 +706,7 @@ fun HomeRootSection.AphelionHomeView(
                         }
                         OutlinedButton(
                             modifier = Modifier.weight(1f).height(44.dp),
-                            onClick = { haptic.performHapticFeedback(HapticFeedbackType.LongPress); androidContext.openLink("https://github.com/particle-box/Veil", context.translation["toast_open_link_failed"]) },
+                            onClick = { haptic.performHapticFeedback(HapticFeedbackType.LongPress); androidContext.openLink("https://github.com/PrayNikita/Veil", context.translation["toast_open_link_failed"]) },
                             border = BorderStroke(1.dp, if (skin.id == "AETHER") skin.glowPrimary.copy(alpha = 0.45f) else (if (skin.isDark) LocalVeilSkin.current.textPrimary else Color.Black).copy(alpha = 0.35f)),
                             colors = ButtonDefaults.outlinedButtonColors(contentColor = skin.textPrimary),
                             contentPadding = PaddingValues(horizontal = 12.dp)
@@ -719,7 +719,7 @@ fun HomeRootSection.AphelionHomeView(
                         }
                         ExternalLinkIcon(
                             imageVector = ImageVector.vectorResource(id = R.drawable.ic_telegram),
-                            onClick = { haptic.performHapticFeedback(HapticFeedbackType.LongPress); androidContext.openLink("https://t.me/veilsnap_official", context.translation["toast_open_link_failed"]) },
+                            onClick = { haptic.performHapticFeedback(HapticFeedbackType.LongPress); androidContext.openLink("https://github.com/PrayNikita/Veil", context.translation["toast_open_link_failed"]) },
                             tint = skin.textPrimary, containerColor = skin.cardOverlayColor.copy(alpha = 0.6f),
                             haptic = haptic
                         )
