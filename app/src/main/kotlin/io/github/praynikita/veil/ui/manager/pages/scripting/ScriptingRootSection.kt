@@ -545,7 +545,7 @@ class ScriptingRootSection : Routes.Route() {
                 onManageRepos = { routes.navController.navigate("manage_repos") },
                 onDocs = {
                     context.androidContext.openLink(
-                        "https://github.com/particle-box/Veil/wiki/Scripting",
+                        "https://github.com/PrayNikita/Veil/wiki/Scripting",
                         context.translation["toast_open_link_failed"]
                     )
                 },

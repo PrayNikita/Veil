@@ -182,7 +182,7 @@ fun ScriptCatalog(root: ScriptingRootSection) {
                     Button(
                         onClick = {
                             context.androidContext.openLink(
-                                "https://github.com/particle-box/Veil/blob/dev/app/src/main/kotlin/io/github/praynikita/veil/ui/manager/pages/scripting/ScriptRepos.md", 
+                                "https://github.com/PrayNikita/Veil/blob/dev/app/src/main/kotlin/io/github/praynikita/veil/ui/manager/pages/scripting/ScriptRepos.md", 
                                 context.translation["toast_open_link_failed"]
                             )
                         },

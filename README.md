@@ -1,7 +1,7 @@
 <div align="center">
 
 <div align="center">
-  <img src="https://github.com/PrayNikita/Veil/raw/branch/whatsapp/banner.jpg" alt="Veil" width="100%"/>
+  <img src="https://github.com/PrayNikita/Veil/raw/main/banner.jpg" alt="Veil" width="100%"/>
 </div>
 
 
@@ -14,7 +14,7 @@
 
 [![Release](https://img.shields.io/badge/Release-Veil-cba6f7?style=for-the-badge&labelColor=1e1e2e)](https://github.com/PrayNikita/Veil/releases/latest)
 [![Downloads](https://img.shields.io/badge/Downloads-Veil-f5bde6?style=for-the-badge&labelColor=1e1e2e)](https://github.com/PrayNikita/Veil/releases)
-[![License](https://img.shields.io/badge/License-GPL_3.0-f5a97f?style=for-the-badge&labelColor=1e1e2e)](https://github.com/PrayNikita/Veil/src/branch/whatsapp/LICENSE)
+[![License](https://img.shields.io/badge/License-GPL_3.0-f5a97f?style=for-the-badge&labelColor=1e1e2e)](https://github.com/PrayNikita/Veil/blob/main/LICENSE)
 
 [Installation](#installation) • [Features](#features) • [Build](#build-from-source) • [Community](#community)
 
@@ -26,7 +26,7 @@
 
 ## Overview
 
-Veil is built on the foundation of SnapEnhance, pushing boundaries with innovative features and a refined user experience. This isn't just another fork; it's a complete reimagining of what's possible.
+Veil is a fork of the Purrfect project, which is itself built on the foundation of SnapEnhance, pushing boundaries with innovative features and a refined user experience. This isn't just another fork; it's a complete reimagining of what's possible.
 
 We're committed to active development, bringing you powerful tools that actually matter. Every feature is designed with real users in mind, not just for the sake of adding to a feature list.
 
@@ -235,8 +235,8 @@ Just download and install Veil from [here](https://github.com/PrayNikita/Veil/re
 
 Questions? Ideas? Found a bug? Our community is active and responsive.
 
-**[Telegram Channel](https://github.com/PrayNikita/Veil)** : Announcements, discussions, and support
-**For the discussions group link, refer to the description of the channel!**
+**[GitHub Repository](https://github.com/PrayNikita/Veil)** : Releases, announcements, and source
+**[Issues](https://github.com/PrayNikita/Veil/issues)** : Bug reports and feature requests
 
 <br>
 
@@ -251,7 +251,6 @@ We welcome contributions from developers who share our vision. Whether it's code
 ### 1) Fork
 
 1. Fork this repository on GitHub.
-```
 
 ### 2) Generate a Release Keystore (Certificate)
 

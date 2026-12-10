@@ -763,7 +763,7 @@ class RemoteSideContext(
             .setRequiredNetworkType(NetworkType.CONNECTED)
             .build()
         val inputData = Data.Builder()
-            .putString("announcements_url", "https://raw.githubusercontent.com/particle-box/Veil/dev/announcements.txt")
+            .putString("announcements_url", "https://raw.githubusercontent.com/PrayNikita/Veil/dev/announcements.txt")
             .putString("announcements_fallback_url", "https://raw.githubusercontent.com/curious-freak/Veil/dev/announcements.txt")
             .putString("channel_name", "Announcements")
             .putString("channel_description", "Notifications for Veil announcements")

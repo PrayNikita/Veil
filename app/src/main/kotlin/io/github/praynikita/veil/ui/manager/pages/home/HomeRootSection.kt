@@ -167,21 +167,21 @@ class HomeRootSection : Routes.Route() {
 
     internal val changelogClient by lazy { OkHttpClient() }
     internal val changelogStableUrls = listOf(
-        "https://raw.githubusercontent.com/particle-box/Veil/dev/changelogs-stable.txt",
+        "https://raw.githubusercontent.com/PrayNikita/Veil/dev/changelogs-stable.txt",
         "https://raw.githubusercontent.com/curious-freak/Veil/dev/changelogs-stable.txt",
     )
     internal val changelogPrereleaseUrls = listOf(
-        "https://raw.githubusercontent.com/particle-box/Veil/dev/changelogs-prerelease.txt",
+        "https://raw.githubusercontent.com/PrayNikita/Veil/dev/changelogs-prerelease.txt",
         "https://raw.githubusercontent.com/curious-freak/Veil/dev/changelogs-prerelease.txt",
     )
     internal val announcementsUrls = listOf(
-        "https://raw.githubusercontent.com/particle-box/Veil/dev/announcements.txt",
+        "https://raw.githubusercontent.com/PrayNikita/Veil/dev/announcements.txt",
         "https://raw.githubusercontent.com/curious-freak/Veil/dev/announcements.txt",
     )
     internal val changelogStableUrl = changelogStableUrls.first()
     internal val changelogPrereleaseUrl = changelogPrereleaseUrls.first()
     internal val announcementsUrl = announcementsUrls.first()
-    internal val veilRepositoryUrl = "https://github.com/particle-box/Veil"
+    internal val veilRepositoryUrl = "https://github.com/PrayNikita/Veil"
     internal val veilFallbackRepositoryUrl = "https://github.com/curious-freak/Veil"
 
     internal suspend fun fetchTextWithFallback(urls: List<String>): String = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {

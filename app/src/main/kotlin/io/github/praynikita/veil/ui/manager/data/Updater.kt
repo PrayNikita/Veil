@@ -31,7 +31,7 @@ object Updater {
         val fullName: String = "$owner/$name"
     }
 
-    private const val DEFAULT_VEIL_REPOSITORY = "particle-box/Veil"
+    private const val DEFAULT_VEIL_REPOSITORY = "PrayNikita/Veil"
     private val veilRepositories = listOf(
         GithubRepository("particle-box", "Veil"),
         GithubRepository("curious-freak", "Veil"),
