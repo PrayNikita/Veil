@@ -28,7 +28,7 @@
 
 ## v1.7.0
 - Features:
-- Implemented "PurrfectSnap AI" (tq ΞTΞRNAL)
+- Implemented "VeilSnap AI" (tq ΞTΞRNAL)
 - Implemented app intro showcase (tq ΞTΞRNAL)
 - Implemented "Spoof follower count" (tq <RSR/>)
 - Implemented Social Tab sorting by Streak Length (tq Javalsta)
@@ -262,7 +262,7 @@
 
 ## v1.5.3
 - New: Mark as Seen Mode(Limit per run[Custom] or Complete Queue)
-- Fix: PurrfectSnap crash if you try to open any dialog setting through in-app overlay
+- Fix: VeilSnap crash if you try to open any dialog setting through in-app overlay
 - New: Translucent Dialogs & refreshed animation
 - Fix: Adjusted Snap Preview Location
 
@@ -330,7 +330,7 @@
 - Fix: Snap Downloading issue for some devices
 - New: Story Snap Batch Download(tq to <RSR/>)
 - New: Aphelion Theme!(tq to ᴋᴀʟᴀᴅɪɴ)
-- Fix: Monochrome icon of PurrfectSnap(tq to ᴋᴀʟᴀᴅɪɴ)
+- Fix: Monochrome icon of VeilSnap(tq to ᴋᴀʟᴀᴅɪɴ)
 
 ## v1.3.9
 - Fix: Improve ads & metrics blocking
@@ -343,7 +343,7 @@
 - Fix: Video playback rate slider mobility
 - New: Redesign Convert Message dialog
 - Fix: Media File Picker issues
-- Fix: REQUEST_NOT_SUCCESSFUL issues while updating PurrfectSnap for some devices
+- Fix: REQUEST_NOT_SUCCESSFUL issues while updating VeilSnap for some devices
 
 ## v1.3.6
 - Fix: Crash issues for some devices
@@ -376,11 +376,11 @@
 - New: Bulk Manage Friend Requests(tq to <RSR/>)
 - Fix: Bulk Action Progress Dialogs(tq to <RSR/>)
 - Fix: Audio note send override(tq to <RSR/>)
-- Fix: Improve PurrAura Active indicator(tq to <RSR/>)
+- Fix: Improve VeilAura Active indicator(tq to <RSR/>)
 - Fix: Prevent Story Rewatch(tq to Brandon)
 - Fix: Location search(tq to Brandon)
 - Fix: story download & decryption(tq to Hazelnut)
-- New: Add confirmation dialogs for Reset PurrfectSnap option
+- New: Add confirmation dialogs for Reset VeilSnap option
 - New: Google Maps Integration(tq to Brandon)
 - Fix: support more translation keys
 - Fix: several inconsistencies
@@ -401,7 +401,7 @@
 - Fix: weird Search bar behaviour in overlay
 - New: wrong architecture detector
 - Fix: Arabic Translation(tq to <RSR/>)
-- New: Fresh look of PurrAura Indicator(tq to <RSR/>)
+- New: Fresh look of VeilAura Indicator(tq to <RSR/>)
 - Fix: no such directory auto patcher
 - New: Auto Mapper for Manage Friend List(tq to <RSR/>)
 - Fix: remove audio note duration & transcription(tq to <RSR/>)

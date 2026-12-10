@@ -1,11 +1,11 @@
 - New: Bulk Manage Friend Requests(tq to RSR)
 - Fix: Bulk Action Progress Dialogs(tq to RSR)
 - Fix: Audio note send override(tq to RSR)
-- Fix: Improve PurrAura Active indicator(tq to RSR)
+- Fix: Improve VeilAura Active indicator(tq to RSR)
 - Fix: Prevent Story Rewatch(tq to Brandon)
 - Fix: Location search(tq to Brandon)
 - Fix: story download & decryption(tq to Hazelnut)
-- New: Add confirmation dialogs for Reset Purrfect option
+- New: Add confirmation dialogs for Reset Veil option
 - New: Google Maps Integration(tq to Brandon)
 - Fix: support more translation keys
 - Fix: several inconsistencies

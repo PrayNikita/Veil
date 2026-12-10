@@ -122,7 +122,7 @@ dependencyResolutionManagement {
 
 
 
-rootProject.name = "Purrfect"
+rootProject.name = "Veil"
 include(":common")
 include(":core")
 include(":valdi")

@@ -58,7 +58,7 @@
             android:value="true" />
         <meta-data
             android:name="xposeddescription"
-            android:value="Purrfect" />
+            android:value="Veil" />
         <meta-data
             android:name="xposedminversion"
             android:value="93" />
@@ -78,7 +78,7 @@
             android:exported="true"
             android:foregroundServiceType="dataSync">
             <intent-filter>
-                <action android:name="me.eternal.purrfect.action.INSTAGRAM_DOWNLOAD_SAVE" />
+                <action android:name="io.github.praynikita.veil.action.INSTAGRAM_DOWNLOAD_SAVE" />
             </intent-filter>
         </service>
         <activity
@@ -124,75 +124,75 @@
             android:name=".reddit.RedditConfigBroadcastReceiver"
             android:exported="true">
             <intent-filter>
-                <action android:name="me.eternal.purrfect.action.REDDIT_CONFIG_REQUEST" />
+                <action android:name="io.github.praynikita.veil.action.REDDIT_CONFIG_REQUEST" />
             </intent-filter>
         </receiver>
         <receiver
             android:name=".bridge.RedditLogReceiver"
             android:exported="true">
             <intent-filter>
-                <action android:name="me.eternal.purrfect.REDDIT_LOG" />
+                <action android:name="io.github.praynikita.veil.REDDIT_LOG" />
             </intent-filter>
         </receiver>
         <receiver
             android:name=".whatsapp.WhatsAppConfigBroadcastReceiver"
             android:exported="true">
             <intent-filter>
-                <action android:name="me.eternal.purrfect.action.WHATSAPP_CONFIG_REQUEST" />
+                <action android:name="io.github.praynikita.veil.action.WHATSAPP_CONFIG_REQUEST" />
             </intent-filter>
         </receiver>
         <receiver
             android:name=".whatsapp.WhatsAppUiElementCaptureReceiver"
             android:exported="true">
             <intent-filter>
-                <action android:name="me.eternal.purrfect.action.WHATSAPP_UI_ELEMENT_CAPTURED" />
+                <action android:name="io.github.praynikita.veil.action.WHATSAPP_UI_ELEMENT_CAPTURED" />
             </intent-filter>
         </receiver>
         <receiver
             android:name=".bridge.WhatsAppLogReceiver"
             android:exported="true">
             <intent-filter>
-                <action android:name="me.eternal.purrfect.WHATSAPP_LOG" />
+                <action android:name="io.github.praynikita.veil.WHATSAPP_LOG" />
             </intent-filter>
         </receiver>
         <receiver
             android:name=".instagram.InstagramDexKitScanReceiver"
             android:exported="true">
             <intent-filter>
-                <action android:name="me.eternal.purrfect.action.INSTAGRAM_DEXKIT_SCAN" />
+                <action android:name="io.github.praynikita.veil.action.INSTAGRAM_DEXKIT_SCAN" />
             </intent-filter>
         </receiver>
         <receiver
             android:name=".instagram.InstagramConfigBroadcastReceiver"
             android:exported="true">
             <intent-filter>
-                <action android:name="me.eternal.purrfect.action.INSTAGRAM_CONFIG_REQUEST" />
+                <action android:name="io.github.praynikita.veil.action.INSTAGRAM_CONFIG_REQUEST" />
             </intent-filter>
         </receiver>
         <receiver
             android:name=".instagram.InstagramFeatureUpdateReceiver"
             android:exported="true">
             <intent-filter>
-                <action android:name="me.eternal.purrfect.action.INSTAGRAM_FEATURE_PREF_UPDATE" />
+                <action android:name="io.github.praynikita.veil.action.INSTAGRAM_FEATURE_PREF_UPDATE" />
             </intent-filter>
         </receiver>
         <receiver
             android:name=".instagram.InstagramUiElementCaptureReceiver"
             android:exported="true">
             <intent-filter>
-                <action android:name="me.eternal.purrfect.action.INSTAGRAM_UI_ELEMENT_CAPTURED" />
+                <action android:name="io.github.praynikita.veil.action.INSTAGRAM_UI_ELEMENT_CAPTURED" />
             </intent-filter>
         </receiver>
         <receiver
             android:name=".bridge.InstagramLogReceiver"
             android:exported="true">
             <intent-filter>
-                <action android:name="me.eternal.purrfect.INSTAGRAM_LOG" />
+                <action android:name="io.github.praynikita.veil.INSTAGRAM_LOG" />
             </intent-filter>
         </receiver>
         <provider
             android:name="androidx.core.content.FileProvider"
-            android:authorities="me.eternal.purrfect.fileprovider"
+            android:authorities="io.github.praynikita.veil.fileprovider"
             android:exported="false"
             android:grantUriPermissions="true">
             <meta-data
@@ -201,19 +201,19 @@
         </provider>
         <provider
             android:name=".reddit.RedditConfigProvider"
-            android:authorities="me.eternal.purrfect.reddit.config"
+            android:authorities="io.github.praynikita.veil.reddit.config"
             android:exported="true" />
         <provider
             android:name=".whatsapp.WhatsAppConfigProvider"
-            android:authorities="me.eternal.purrfect.whatsapp.config"
+            android:authorities="io.github.praynikita.veil.whatsapp.config"
             android:exported="true" />
         <provider
             android:name=".instagram.InstagramConfigProvider"
-            android:authorities="me.eternal.purrfect.instagram.config"
+            android:authorities="io.github.praynikita.veil.instagram.config"
             android:exported="true" />
         <provider
             android:name=".instagram.InstagramEmojiFontProvider"
-            android:authorities="me.eternal.purrfect.instagram.emoji"
+            android:authorities="io.github.praynikita.veil.instagram.emoji"
             android:exported="true"
             android:grantUriPermissions="true" />
     </application>

@@ -1,0 +1,16 @@
+package io.github.praynikita.veil.core.ui.menu
+
+import android.view.View
+import android.view.ViewGroup
+import io.github.praynikita.veil.core.ModContext
+import io.github.praynikita.veil.core.event.events.impl.AddViewEvent
+
+abstract class AbstractMenu {
+    lateinit var menuViewInjector: MenuViewInjector
+    lateinit var context: ModContext
+
+    open fun inject(parent: ViewGroup, view: View, viewConsumer: (View) -> Unit) {}
+    open fun onViewAdded(event: AddViewEvent) {}
+
+    open fun init() {}
+}
