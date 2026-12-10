@@ -94,12 +94,12 @@ fun File.toUnixLikePath(): String = absolutePath.replace("\\", "/")
 // In this environment, WSL doesn't mount all Windows drives (e.g. /mnt/d may be missing).
 // When using WSL's bash.exe, stage sources into a C:-backed scratch directory outside the repo.
 val buildScratchRoot = File(
-    (findProperty("purrfectBuildScratchDir") as? String)?.takeIf { it.isNotBlank() }
-        ?: System.getenv("PURRFECT_BUILD_SCRATCH_DIR")?.takeIf { it.isNotBlank() }
+    (findProperty("veilBuildScratchDir") as? String)?.takeIf { it.isNotBlank() }
+        ?: System.getenv("VEIL_BUILD_SCRATCH_DIR")?.takeIf { it.isNotBlank() }
         ?: File(rootProject.projectDir.parentFile ?: rootProject.projectDir, "testing-insta").absolutePath
 ).apply { mkdirs() }
-val wslStagingDir = File(buildScratchRoot, "purrfect-wsl-native").apply { mkdirs() }
-val nativeTmpDir = File(buildScratchRoot, "purrfect-native-tmp").apply { mkdirs() }
+val wslStagingDir = File(buildScratchRoot, "veil-wsl-native").apply { mkdirs() }
+val nativeTmpDir = File(buildScratchRoot, "veil-native-tmp").apply { mkdirs() }
 val nativeNdkTmpDir = File(nativeTmpDir, "ndk").apply { mkdirs() }
 val nativeOmvllPluginTmpDir = File(nativeTmpDir, "omvll-plugin").apply { mkdirs() }
 val nativeShellTmpDir = File(nativeTmpDir, "tmp").apply { mkdirs() }
@@ -286,8 +286,8 @@ val syncTasks = cargoTargets.mapIndexed { index, target ->
     tasks.register("syncNative${target.taskSuffix}") {
         dependsOn(cargoTask)
         val outputLibName = nativeLibFileName
-        val wslCandidate = File(wslStagingDir, "native/rust/target/${target.triple}/release/libpurrfect.so")
-        val localCandidate = layout.projectDirectory.file("rust/target/${target.triple}/release/libpurrfect.so").asFile
+        val wslCandidate = File(wslStagingDir, "native/rust/target/${target.triple}/release/libveil.so")
+        val localCandidate = layout.projectDirectory.file("rust/target/${target.triple}/release/libveil.so").asFile
         val outputDir = layout.buildDirectory.dir("rustJniLibs/android/${target.abi}")
         inputs.property("outputLibName", outputLibName)
         inputs.files(wslCandidate, localCandidate)
@@ -312,7 +312,7 @@ val syncTasks = cargoTargets.mapIndexed { index, target ->
             project.copy {
                 from(sourceFile)
                 into(abiDir)
-                rename { "libpurrfect.so" }
+                rename { "libveil.so" }
             }
 
             val file = File(abiDir, outputLibName)
@@ -345,7 +345,7 @@ val generateChecksumsFile = tasks.register("generateChecksumsFile") {
         checksumsFile.parentFile.mkdirs()
         checksumsFile.writeText(
             """
-            package me.eternal.purrfect.nativelib
+            package io.github.praynikita.veil.nativelib
 
             object Checksums {
                 val checksums = mapOf(

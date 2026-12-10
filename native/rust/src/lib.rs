@@ -45,7 +45,7 @@ pub extern "system" fn JNI_OnLoad(_vm: JavaVM, _: *mut c_void) -> jint {
     android_logger::init_once(
         Config::default()
         .with_max_level(LevelFilter::Debug)
-        .with_tag("PurrfectNative")
+        .with_tag("VeilNative")
     );
     
     info!("JNI_OnLoad called");
@@ -60,7 +60,7 @@ pub extern "system" fn JNI_OnLoad(_vm: JavaVM, _: *mut c_void) -> jint {
 
     let mut env = _vm.get_env().expect("Failed to get JNIEnv");
 
-    let native_lib_class = env.find_class("me/eternal/purrfect/nativelib/NativeLib").expect("NativeLib class not found");
+    let native_lib_class = env.find_class("io/github/praynikita/veil/nativelib/NativeLib").expect("NativeLib class not found");
 
     env.register_native_methods(
         native_lib_class,
@@ -77,7 +77,7 @@ pub extern "system" fn JNI_OnLoad(_vm: JavaVM, _: *mut c_void) -> jint {
             },
             NativeMethod {
                 name: "loadConfig".into(),
-                sig: "(Lme/eternal/purrfect/nativelib/NativeConfig;)V".into(),
+                sig: "(Lio/github/praynikita/veil/nativelib/NativeConfig;)V".into(),
                 fn_ptr: config::load_config as *mut c_void,
             },
             NativeMethod {
@@ -97,12 +97,12 @@ pub extern "system" fn JNI_OnLoad(_vm: JavaVM, _: *mut c_void) -> jint {
             },
             NativeMethod {
                 name: "evaluateEndpointNative".into(),
-                sig: "(Ljava/lang/String;Ljava/lang/String;ZLme/eternal/purrfect/nativelib/NativeDecision;)V".into(),
+                sig: "(Ljava/lang/String;Ljava/lang/String;ZLio/github/praynikita/veil/nativelib/NativeDecision;)V".into(),
                 fn_ptr: evaluateEndpoint as *mut c_void,
             },
             NativeMethod {
                 name: "evaluateNetworkRequestNative".into(),
-                sig: "(Ljava/lang/String;Lme/eternal/purrfect/nativelib/NativeDecision;)V".into(),
+                sig: "(Ljava/lang/String;Lio/github/praynikita/veil/nativelib/NativeDecision;)V".into(),
                 fn_ptr: evaluateNetworkRequest as *mut c_void,
             },
             NativeMethod {
@@ -112,12 +112,12 @@ pub extern "system" fn JNI_OnLoad(_vm: JavaVM, _: *mut c_void) -> jint {
             },
             NativeMethod {
                 name: "evaluateAuthContextNative".into(),
-                sig: "(Ljava/lang/String;ZLme/eternal/purrfect/nativelib/NativeDecision;)V".into(),
+                sig: "(Ljava/lang/String;ZLio/github/praynikita/veil/nativelib/NativeDecision;)V".into(),
                 fn_ptr: evaluateAuthContext as *mut c_void,
             },
             NativeMethod {
                 name: "evaluateApiInvocationNative".into(),
-                sig: "(Ljava/lang/String;Ljava/lang/String;Lme/eternal/purrfect/nativelib/NativeDecision;)V".into(),
+                sig: "(Ljava/lang/String;Ljava/lang/String;Lio/github/praynikita/veil/nativelib/NativeDecision;)V".into(),
                 fn_ptr: evaluateApiInvocation as *mut c_void,
             },
             NativeMethod {
@@ -160,7 +160,7 @@ fn debug_prop(name: &str) -> bool {
             value: *mut std::os::raw::c_char,
         ) -> std::os::raw::c_int;
     }
-    let key = match std::ffi::CString::new(format!("debug.purrfect.{}", name)) {
+    let key = match std::ffi::CString::new(format!("debug.veil.{}", name)) {
         Ok(key) => key,
         Err(_) => return false,
     };
@@ -246,7 +246,7 @@ extern "system" fn init(mut env: JNIEnv, _class: JObject, signature_cache: JStri
     // injection on newer clients (null deref in ContentManagerDependencyInjection_init).
     // Unary request interception is still provided by the Java-level hook on
     // UnifiedGrpcService.unaryCall, so this native hook is disabled unless explicitly
-    // enabled via `setprop debug.purrfect.enablenativeunary 1`.
+    // enabled via `setprop debug.veil.enablenativeunary 1`.
     if skip_all || debug_prop("nounary") || !debug_prop("enablenativeunary") {
         info!("init: skipping unary_call_hook (disabled by default)");
     } else {

@@ -1,19 +1,19 @@
 # AGENTS.md
 
-Veil — GPLv3 fork of Purrfect (SnapEnhance lineage): an Xposed/LSPatch module for Snapchat
+Veil — GPLv3 fork of Veil (SnapEnhance lineage): an Xposed/LSPatch module for Snapchat
 on Android, working on non-rooted devices via LSPatch embedded-module patching.
 
 ## Identifiers
 - applicationId / package base: `io.github.praynikita.veil`
 - App label / brand: `Veil`
-- Feature "VeilAura" (formerly PurrAura) = internal `test_mode`.
-- Attribution chain (must stay intact): SnapEnhance -> Purrfect -> Veil. License: GPLv3.
+- Feature "VeilAura" (formerly VeilAura) = internal `test_mode`.
+- Attribution chain (must stay intact): SnapEnhance -> Veil -> Veil. License: GPLv3.
 
 ## Build (Windows + WSL)
 - Requirements: JDK 21, Android SDK (compileSdk 36), NDK `28.2.13676358`, Rust `stable`,
   WSL bash at `C:\Windows\System32\bash.exe`.
 - Gradle (example):
-  `gradlew.bat :app:assembleArmv8Debug -PpurrfectBuildScratchDir=C:/Users/Public/purrfect-build/scratch-v176`
+  `gradlew.bat :app:assembleArmv8Debug -PveilBuildScratchDir=C:/Users/Public/veil-build/scratch-v176`
 - Output: `app/build/outputs/apk/armv8/debug/*.apk`.
 - Native is built by `native/build-native.sh` through WSL. First build needs network
   (rustup toolchain/target + omvll). Later builds may still contact rustup unless offline.
@@ -22,7 +22,7 @@ on Android, working on non-rooted devices via LSPatch embedded-module patching.
 
 ## Testing / verification
 - No unit-test suite is wired up. Verify by building the APK and, if a device is attached,
-  installing and checking `logcat` for `PurrfectNative`/`VeilNative` init lines and crashes.
+  installing and checking `logcat` for `VeilNative`/`VeilNative` init lines and crashes.
 - Reliable launch: `adb shell am start -n com.snapchat.android/com.snap.mushroom.MainActivity`.
 
 ## Conventions / gotchas

@@ -35,7 +35,7 @@ tasks.register<GetVersionTask>("getVersion") {
 // You can still set these for legacy use by submodules or scripts:
 rootProject.ext.set("appVersionName", providers.gradleProperty("APP_VERSION_NAME").orElse("1.7.6").get())
 rootProject.ext.set("appVersionCode", providers.gradleProperty("APP_VERSION_CODE").orElse("331").get().toInt())
-rootProject.ext.set("applicationId", "me.eternal.purrfect")
+rootProject.ext.set("applicationId", "io.github.praynikita.veil")
 // Retrieve the Git Commit SHA to use as a deterministic identifier for native linking
 val gitCommit = try {
     val proc = java.lang.Runtime.getRuntime().exec(arrayOf("git", "rev-parse", "--short", "HEAD"))

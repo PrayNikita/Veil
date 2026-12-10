@@ -82,7 +82,7 @@ ensure_ndk_for_host() {
 }
 
 provision_linux_ndk() {
-  local tmp_ndk="${ANDROID_NDK_TMP:-$HOME/.cache/purrfect-ndk}"
+  local tmp_ndk="${ANDROID_NDK_TMP:-$HOME/.cache/veil-ndk}"
   local extracted_dir="$tmp_ndk/android-ndk-r28b"
   if [ -d "$extracted_dir/toolchains/llvm/prebuilt" ]; then
     if ensure_ndk_for_host "$extracted_dir"; then
@@ -149,7 +149,7 @@ ensure_omvll_bundle() {
     export OMVLL_PYTHONPATH="$py_root/Lib"
   fi
 
-  local plugin_tmp="${OMVLL_PLUGIN_TMP:-/tmp/purrfect-omvll}"
+  local plugin_tmp="${OMVLL_PLUGIN_TMP:-/tmp/veil-omvll}"
   local plugin_target="$plugin_tmp/$OMVLL_VERSION/omvll-ndk.so"
   mkdir -p "$(dirname "$plugin_target")"
   cp -f "$OMVLL_PLUGIN_PATH" "$plugin_target"
