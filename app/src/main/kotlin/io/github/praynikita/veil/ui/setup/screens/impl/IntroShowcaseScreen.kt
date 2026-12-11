@@ -35,6 +35,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -66,7 +67,9 @@ class IntroShowcaseScreen(
         var selectedKeys by rememberSaveable {
             mutableStateOf(selectedAppsProvider().toSetupTargetPrefsValue())
         }
-        val selectedApps = remember(selectedKeys) { parseSetupTargetApps(selectedKeys) }
+        val selectedApps = remember(selectedKeys) {
+            parseSetupTargetApps(selectedKeys).filter { it == TargetApp.SNAPCHAT }.toSet()
+        }
         val supportedApps = remember {
             listOf(
                 SupportedAppShowcase(
@@ -96,15 +99,12 @@ class IntroShowcaseScreen(
 
         LaunchedEffect(selectedKeys) {
             onSelectionChanged(selectedApps)
-            allowNext(selectedApps.isNotEmpty())
+            allowNext(TargetApp.SNAPCHAT in selectedApps)
         }
 
         fun toggleSelection(targetApp: TargetApp) {
-            val updated = if (targetApp in selectedApps) {
-                selectedApps - targetApp
-            } else {
-                selectedApps + targetApp
-            }
+            if (targetApp != TargetApp.SNAPCHAT) return
+            val updated = if (targetApp in selectedApps) selectedApps - targetApp else selectedApps + targetApp
             selectedKeys = updated.toSetupTargetPrefsValue()
         }
 
@@ -133,7 +133,7 @@ class IntroShowcaseScreen(
                         fontSize = 18.sp
                     )
                     Text(
-                        text = "Choose the apps you need. Tap an app to preview the features included, then tick one or both before continuing.",
+                        text = "Tick Snapchat to continue. Other apps are not available in this build.",
                         color = skin.textSecondary,
                         fontWeight = FontWeight.Medium,
                         fontSize = 14.sp,
@@ -147,9 +147,11 @@ class IntroShowcaseScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 supportedApps.forEach { app ->
+                    val enabled = app.targetApp == TargetApp.SNAPCHAT
                     SupportedAppCard(
                         app = app,
-                        selected = app.targetApp in selectedApps,
+                        selected = enabled && app.targetApp in selectedApps,
+                        enabled = enabled,
                         onCheckedChange = { toggleSelection(app.targetApp) }
                     )
                 }
@@ -169,6 +171,7 @@ private data class SupportedAppShowcase(
 private fun SupportedAppCard(
     app: SupportedAppShowcase,
     selected: Boolean,
+    enabled: Boolean = true,
     onCheckedChange: () -> Unit
 ) {
     val skin = LocalVeilSkin.current
@@ -180,9 +183,11 @@ private fun SupportedAppCard(
     Surface(
         modifier = Modifier
             .fillMaxWidth()
+            .alpha(if (enabled) 1f else 0.42f)
             .scaleOnPress(interactionSource)
             .clip(RoundedCornerShape(22.dp))
             .clickable(
+                enabled = enabled,
                 interactionSource = interactionSource,
                 indication = null
             ) { expanded = !expanded },
@@ -224,7 +229,8 @@ private fun SupportedAppCard(
                 }
                 Checkbox(
                     checked = selected,
-                    onCheckedChange = { onCheckedChange() },
+                    enabled = enabled,
+                    onCheckedChange = if (enabled) { { onCheckedChange() } } else null,
                     colors = CheckboxDefaults.colors(
                         checkedColor = skin.glowSecondary,
                         uncheckedColor = skin.textPrimary.copy(alpha = 0.5f),
