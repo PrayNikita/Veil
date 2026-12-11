@@ -1,4 +1,4 @@
-﻿package io.github.praynikita.veil.ui.setup.screens.impl
+package io.github.praynikita.veil.ui.setup.screens.impl
 
 import android.content.Context
 import android.os.Build
