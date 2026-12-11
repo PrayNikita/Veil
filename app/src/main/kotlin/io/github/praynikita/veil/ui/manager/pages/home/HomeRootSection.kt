@@ -591,14 +591,14 @@ class HomeRootSection : Routes.Route() {
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text(
-                        text = "VeilSnap",
+                        text = "Veil",
                         color = skin.textPrimary,
                         fontSize = 34.sp,
                         fontWeight = FontWeight.ExtraBold,
                         fontFamily = avenirNext
                     )
                     Text(
-                        text = "By ΞTΞRNAL",
+                        text = "By PrayNikita",
                         color = skin.textPrimary.copy(alpha = 0.75f),
                         fontSize = 14.sp,
                         fontFamily = avenirNext

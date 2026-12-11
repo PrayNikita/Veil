@@ -427,12 +427,7 @@ fun HomeRootSection.AphelionHomeView(
                     val lastTitleTapTime = remember { mutableLongStateOf(0L) }
                     
                     Text(
-                        text = buildAnnotatedString {
-                            append("Veil")
-                            withStyle(SpanStyle(color = if (context.activeTargetApp == io.github.praynikita.veil.common.TargetApp.REDDIT) Color(0xFFFF4500) else Color(0xFFFFE100))) {
-                                append(if (context.activeTargetApp == io.github.praynikita.veil.common.TargetApp.REDDIT) "Reddit" else "Snap")
-                            }
-                        },
+                        text = "Veil",
                         color = skin.textPrimary,
                         fontSize = 34.sp,
                         fontWeight = FontWeight.ExtraBold,
@@ -467,7 +462,7 @@ fun HomeRootSection.AphelionHomeView(
                         )
                     )
                     Text(
-                        text = "By ΞTΞRNAL",
+                        text = "By PrayNikita",
                         color = skin.textPrimary.copy(alpha = 0.75f),
                         fontSize = 14.sp,
                         fontFamily = avenirNext
