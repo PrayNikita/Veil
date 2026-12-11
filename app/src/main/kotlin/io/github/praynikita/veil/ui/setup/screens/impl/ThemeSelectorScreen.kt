@@ -1,4 +1,4 @@
-package io.github.praynikita.veil.ui.setup.screens.impl
+﻿package io.github.praynikita.veil.ui.setup.screens.impl
 
 import android.content.Context
 import android.os.Build
@@ -67,10 +67,10 @@ import io.github.praynikita.veil.ui.util.scaleOnPress
 import androidx.compose.ui.graphics.SolidColor
 
 /**
- * ThemeSelectorScreen — Step 1 of the VeilSnap setup flow.
+ * ThemeSelectorScreen â€” Step 1 of the Veil setup flow.
  *
  * Shows three buttons up-front: Aurora Theme, Aphelion Theme, Skip.
- * Tapping "Aphelion Theme" fades in the skin picker below — identical
+ * Tapping "Aphelion Theme" fades in the skin picker below â€” identical
  * to the reveal animation used in AphelionSettings.
  * Writes directly to SharedPreferences so AphelionSkinProvider reacts live.
  */
@@ -118,7 +118,7 @@ class ThemeSelectorScreen : SetupScreen() {
         }
 
         SetupCard {
-            // ── Status pill (Dynamic) ─────────────────────────────────────────
+            // â”€â”€ Status pill (Dynamic) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
             val skinDisplayName = remember(currentSkinId) {
                 when (currentSkinId) {
                     "UMBRA"   -> "Umbra"
@@ -162,7 +162,7 @@ class ThemeSelectorScreen : SetupScreen() {
                 lineHeight = 16.sp
             )
 
-            // ── Skin picker ─────────────────────────────────────────────────
+            // â”€â”€ Skin picker â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
             SetupSkinPicker(
                 currentSkinId = currentSkinId,
                 onSkinSelected = { id ->
@@ -177,7 +177,7 @@ class ThemeSelectorScreen : SetupScreen() {
                 }
             )
 
-            // ── Cyber sub-panel ────────────────────────────────────────────
+            // â”€â”€ Cyber sub-panel â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
             AnimatedVisibility(
                 visible = currentSkinId == "CYBER",
                 enter = expandVertically() + fadeIn(tween(250)),
@@ -228,7 +228,7 @@ class ThemeSelectorScreen : SetupScreen() {
                 }
             }
 
-            // ── Lumina sub-panel ────────────────────────────────────────────
+            // â”€â”€ Lumina sub-panel â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
             AnimatedVisibility(
                 visible = currentSkinId == "LUMINA",
                 enter = expandVertically() + fadeIn(tween(250)),
@@ -293,7 +293,7 @@ class ThemeSelectorScreen : SetupScreen() {
                 }
             }
 
-            // ── Aether sub-panel ────────────────────────────────────────────
+            // â”€â”€ Aether sub-panel â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
             AnimatedVisibility(
                 visible = currentSkinId == "AETHER",
                 enter = expandVertically() + fadeIn(tween(250)),
@@ -389,7 +389,7 @@ class ThemeSelectorScreen : SetupScreen() {
     }
 }
 
-// ── Theme choice button (Aurora / Aphelion) ──────────────────────────────────
+// â”€â”€ Theme choice button (Aurora / Aphelion) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 @Composable
 private fun ThemeChoiceButton(
@@ -485,7 +485,7 @@ private fun ThemeChoiceButton(
     }
 }
 
-// ── Compact skin picker (setup-local, no config dependency) ──────────────────
+// â”€â”€ Compact skin picker (setup-local, no config dependency) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 private data class SetupSkinOption(
     val id: String,
@@ -668,7 +668,7 @@ private fun SetupSkinCard(
     }
 }
 
-// ── Accent colour ribbon (shared by Lumina + Aether) ─────────────────────────
+// â”€â”€ Accent colour ribbon (shared by Lumina + Aether) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 @Composable
 private fun AccentRibbon(
