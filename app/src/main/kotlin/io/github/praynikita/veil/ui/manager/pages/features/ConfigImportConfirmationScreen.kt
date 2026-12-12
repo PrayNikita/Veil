@@ -1,4 +1,4 @@
-package io.github.praynikita.veil.ui.manager.pages.features
+﻿package io.github.praynikita.veil.ui.manager.pages.features
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
@@ -191,7 +191,7 @@ class ConfigImportConfirmationScreen : Routes.Route() {
     }
 
     override val content: @Composable (androidx.navigation.NavBackStackEntry) -> Unit = {
-        val avenirNext = remember { FontFamily(Font(R.font.avenir_next_medium, FontWeight.Medium)) }
+        val avenirNext = io.github.praynikita.veil.common.ui.VeilDisplay
         val parser = remember { ConfigParser() }
         val activeTargetJson = remember {
             routes.configJsonForImport?.let { json ->

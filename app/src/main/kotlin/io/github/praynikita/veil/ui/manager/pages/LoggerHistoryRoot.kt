@@ -1,4 +1,4 @@
-package io.github.praynikita.veil.ui.manager.pages
+﻿package io.github.praynikita.veil.ui.manager.pages
 
 import androidx.compose.animation.*
 import androidx.compose.foundation.BorderStroke
@@ -439,7 +439,7 @@ class LoggerHistoryRoot : Routes.Route() {
 
     @OptIn(ExperimentalMaterial3Api::class)
     override val content: @Composable (NavBackStackEntry) -> Unit = { navBackStackEntry ->
-        val avenirNext = remember { FontFamily(Font(R.font.avenir_next_medium, FontWeight.Medium)) }
+        val avenirNext = io.github.praynikita.veil.common.ui.VeilDisplay
         LaunchedEffect(Unit) {
             val uri = navBackStackEntry.arguments?.getString("uri")?.let {
                 runCatching {

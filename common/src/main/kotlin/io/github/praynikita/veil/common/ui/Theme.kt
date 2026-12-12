@@ -7,7 +7,13 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import io.github.praynikita.veil.common.R
 
 // ---------- Light color palette ----------
 val md_theme_light_primary = Color(0xFF6750A4)
@@ -76,6 +82,58 @@ val md_theme_amoled_background = Color(0xFF000000)
 val md_theme_amoled_surface = Color(0xFF000000)
 val md_theme_amoled_onBackground = Color(0xFFE6E1E6)
 val md_theme_amoled_onSurface = Color(0xFFE6E1E6)
+
+// ---------- Typography ----------
+// Editorial display face for hierarchy, neutral grotesk for running text.
+val VeilDisplay = FontFamily(
+    Font(R.font.space_grotesk_regular, FontWeight.Normal),
+    Font(R.font.space_grotesk_medium, FontWeight.Medium),
+    Font(R.font.space_grotesk_semibold, FontWeight.SemiBold),
+    Font(R.font.space_grotesk_bold, FontWeight.Bold),
+    Font(R.font.space_grotesk_bold, FontWeight.ExtraBold),
+    Font(R.font.space_grotesk_bold, FontWeight.Black)
+)
+
+val VeilBody = FontFamily(
+    Font(R.font.instrument_sans_regular, FontWeight.Normal),
+    Font(R.font.instrument_sans_medium, FontWeight.Medium),
+    Font(R.font.instrument_sans_semibold, FontWeight.SemiBold),
+    Font(R.font.instrument_sans_bold, FontWeight.Bold),
+    Font(R.font.instrument_sans_bold, FontWeight.ExtraBold),
+    Font(R.font.instrument_sans_bold, FontWeight.Black)
+)
+
+private fun veilTextStyle(
+    family: FontFamily,
+    weight: FontWeight,
+    size: Int,
+    lineHeight: Int,
+    letterSpacing: Float = 0f
+) = TextStyle(
+    fontFamily = family,
+    fontWeight = weight,
+    fontSize = size.sp,
+    lineHeight = lineHeight.sp,
+    letterSpacing = letterSpacing.sp
+)
+
+private val VeilTypography = Typography(
+    displayLarge = veilTextStyle(VeilDisplay, FontWeight.Bold, 48, 52, -1.5f),
+    displayMedium = veilTextStyle(VeilDisplay, FontWeight.Bold, 38, 44, -1f),
+    displaySmall = veilTextStyle(VeilDisplay, FontWeight.SemiBold, 30, 36, -0.6f),
+    headlineLarge = veilTextStyle(VeilDisplay, FontWeight.SemiBold, 28, 34, -0.5f),
+    headlineMedium = veilTextStyle(VeilDisplay, FontWeight.SemiBold, 24, 30, -0.3f),
+    headlineSmall = veilTextStyle(VeilDisplay, FontWeight.SemiBold, 21, 27, -0.2f),
+    titleLarge = veilTextStyle(VeilDisplay, FontWeight.SemiBold, 19, 24),
+    titleMedium = veilTextStyle(VeilDisplay, FontWeight.Medium, 16, 22),
+    titleSmall = veilTextStyle(VeilBody, FontWeight.SemiBold, 14, 20),
+    bodyLarge = veilTextStyle(VeilBody, FontWeight.Normal, 16, 24),
+    bodyMedium = veilTextStyle(VeilBody, FontWeight.Normal, 14, 21),
+    bodySmall = veilTextStyle(VeilBody, FontWeight.Normal, 12, 18),
+    labelLarge = veilTextStyle(VeilBody, FontWeight.SemiBold, 14, 18, 0.2f),
+    labelMedium = veilTextStyle(VeilBody, FontWeight.Medium, 12, 16, 0.3f),
+    labelSmall = veilTextStyle(VeilBody, FontWeight.Medium, 11, 14, 0.4f)
+)
 
 // Material3 ColorScheme for light theme
 private val LightThemeColors = lightColorScheme(
@@ -172,15 +230,17 @@ fun AppMaterialTheme(
         }
     }
     val shapes = Shapes(
-        extraSmall = RoundedCornerShape(24.dp),
-        small = RoundedCornerShape(24.dp),
-        medium = RoundedCornerShape(24.dp),
+        extraSmall = RoundedCornerShape(10.dp),
+        small = RoundedCornerShape(14.dp),
+        medium = RoundedCornerShape(18.dp),
         large = RoundedCornerShape(24.dp),
-        extraLarge = RoundedCornerShape(24.dp)
+        extraLarge = RoundedCornerShape(30.dp)
     )
     MaterialTheme(
         colorScheme = colorScheme,
-        shapes = shapes,
-        content = content
-    )
+        typography = VeilTypography,
+        shapes = shapes
+    ) {
+        ProvideTextStyle(value = VeilTypography.bodyMedium, content = content)
+    }
 }
