@@ -1,4 +1,4 @@
-package io.github.praynikita.veil.ui.manager.pages.themes.aphelion
+﻿package io.github.praynikita.veil.ui.manager.pages.themes.aphelion
 
 import android.content.SharedPreferences
 import android.os.SystemClock
@@ -94,7 +94,7 @@ fun HomeRootSection.AphelionHomeView(
     var controlsHeight by remember { mutableStateOf(100.dp) }
 
     // State logic restoration
-    val avenirNext = remember { FontFamily(Font(R.font.avenir_next_medium, FontWeight.Medium)) }
+    val avenirNext = io.github.praynikita.veil.common.ui.VeilDisplay
     val latestUpdate by rememberAsyncMutableState<io.github.praynikita.veil.ui.manager.data.Updater.LatestRelease?>(defaultValue = null) {
         Updater.getLatestRelease(Channel.STABLE)
     }
@@ -406,7 +406,7 @@ fun HomeRootSection.AphelionHomeView(
         scrollOffset: () -> Int,
         haptic: HapticFeedback
     ) {
-        val heroShape = if (skin.id == "AETHER") io.github.praynikita.veil.common.ui.util.G2RoundedRectangle(36.dp) else RoundedCornerShape(36.dp)
+        val heroShape = if (skin.id == "AETHER") io.github.praynikita.veil.common.ui.util.G2RoundedRectangle(30.dp) else RoundedCornerShape(24.dp)
         val gitHashShort = remember { (context.installationSummary.modInfo?.gitHash ?: BuildConfig.GIT_HASH).take(7) }
         
         Box(
@@ -414,14 +414,14 @@ fun HomeRootSection.AphelionHomeView(
                 .padding(horizontal = HomeRootSection.cardMargin, vertical = 6.dp)
                 .clip(heroShape)
                 .background(skin.panelGradient)
-                .border(if (skin.id == "AETHER") 2.dp else 1.dp, if (skin.id == "AETHER") skin.glowPrimary else (if (skin.isDark) LocalVeilSkin.current.textPrimary else Color.Black).copy(alpha = 0.1f), heroShape)
+                .border(1.dp, if (skin.id == "AETHER") skin.glowPrimary else if (skin.isDark) skin.glassBorder else Color.Black.copy(alpha = 0.12f), heroShape)
         ) {
             Column(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 22.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     val titleTapSource = remember { MutableInteractionSource() }
                     val titleTapCount = remember { mutableIntStateOf(0) }
                     val lastTitleTapTime = remember { mutableLongStateOf(0L) }
@@ -429,8 +429,9 @@ fun HomeRootSection.AphelionHomeView(
                     Text(
                         text = "Veil",
                         color = skin.textPrimary,
-                        fontSize = 34.sp,
-                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 32.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        letterSpacing = (-0.5).sp,
                         fontFamily = avenirNext,
                         modifier = Modifier.clickable(
                             interactionSource = titleTapSource,
@@ -903,40 +904,64 @@ fun HomeRootSection.AphelionHomeView(
             AnimatedContent<Boolean>(targetState = selectedTiles.isNotEmpty(), label = "QuickActions") { hasQuickActions ->
                 Surface(
                     modifier = Modifier.padding(horizontal = HomeRootSection.cardMargin, vertical = 10.dp),
-                    shape = RoundedCornerShape(34.dp),
+                    shape = RoundedCornerShape(24.dp),
                     color = Color.Transparent,
-                    border = BorderStroke(1.dp, (if (skin.isDark) LocalVeilSkin.current.textPrimary else Color.Black).copy(alpha = 0.05f))
+                    border = BorderStroke(1.dp, skin.glassBorder)
                 ) {
                     Column(
-                        modifier = Modifier.fillMaxWidth().background(Brush.linearGradient(quickActionsGradientColors)).padding(horizontal = 24.dp, vertical = 28.dp),
+                        modifier = Modifier.fillMaxWidth().background(if (hasQuickActions) Brush.linearGradient(quickActionsGradientColors) else SolidColor(skin.cardOverlayColor)).padding(horizontal = 18.dp, vertical = 16.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         if (!hasQuickActions) {
-                            Text(translation["quick_actions_title"] ?: "Quick Actions", fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = skin.textPrimary.copy(alpha = 0.85f))
-                            Spacer(Modifier.height(24.dp))
-                            Icon(Icons.Outlined.Widgets, contentDescription = null, modifier = Modifier.size(72.dp), tint = skin.textPrimary)
-                            Spacer(Modifier.height(20.dp))
-                            Button(
-                                onClick = { onShowQuickActionsMenu() },
-                                colors = ButtonDefaults.buttonColors(containerColor = skin.textPrimary, contentColor = skin.cardOverlayColor)
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(14.dp)
                             ) {
-                                Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(20.dp))
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text(translation["quick_actions_add_tile_button"] ?: "Add Tile")
+                                Box(
+                                    modifier = Modifier
+                                        .size(44.dp)
+                                        .clip(RoundedCornerShape(14.dp))
+                                        .background(skin.glowPrimary.copy(alpha = 0.14f)),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(Icons.Outlined.Widgets, contentDescription = null, modifier = Modifier.size(22.dp), tint = skin.glowPrimary)
+                                }
+                                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text(translation["quick_actions_title"] ?: "Quick Actions", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = skin.textPrimary)
+                                    Text("Pin the tools you use most", fontSize = 12.sp, color = skin.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                }
+                                Surface(
+                                    shape = RoundedCornerShape(14.dp),
+                                    color = skin.glowPrimary.copy(alpha = 0.16f),
+                                    border = BorderStroke(1.dp, skin.glowPrimary.copy(alpha = 0.45f))
+                                ) {
+                                    Row(
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(14.dp))
+                                            .clickable { onShowQuickActionsMenu() }
+                                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                    ) {
+                                        Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp), tint = skin.glowPrimary)
+                                        Text(translation["quick_actions_add_tile_button"] ?: "Add", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = skin.glowPrimary)
+                                    }
+                                }
                             }
                         } else {
-                            Column(modifier = Modifier.fillMaxWidth().padding(bottom = 18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text(translation["quick_actions_title"] ?: "Quick Actions", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = skin.textPrimary)
-                                Text(translation.format("quick_actions_count_label", "count" to selectedTiles.size.toString()), fontSize = 13.sp, color = skin.textPrimary.copy(alpha = 0.75f))
-                                Spacer(Modifier.height(12.dp))
+                            Column(modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text(translation["quick_actions_title"] ?: "Quick Actions", fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = skin.textPrimary)
+                                Text(translation.format("quick_actions_count_label", "count" to selectedTiles.size.toString()), fontSize = 12.sp, color = skin.textSecondary)
+                                Spacer(Modifier.height(10.dp))
                                 OutlinedButton(
                                     onClick = { onShowQuickActionsMenu() },
-                                    border = BorderStroke(1.dp, (if (skin.isDark) LocalVeilSkin.current.textPrimary else Color.Black).copy(alpha = 0.3f)),
+                                    border = BorderStroke(1.dp, skin.glassBorder),
                                     colors = ButtonDefaults.outlinedButtonColors(contentColor = skin.textPrimary)
                                 ) {
-                                    Icon(imageVector = ImageVector.vectorResource(id = R.drawable.ic_manage), contentDescription = null, modifier = Modifier.size(18.dp))      
+                                    Icon(imageVector = ImageVector.vectorResource(id = R.drawable.ic_manage), contentDescription = null, modifier = Modifier.size(16.dp))      
                                     Spacer(modifier = Modifier.width(6.dp))
-                                    Text(translation["quick_actions_manage_button"] ?: "Manage")
+                                    Text(translation["quick_actions_manage_button"] ?: "Manage", fontSize = 12.sp)
                                 }
                             }
                             var gridIsVisible by remember { mutableStateOf(false) }

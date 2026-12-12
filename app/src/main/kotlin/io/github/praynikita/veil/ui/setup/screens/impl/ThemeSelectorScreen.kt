@@ -136,19 +136,19 @@ class ThemeSelectorScreen : SetupScreen() {
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.Center
             ) {
-                Surface(
-                    shape = RoundedCornerShape(30),
-                    color = skin.glowPrimary.copy(alpha = 0.14f),
-                    border = BorderStroke(1.dp, skin.glowPrimary.copy(alpha = 0.35f))
-                ) {
-                    Text(
-                        text = "Select Aphelion theme Skins",
-                        color = if (skin.isDark) Color.White else Color.Black.copy(alpha = 0.8f),
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 13.sp,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 9.dp)
-                    )
-                }
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = skin.cardOverlayColor,
+                        border = BorderStroke(1.dp, skin.glassBorder)
+                    ) {
+                        Text(
+                            text = "Choose a skin",
+                            color = skin.textPrimary,
+                            fontWeight = FontWeight.Medium,
+                            fontSize = 12.sp,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)
+                        )
+                    }
             }
 
             Text(
@@ -517,7 +517,7 @@ private fun SetupSkinPicker(
                 listOf(Color(0xFFF8F3EC), Color(0xFF1A1B26), Color(0xFF8F63D8)), true),
             SetupSkinOption("LUX",    "Lux",    "Warm Ivory on silk-smooth cards. Light theme.",
                 listOf(Color(0xFFF8F3EC), Color(0xFFF3EEE7), Color(0xFF8F63D8)), true),
-            SetupSkinOption("UMBRA",  "Umbra",  "Deep royal indigo with a velvety finish. Atmospheric and vibrantly dark.",
+            SetupSkinOption("UMBRA",  "Umbra",  "Graphite canvas with a violet signal accent. Quiet, nocturnal and precise. Dark theme.",
                 listOf(Color(0xFF14142B), Color(0xFF1F1F41), Color(0xFF7B61FF)), true),
             SetupSkinOption("AMBER",  "Amber",  "A prestigious palette of warm cream and lustrous gold.",
                 listOf(Color(0xFFFCF7E8), Color(0xFFF4E3BA), Color(0xFFD4AF37)), true),

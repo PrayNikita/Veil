@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -61,38 +61,38 @@ fun AestheticEmptyState(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Surface(
-            shape = CircleShape,
-            color = Color.White.copy(alpha = 0.08f),
+            shape = RoundedCornerShape(18.dp),
+            color = ComponentsSkinPalette.textPrimary.copy(alpha = 0.05f),
             tonalElevation = 0.dp,
             shadowElevation = 0.dp,
-            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.12f))
+            border = BorderStroke(1.dp, ComponentsSkinPalette.textPrimary.copy(alpha = 0.10f))
         ) {
             Box(
                 modifier = Modifier
-                    .size(58.dp)
+                    .size(56.dp)
                     .background(
                         Brush.linearGradient(
                             listOf(
-                                ComponentsSkinPalette.glowPrimary.copy(alpha = 0.32f),
-                                ComponentsSkinPalette.glowSecondary.copy(alpha = 0.28f)
+                                ComponentsSkinPalette.glowPrimary.copy(alpha = 0.26f),
+                                ComponentsSkinPalette.glowSecondary.copy(alpha = 0.18f)
                             )
                         ),
-                        CircleShape
+                        RoundedCornerShape(16.dp)
                     ),
                 contentAlignment = Alignment.Center
             ) {
                 androidx.compose.material3.Icon(
                     imageVector = icon,
                     contentDescription = null,
-                    tint = Color.White
+                    tint = ComponentsSkinPalette.textPrimary
                 )
             }
         }
 
         Text(
             text = title,
-            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold),
-            color = Color.White,
+            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+            color = ComponentsSkinPalette.textPrimary,
             textAlign = TextAlign.Center
         )
 

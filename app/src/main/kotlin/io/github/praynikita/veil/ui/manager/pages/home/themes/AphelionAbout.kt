@@ -1,4 +1,4 @@
-package io.github.praynikita.veil.ui.manager.pages.home.themes
+﻿package io.github.praynikita.veil.ui.manager.pages.home.themes
 
 import android.os.SystemClock
 import androidx.compose.foundation.BorderStroke
@@ -51,9 +51,7 @@ import androidx.compose.ui.text.withStyle
 
 @Composable
 fun HomeAbout.AphelionAboutContent(nav: NavBackStackEntry) {
-    val avenirNext = remember {
-        FontFamily(Font(R.font.avenir_next_medium, FontWeight.Medium))
-    }
+    val avenirNext = io.github.praynikita.veil.common.ui.VeilDisplay
     val scrollState = rememberScrollState()
     val aboutStory = remember { translation["about_story"]?.trim() ?: "" }
     val horizontalPadding = 24.dp
@@ -164,15 +162,15 @@ fun HomeAbout.AphelionAboutContent(nav: NavBackStackEntry) {
                             horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            DeveloperCard(name = "ΞTΞRNAL", imageRes = R.drawable.pfp_external, avenirNext = avenirNext, modifier = Modifier.weight(1f))
-                            DeveloperCard(name = "ᴋᴀʟᴀᴅɪɴ", imageRes = R.drawable.pfp_kaladin, avenirNext = avenirNext, modifier = Modifier.weight(1f))
+                            DeveloperCard(name = "ÎžTÎžRNAL", imageRes = R.drawable.pfp_external, avenirNext = avenirNext, modifier = Modifier.weight(1f))
+                            DeveloperCard(name = "á´‹á´€ÊŸá´€á´…ÉªÉ´", imageRes = R.drawable.pfp_kaladin, avenirNext = avenirNext, modifier = Modifier.weight(1f))
                         }
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            DeveloperCard(name = "𝚜𝚌𝚑𝚛𝚘𝚍𝚒𝚗𝚐𝚎𝚛𝚜𝚙𝚎𝚝", imageRes = R.drawable.pfp_schrodingerspet, avenirNext = avenirNext, modifier = Modifier.weight(1f))
+                            DeveloperCard(name = "ðšœðšŒðš‘ðš›ðš˜ðšðš’ðš—ðšðšŽðš›ðšœðš™ðšŽðš", imageRes = R.drawable.pfp_schrodingerspet, avenirNext = avenirNext, modifier = Modifier.weight(1f))
                             DeveloperCard(name = "<RSR/>", imageRes = R.drawable.pfp_rsr, avenirNext = avenirNext, modifier = Modifier.weight(1f))
                         }
                     }

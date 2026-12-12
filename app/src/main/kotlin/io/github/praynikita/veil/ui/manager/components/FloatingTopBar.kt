@@ -45,9 +45,9 @@ fun rememberDefaultFloatingTopBarColors(): FloatingTopBarColors {
     val skin = LocalVeilSkin.current
     return remember(skin) {
         FloatingTopBarColors(
-            container = skin.textPrimary.copy(alpha = 0.12f), 
-            borderStart = skin.glowPrimary.copy(alpha = 0.6f),
-            borderEnd = skin.glowSecondary.copy(alpha = 0.4f)
+            container = skin.cardOverlayColor.copy(alpha = 0.92f),
+            borderStart = skin.glassBorder,
+            borderEnd = skin.glowPrimary.copy(alpha = 0.28f)
         )
     }
 }
@@ -84,13 +84,13 @@ fun FloatingTopBar(
     val morphingParams by remember(focusFactor, statusBarHeight) {
         derivedStateOf {
             object {
-                val headerHeight = lerp(64.dp, 56.dp, focusFactor)
+                val headerHeight = lerp(60.dp, 54.dp, focusFactor)
                 val sidePadding = lerp(14.dp, 0.dp, focusFactor)
                 val containerTopPadding = lerp(statusBarHeight + 4.dp, 0.dp, focusFactor)
                 val internalTopPadding = lerp(0.dp, statusBarHeight, focusFactor)
-                val internalVerticalPadding = lerp(8.dp, 0.dp, focusFactor)
-                val topCorners = lerp(26.dp, 0.dp, focusFactor)
-                val bottomCorners = lerp(26.dp, 28.dp, focusFactor)
+                val internalVerticalPadding = lerp(6.dp, 0.dp, focusFactor)
+                val topCorners = lerp(20.dp, 0.dp, focusFactor)
+                val bottomCorners = lerp(20.dp, 24.dp, focusFactor)
                 val subtitleAlpha = (1f - (focusFactor * 2.5f)).coerceIn(0f, 1f)
                 val subtitleTranslationY = lerp(0.dp, (-10).dp, focusFactor)
                 val iconScale = 1f - (0.12f * focusFactor)
@@ -238,8 +238,11 @@ fun FloatingTopBar(
                             Text(
                                 text = title,
                                 color = skin.textPrimary,
-                                fontWeight = FontWeight.ExtraBold,
-                                fontSize = 19.sp,
+                                style = MaterialTheme.typography.titleLarge.copy(
+                                    fontWeight = FontWeight.SemiBold,
+                                    fontSize = 17.sp,
+                                    letterSpacing = (-0.2).sp
+                                ),
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                                 textAlign = if (titleAlignment == Alignment.CenterHorizontally) TextAlign.Center else TextAlign.Start,
@@ -249,7 +252,7 @@ fun FloatingTopBar(
                                 VeilMarqueeText(
                                     text = subtitle,
                                     color = skin.textSecondary.copy(alpha = morphingParams.subtitleAlpha),
-                                    style = TextStyle(fontSize = 13.sp),
+                                    style = TextStyle(fontSize = 12.sp),
                                     textAlign = if (titleAlignment == Alignment.CenterHorizontally) TextAlign.Center else TextAlign.Start,
                                     contentAlignment = if (titleAlignment == Alignment.CenterHorizontally) Alignment.Center else Alignment.CenterStart,
                                     enabled = true,

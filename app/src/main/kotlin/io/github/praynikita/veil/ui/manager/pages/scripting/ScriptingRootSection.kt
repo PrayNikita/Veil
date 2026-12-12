@@ -74,6 +74,7 @@ internal object ScriptingSkinPalette {
     val textPrimary: Color @Composable get() = LocalVeilSkin.current.textPrimary
     val textSecondary: Color @Composable get() = LocalVeilSkin.current.textSecondary
     val cardOverlayColor: Color @Composable get() = LocalVeilSkin.current.cardOverlayColor
+    val primaryButtonText: Color @Composable get() = LocalVeilSkin.current.primaryButtonText
 }
 
 class ScriptingRootSection : Routes.Route() {
@@ -447,46 +448,31 @@ class ScriptingRootSection : Routes.Route() {
                 .padding(horizontal = 16.dp, vertical = 4.dp),
             contentAlignment = Alignment.Center
         ) {
-            val glowPrimary = ScriptingSkinPalette.glowPrimary
-            val glowSecondary = ScriptingSkinPalette.glowSecondary
-            val borderBrush = remember(glowPrimary, glowSecondary) {
-                Brush.linearGradient(
-                    listOf(
-                        glowPrimary.copy(alpha = 0.7f),
-                        glowSecondary.copy(alpha = 0.65f)
-                    )
-                )
-            }
+            val shape = RoundedCornerShape(14.dp)
             Surface(
-                modifier = Modifier.size(78.dp),
-                shape = CircleShape,
-                color = ScriptingSkinPalette.cardOverlayColor.copy(alpha = 0.9f),
+                shape = shape,
+                color = ScriptingSkinPalette.glowPrimary,
+                border = BorderStroke(1.dp, ScriptingSkinPalette.glowPrimary),
                 tonalElevation = 0.dp,
-                shadowElevation = 14.dp,
-                border = BorderStroke(1.5.dp, borderBrush)
+                shadowElevation = 0.dp,
+                modifier = Modifier.clip(shape).clickable(onClick = onClick)
             ) {
-                Box(
-                    modifier = Modifier
-                        .padding(6.dp)
-                        .size(66.dp)
-                        .clip(CircleShape)
-                        .background(
-                            Brush.radialGradient(
-                                colors = listOf(
-                                    glowPrimary.copy(alpha = 0.42f),
-                                    glowSecondary.copy(alpha = 0.34f)
-                                )
-                            )
-                        )
-                        .border(1.dp, ScriptingSkinPalette.textPrimary.copy(alpha = 0.14f), CircleShape)
-                        .clickable(onClick = onClick),
-                    contentAlignment = Alignment.Center
+                Row(
+                    modifier = Modifier.padding(horizontal = 22.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                        contentDescription = label,
-                        tint = ScriptingSkinPalette.textPrimary,
-                        modifier = Modifier.size(34.dp)
+                        imageVector = Icons.Default.FolderOpen,
+                        contentDescription = null,
+                        tint = ScriptingSkinPalette.primaryButtonText,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Text(
+                        text = label,
+                        color = ScriptingSkinPalette.primaryButtonText,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 14.sp
                     )
                 }
             }
@@ -517,7 +503,7 @@ class ScriptingRootSection : Routes.Route() {
         val scriptingFolder = rememberAsyncMutableState(defaultValue = null, updateDispatcher = reloadDispatcher) {
             context.scriptManager.getScriptsFolder()
         }
-        val titles = listOf(translation["scripts_tab"], translation["catalog_tab"])
+        val titles = listOf(translation["installed_scripts_tab"], translation["catalog_tab"])
         var showImportDialog by remember { mutableStateOf(false) }
         val coroutineScope = rememberCoroutineScope()
 
