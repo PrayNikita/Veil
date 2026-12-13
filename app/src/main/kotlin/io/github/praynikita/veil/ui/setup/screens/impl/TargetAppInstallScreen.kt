@@ -34,7 +34,6 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Verified
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -79,7 +78,6 @@ import io.github.praynikita.veil.ui.manager.ManagerAssistantDialog
 import io.github.praynikita.veil.ui.manager.Routes
 import io.github.praynikita.veil.ui.manager.data.Updater
 import io.github.praynikita.veil.common.ui.theme.LocalVeilSkin
-import io.github.praynikita.veil.ui.manager.theme.VeilPalette
 import io.github.praynikita.veil.common.ui.util.G2RoundedRectangle
 import io.github.praynikita.veil.ui.manager.theme.WavyCircularProgressIndicator
 import io.github.praynikita.veil.ui.manager.theme.WavyProgress
@@ -705,7 +703,7 @@ open class TargetAppInstallScreen(
                     error?.let {
                         Text(
                             text = it,
-                            color = MaterialTheme.colorScheme.error,
+                            color = skin.glowPrimary,
                             fontWeight = FontWeight.SemiBold
                         )
                     }
@@ -949,9 +947,9 @@ private fun LogsPanel(
     var expanded by rememberSaveable { mutableStateOf(false) }
     val animatedBrush = Brush.linearGradient(
         colors = listOf(
-            VeilPalette.glowPrimary.copy(alpha = 0.18f + 0.1f * pulse),
+            skin.glowPrimary.copy(alpha = 0.18f + 0.1f * pulse),
             Color.Transparent,
-            VeilPalette.glowSecondary.copy(alpha = 0.12f + 0.1f * (1 - pulse))
+            skin.glowSecondary.copy(alpha = 0.12f + 0.1f * (1 - pulse))
         ),
         start = Offset.Zero,
         end = Offset(400f * (0.6f + pulse), 260f * (0.4f + (1 - pulse)))

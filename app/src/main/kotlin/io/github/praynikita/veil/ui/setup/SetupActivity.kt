@@ -106,7 +106,6 @@ import io.github.praynikita.veil.ui.manager.Routes
 import io.github.praynikita.veil.ui.manager.components.AestheticDialog
 import io.github.praynikita.veil.common.ui.theme.LocalVeilSkin
 import io.github.praynikita.veil.common.ui.theme.AphelionSkinProvider
-import io.github.praynikita.veil.ui.manager.theme.VeilPalette
 import io.github.praynikita.veil.common.ui.util.G2RoundedRectangle
 import io.github.praynikita.veil.ui.setup.screens.LocalSetupScrollState
 import io.github.praynikita.veil.ui.setup.screens.LocalSetupViewportHeight
@@ -345,7 +344,7 @@ class SetupActivity : ComponentActivity() {
                     customContent = {
                         Text(
                             text = translation["setup.activity.wrong_apk_message"],
-                            color = VeilPalette.textSecondary,
+                            color = skin.textSecondary,
                             lineHeight = 18.sp
                         )
                     }
@@ -444,7 +443,7 @@ class SetupActivity : ComponentActivity() {
                 currentScreen?.onNext { proceed() } ?: proceed()
             }
 
-            AppMaterialTheme(themeMode = ThemeMode.DARK) {
+            AppMaterialTheme(themeMode = if (skin.isDark) ThemeMode.DARK else ThemeMode.LIGHT) {
                 val view = LocalView.current
                 val navBarPadding = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
                 var setupAiPrompt by rememberSaveable { mutableStateOf<String?>(null) }
@@ -456,8 +455,8 @@ class SetupActivity : ComponentActivity() {
                     @Suppress("DEPRECATION")
                     window.navigationBarColor = Color.Transparent.toArgb()
                     val insetsController = WindowInsetsControllerCompat(window, window.decorView)
-                    insetsController.isAppearanceLightStatusBars = false
-                    insetsController.isAppearanceLightNavigationBars = false
+                    insetsController.isAppearanceLightStatusBars = !skin.isDark
+                    insetsController.isAppearanceLightNavigationBars = !skin.isDark
                 }
                 Box(
                     modifier = Modifier
