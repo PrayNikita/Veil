@@ -59,6 +59,7 @@ import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -77,6 +78,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.navigation
 import io.github.praynikita.veil.RemoteSideContext
+import io.github.praynikita.veil.R
 import io.github.praynikita.veil.common.ui.theme.LocalVeilSkin
 import io.github.praynikita.veil.common.ui.theme.VeilPalette
 import io.github.praynikita.veil.common.ui.theme.VeilColorSet
@@ -187,7 +189,7 @@ class Navigation(
                             navController.popBackStack()
                         }
                     }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
                     }
                 }
             },
@@ -205,7 +207,7 @@ class Navigation(
                         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                         openBottomBarCustomization = true
                     }) {
-                        Icon(Icons.Filled.Tune, contentDescription = null)
+                        Icon(Icons.Filled.Tune, contentDescription = stringResource(R.string.common_customize_navigation))
                     }
                 }
             }
@@ -476,7 +478,6 @@ class Navigation(
                                     },
                                     label = {
                                         val label = context.translation["manager.routes.${route.routeInfo.key.substringBefore("/")}"] ?: ""
-                                        val isLong = label.length > 11
                                         Text(
                                             text = label,
                                             textAlign = TextAlign.Center,
@@ -486,10 +487,12 @@ class Navigation(
                                                 letterSpacing = 0.2.sp
                                             ),
                                             color = itemTint.copy(alpha = (0.6f + 0.4f * selectionProgress) * labelAlpha),
-                                            maxLines = if (isLong) 2 else 1,
-                                            overflow = if (isLong) TextOverflow.Ellipsis else TextOverflow.Clip,
-                                            softWrap = isLong,
-                                            modifier = (if (isLong) Modifier.widthIn(max = 90.dp).wrapContentWidth(Alignment.CenterHorizontally) else Modifier.wrapContentWidth(Alignment.CenterHorizontally))
+                                            maxLines = 2,
+                                            overflow = TextOverflow.Ellipsis,
+                                            softWrap = true,
+                                            modifier = Modifier
+                                                .widthIn(max = 90.dp)
+                                                .wrapContentWidth(Alignment.CenterHorizontally)
                                                 .graphicsLayer {
                                                     alpha = labelAlpha
                                                     translationY = (-10 * focusFactor).dp.toPx()
@@ -701,7 +704,7 @@ class Navigation(
                                                         }
                                                     },
                                                     enabled = id != defaultTabId && id != "home"
-                                                ) { Icon(Icons.Filled.Close, contentDescription = null, tint = skin.textPrimary) }
+                                                ) { Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.common_remove_tab), tint = skin.textPrimary) }
                                             }
                                         }
                                     }

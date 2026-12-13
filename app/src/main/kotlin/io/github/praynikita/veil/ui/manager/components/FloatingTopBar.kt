@@ -19,6 +19,8 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
+import io.github.praynikita.veil.R
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -213,7 +215,7 @@ fun FloatingTopBar(
                                     onBack() 
                                 }, 
                                 modifier = Modifier
-                                    .size(44.dp)
+                                    .size(48.dp)
                                     .graphicsLayer { 
                                         scaleX = morphingParams.iconScale
                                         scaleY = morphingParams.iconScale
@@ -222,7 +224,7 @@ fun FloatingTopBar(
                             ) {
                                 Icon(
                                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                    contentDescription = null,
+                                    contentDescription = stringResource(R.string.common_back),
                                     tint = skin.textPrimary
                                 )
                             }
