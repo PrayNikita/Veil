@@ -57,3 +57,24 @@ Open visual debt (non-blocking):
 - Onboarding cannot reach `Finish setup`: mappings requires a real/patched Snapchat package; fallback "Already Installed?" does not install one. Environmental, not a UI defect.
 - Visual defect found: step meta chip truncates long titles, e.g. `Complete these essentials to ...` at 411dp (`s18`). Shorten meta titles / allow wrap.
 - Default skin on fresh install is LUMINA (`Global.kt` `aphelion_skin` default), not Umbra. Umbra is picked manually (verified).
+
+## Session 2026-12-13 - B/C/D verification (manager UI)
+
+### Commits
+- 84f393ef build(verification): add verifyTranslations Gradle task
+- c11e6db0 a11y(chrome): 48dp targets, two-line labels and localized icon descriptions
+- 40a44d1e feat(ui): flatten home hero links and scripts empty states
+
+### Verified (screenshots v5-v11)
+- v5: manager Home, Lumina light. Hero links now FlowRow + divider (no nested card), About/chips 44dp visual with 48dp touch targets, bottom bar labels one line.
+- v6/v7: Scripts warning dialog then Installed empty state: single hairline card, violet Choose Folder pill (C1 installed ok).
+- v8: Catalog empty state now borderless/centered (double border removed).
+- v9: Home Lumina AUTO dark: black bg, Site solid light on dark, GitHub outlined, Telegram circular.
+- v10: font_scale 2.0: hero actions stack, bottom labels wrap to 2 lines (Features/Scripts), header chip clipped -> fixed with ellipsis + widthIn(96dp) (needs next build).
+- v11: Home dark scrolled state; bottom bar stays opaque. No FATAL in logcat/crash buffer.
+- C2: `:app:verifyTranslations` passes; reports 30 pre-existing literal keys missing from en_US (scoped categories; warn-only to avoid blocking legacy debt).
+
+### Notes
+- Fresh `pm clear` makes manager unreachable without Snapchat (onboarding requires it). For UI verification a temporary `checkForRequirements` DEBUG bypass was used and reverted before commit; APK installed still contains the bypass.
+- Small visual debt: at font 2.0 tab labels render 2 lines but slightly touch slab bottom edge; bar height not font-aware.
+- `GH_TOKEN` not available in this shell -> no push/PR; commits are local on `ui-redesign`.
