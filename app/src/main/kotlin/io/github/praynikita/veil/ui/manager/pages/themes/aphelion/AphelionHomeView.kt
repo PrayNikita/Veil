@@ -1,4 +1,4 @@
-﻿package io.github.praynikita.veil.ui.manager.pages.themes.aphelion
+package io.github.praynikita.veil.ui.manager.pages.themes.aphelion
 
 import android.content.SharedPreferences
 import android.os.SystemClock
@@ -94,7 +94,7 @@ fun HomeRootSection.AphelionHomeView(
     var controlsHeight by remember { mutableStateOf(100.dp) }
 
     // State logic restoration
-    val avenirNext = io.github.praynikita.veil.common.ui.VeilDisplay
+    val displayFont = io.github.praynikita.veil.common.ui.VeilDisplay
     val latestUpdate by rememberAsyncMutableState<io.github.praynikita.veil.ui.manager.data.Updater.LatestRelease?>(defaultValue = null) {
         Updater.getLatestRelease(Channel.STABLE)
     }
@@ -277,48 +277,55 @@ fun HomeRootSection.AphelionHomeView(
     ) {
         val chipShape = RoundedCornerShape(40)
         val backgroundColor = if (skin.id == "AETHER") skin.cardOverlayColor else (if (skin.isDark) LocalVeilSkin.current.textPrimary else Color.Black).copy(alpha = 0.06f)
-        Surface(
-            modifier = Modifier.height(36.dp).widthIn(min = 36.dp),
-            shape = chipShape,
-            color = backgroundColor,
-            border = BorderStroke(
-                1.dp,
-                if (skin.id == "AETHER") SolidColor(skin.glowPrimary) else Brush.linearGradient(
-                    listOf(
-                        skin.glowPrimary.copy(alpha = 0.55f),
-                        skin.glowSecondary.copy(alpha = 0.35f)
-                    )
-                )
-            )
+        Box(
+            modifier = Modifier
+                .minimumInteractiveComponentSize()
+                .clip(chipShape)
+                .clickable { haptic.performHapticFeedback(HapticFeedbackType.LongPress); onClick() },
+            contentAlignment = Alignment.Center
         ) {
-            Row(
-                modifier = Modifier
-                    .wrapContentWidth()
-                    .clip(chipShape)
-                    .clickable { haptic.performHapticFeedback(HapticFeedbackType.LongPress); onClick() }
-                    .padding(vertical = 6.dp, horizontal = lerp(10.dp, 12.dp, shrinkFactor)),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center
-            ) {
-                Icon(
-                    imageVector = icon, contentDescription = contentDescription, tint = skin.textPrimary,
-                    modifier = Modifier.size(20.dp).graphicsLayer {
-                        val s = 0.82f + (0.18f * shrinkFactor)
-                        scaleX = s; scaleY = s
-                    }
-                )
-                if (label != null) {
-                    val labelAlpha = (shrinkFactor - 0.1f).coerceIn(0f, 1f)
-                    Spacer(modifier = Modifier.width((8 * shrinkFactor).dp))
-                    Text(
-                        text = label,
-                        color = skin.textPrimary.copy(alpha = labelAlpha),
-                        fontSize = 12.sp, fontWeight = FontWeight.Medium,
-                        maxLines = 1, overflow = TextOverflow.Clip,
-                        modifier = Modifier
-                            .graphicsLayer { alpha = labelAlpha; translationX = (-4 * (1f - shrinkFactor)).dp.toPx() }
-                            .widthIn(max = (75 * shrinkFactor).dp)
+            Surface(
+                modifier = Modifier.height(44.dp).widthIn(min = 44.dp),
+                shape = chipShape,
+                color = backgroundColor,
+                border = BorderStroke(
+                    1.dp,
+                    if (skin.id == "AETHER") SolidColor(skin.glowPrimary) else Brush.linearGradient(
+                        listOf(
+                            skin.glowPrimary.copy(alpha = 0.55f),
+                            skin.glowSecondary.copy(alpha = 0.35f)
+                        )
                     )
+                )
+            ) {
+                Row(
+                    modifier = Modifier
+                        .wrapContentWidth()
+                        .padding(vertical = 6.dp, horizontal = lerp(10.dp, 12.dp, shrinkFactor)),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center
+                ) {
+                    Icon(
+                        imageVector = icon, contentDescription = contentDescription, tint = skin.textPrimary,
+                        modifier = Modifier.size(20.dp).graphicsLayer {
+                            val s = 0.82f + (0.18f * shrinkFactor)
+                            scaleX = s; scaleY = s
+                        }
+                    )
+                    if (label != null) {
+                        val labelAlpha = (shrinkFactor - 0.1f).coerceIn(0f, 1f)
+                        Spacer(modifier = Modifier.width((8 * shrinkFactor).dp))
+                        Text(
+                            text = label,
+                            color = skin.textPrimary.copy(alpha = labelAlpha),
+                            fontSize = 12.sp, fontWeight = FontWeight.Medium,
+                            maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier
+                                .widthIn(max = 96.dp)
+                                .graphicsLayer { alpha = labelAlpha; translationX = (-4 * (1f - shrinkFactor)).dp.toPx() }
+                                .widthIn(max = (75 * shrinkFactor).dp)
+                        )
+                    }
                 }
             }
         }
@@ -369,11 +376,13 @@ fun HomeRootSection.AphelionHomeView(
         onClick: () -> Unit,
         tint: Color,
         containerColor: Color,
-        haptic: HapticFeedback
+        haptic: HapticFeedback,
+        contentDescription: String? = null
     ) {
         val interactionSource = remember { MutableInteractionSource() }
         Box(
             modifier = Modifier
+                .minimumInteractiveComponentSize()
                 .size(44.dp)
                 .clip(RoundedCornerShape(50))
                 .background(containerColor)
@@ -385,7 +394,7 @@ fun HomeRootSection.AphelionHomeView(
         ) {
             Icon(
                 imageVector = imageVector,
-                contentDescription = null,
+                contentDescription = contentDescription,
                 tint = tint,
                 modifier = Modifier.align(Alignment.Center).size(24.dp)
             )
@@ -402,7 +411,7 @@ fun HomeRootSection.AphelionHomeView(
         channelLabel: String,
         isVeilAuraActive: Boolean,
         onAboutClick: () -> Unit,
-        avenirNext: FontFamily,
+        displayFont: FontFamily,
         scrollOffset: () -> Int,
         haptic: HapticFeedback
     ) {
@@ -432,7 +441,7 @@ fun HomeRootSection.AphelionHomeView(
                         fontSize = 32.sp,
                         fontWeight = FontWeight.SemiBold,
                         letterSpacing = (-0.5).sp,
-                        fontFamily = avenirNext,
+                        fontFamily = displayFont,
                         modifier = Modifier.clickable(
                             interactionSource = titleTapSource,
                             indication = null,
@@ -466,7 +475,7 @@ fun HomeRootSection.AphelionHomeView(
                         text = "By PrayNikita",
                         color = skin.textPrimary.copy(alpha = 0.75f),
                         fontSize = 14.sp,
-                        fontFamily = avenirNext
+                        fontFamily = displayFont
                     )
                     Text(
                         text = if (context.activeTargetApp == io.github.praynikita.veil.common.TargetApp.REDDIT) (translation["hero_tagline"] ?: "").replace("Snapchat", "Reddit") else translation["hero_tagline"] ?: "",
@@ -636,90 +645,87 @@ fun HomeRootSection.AphelionHomeView(
                     }
                 }
 
-                Surface(
+                FlowRow(
                     modifier = Modifier.fillMaxWidth(),
-                    color = skin.cardOverlayColor.copy(alpha = 0.45f),
-                    shape = RoundedCornerShape(24.dp),
-                    border = BorderStroke(1.dp, if (skin.id == "AETHER") skin.textPrimary.copy(alpha = 0.15f) else (if (skin.isDark) LocalVeilSkin.current.textPrimary else Color.Black).copy(alpha = 0.10f))
+                    horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    val unifiedButtonWidth = 180.dp
-                    Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        if (!isRedditMode) {
-                            Surface(
-                                shape = RoundedCornerShape(50),
-                                color = skin.cardOverlayColor.copy(alpha = 0.6f),
-                                border = BorderStroke(1.dp, if (skin.id == "AETHER") skin.glowPrimary.copy(alpha = 0.35f) else (if (skin.isDark) LocalVeilSkin.current.textPrimary else Color.Black).copy(alpha = 0.10f)),
-                                modifier = Modifier.width(unifiedButtonWidth).height(46.dp)
+                    if (!isRedditMode) {
+                        Surface(
+                            shape = RoundedCornerShape(50),
+                            color = skin.textPrimary.copy(alpha = 0.05f),
+                            border = BorderStroke(1.dp, if (skin.id == "AETHER") skin.glowPrimary.copy(alpha = 0.35f) else skin.textPrimary.copy(alpha = 0.14f)),
+                            modifier = Modifier.heightIn(min = 44.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                                horizontalArrangement = Arrangement.Center,
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Row(modifier = Modifier.fillMaxSize().padding(horizontal = 14.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                                    Box(modifier = Modifier.size(20.dp), contentAlignment = Alignment.Center) {
-                                        LivingVeilAura(isActive = isVeilAuraActive, haptic = haptic)
-                                    }
-                                    Spacer(modifier = Modifier.width(8.dp))
-                                    Text(
-                                        text = if (isVeilAuraActive) translation["veil_aura_active_label"] ?: "" else translation["veil_aura_inactive_label"] ?: "",
-                                        color = skin.textPrimary, fontWeight = FontWeight.Bold, fontSize = 13.sp
-                                    )
+                                Box(modifier = Modifier.size(20.dp), contentAlignment = Alignment.Center) {
+                                    LivingVeilAura(isActive = isVeilAuraActive, haptic = haptic)
                                 }
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    text = if (isVeilAuraActive) translation["veil_aura_active_label"] ?: "" else translation["veil_aura_inactive_label"] ?: "",
+                                    color = skin.textPrimary, fontWeight = FontWeight.Bold, fontSize = 13.sp
+                                )
                             }
                         }
-                        OutlinedButton(
-                            onClick = { haptic.performHapticFeedback(HapticFeedbackType.LongPress); onAboutClick() },
-                            border = BorderStroke(1.dp, if (skin.id == "AETHER") skin.glowSecondary.copy(alpha = 0.45f) else (if (skin.isDark) LocalVeilSkin.current.textPrimary else Color.Black).copy(alpha = 0.35f)),
-                            colors = ButtonDefaults.outlinedButtonColors(containerColor = skin.cardOverlayColor.copy(alpha = 0.2f), contentColor = skin.textPrimary),
-                            modifier = Modifier.width(unifiedButtonWidth).height(46.dp)
-                        ) {
-                            Icon(Icons.Filled.Info, contentDescription = null, tint = skin.textPrimary, modifier = Modifier.size(18.dp))
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(text = translation.getOrNull("about_meet_team_button") ?: "About Us", fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                        }
+                    }
+                    OutlinedButton(
+                        onClick = { haptic.performHapticFeedback(HapticFeedbackType.LongPress); onAboutClick() },
+                        border = BorderStroke(1.dp, if (skin.id == "AETHER") skin.glowSecondary.copy(alpha = 0.45f) else skin.textPrimary.copy(alpha = 0.28f)),
+                        colors = ButtonDefaults.outlinedButtonColors(containerColor = skin.textPrimary.copy(alpha = 0.04f), contentColor = skin.textPrimary),
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
+                        modifier = Modifier.heightIn(min = 44.dp)
+                    ) {
+                        Icon(Icons.Filled.Info, contentDescription = null, tint = skin.textPrimary, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(text = translation.getOrNull("about_meet_team_button") ?: "About Us", fontWeight = FontWeight.Bold, fontSize = 13.sp)
                     }
                 }
 
-                Surface(
+                HorizontalDivider(color = skin.textPrimary.copy(alpha = 0.08f))
+
+                Row(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(26.dp),
-                    color = skin.cardOverlayColor.copy(alpha = 0.45f),
-                    border = BorderStroke(1.dp, if (skin.id == "AETHER") skin.textPrimary.copy(alpha = 0.15f) else (if (skin.isDark) LocalVeilSkin.current.textPrimary else Color.Black).copy(alpha = 0.10f))
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    val androidContext = context.androidContext
+                    Button(
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                        onClick = { haptic.performHapticFeedback(HapticFeedbackType.LongPress); androidContext.openLink("https://veilsnap.me", context.translation["toast_open_link_failed"]) },
+                        colors = ButtonDefaults.buttonColors(containerColor = skin.textPrimary, contentColor = skin.cardOverlayColor),
+                        contentPadding = PaddingValues(horizontal = 12.dp)
                     ) {
-                        val androidContext = context.androidContext
-                        Button(
-                            modifier = Modifier.weight(1f).height(44.dp),
-                            onClick = { haptic.performHapticFeedback(HapticFeedbackType.LongPress); androidContext.openLink("https://veilsnap.me", context.translation["toast_open_link_failed"]) },
-                            colors = ButtonDefaults.buttonColors(containerColor = skin.textPrimary, contentColor = skin.cardOverlayColor),
-                            contentPadding = PaddingValues(horizontal = 12.dp)
-                        ) {
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-                                Icon(Icons.Filled.Language, contentDescription = null, modifier = Modifier.size(18.dp))
-                                Spacer(modifier = Modifier.width(8.dp))
-                                VeilMarqueeText(text = "Site", style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Bold), color = skin.cardOverlayColor)
-                            }
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+                            Icon(Icons.Filled.Language, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(modifier = Modifier.width(8.dp))
+                            VeilMarqueeText(text = "Site", style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Bold), color = skin.cardOverlayColor)
                         }
-                        OutlinedButton(
-                            modifier = Modifier.weight(1f).height(44.dp),
-                            onClick = { haptic.performHapticFeedback(HapticFeedbackType.LongPress); androidContext.openLink("https://github.com/PrayNikita/Veil", context.translation["toast_open_link_failed"]) },
-                            border = BorderStroke(1.dp, if (skin.id == "AETHER") skin.glowPrimary.copy(alpha = 0.45f) else (if (skin.isDark) LocalVeilSkin.current.textPrimary else Color.Black).copy(alpha = 0.35f)),
-                            colors = ButtonDefaults.outlinedButtonColors(contentColor = skin.textPrimary),
-                            contentPadding = PaddingValues(horizontal = 12.dp)
-                        ) {
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-                                Icon(imageVector = ImageVector.vectorResource(id = R.drawable.ic_github), contentDescription = null, modifier = Modifier.size(18.dp))
-                                Spacer(modifier = Modifier.width(8.dp))
-                                VeilMarqueeText(text = translation["github_button"] ?: "", style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Bold), color = skin.textPrimary)
-                            }
-                        }
-                        ExternalLinkIcon(
-                            imageVector = ImageVector.vectorResource(id = R.drawable.ic_telegram),
-                            onClick = { haptic.performHapticFeedback(HapticFeedbackType.LongPress); androidContext.openLink("https://github.com/PrayNikita/Veil", context.translation["toast_open_link_failed"]) },
-                            tint = skin.textPrimary, containerColor = skin.cardOverlayColor.copy(alpha = 0.6f),
-                            haptic = haptic
-                        )
                     }
+                    OutlinedButton(
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                        onClick = { haptic.performHapticFeedback(HapticFeedbackType.LongPress); androidContext.openLink("https://github.com/PrayNikita/Veil", context.translation["toast_open_link_failed"]) },
+                        border = BorderStroke(1.dp, if (skin.id == "AETHER") skin.glowPrimary.copy(alpha = 0.45f) else skin.textPrimary.copy(alpha = 0.28f)),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = skin.textPrimary),
+                        contentPadding = PaddingValues(horizontal = 12.dp)
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+                            Icon(imageVector = ImageVector.vectorResource(id = R.drawable.ic_github), contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(modifier = Modifier.width(8.dp))
+                            VeilMarqueeText(text = translation["github_button"] ?: "", style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Bold), color = skin.textPrimary)
+                        }
+                    }
+                    ExternalLinkIcon(
+                        imageVector = ImageVector.vectorResource(id = R.drawable.ic_telegram),
+                        onClick = { haptic.performHapticFeedback(HapticFeedbackType.LongPress); androidContext.openLink("https://github.com/PrayNikita/Veil", context.translation["toast_open_link_failed"]) },
+                        tint = skin.textPrimary, containerColor = skin.textPrimary.copy(alpha = 0.05f),
+                        haptic = haptic,
+                        contentDescription = translation["telegram_button"] ?: "Telegram"
+                    )
                 }
             }
         }
@@ -825,7 +831,7 @@ fun HomeRootSection.AphelionHomeView(
                             Text(
                                 text = "Veil",
                                 color = skin.textPrimary.copy(alpha = stickyBrandingAlpha),
-                                fontSize = 18.sp, fontWeight = FontWeight.Bold, fontFamily = avenirNext,
+                                fontSize = 18.sp, fontWeight = FontWeight.Bold, fontFamily = displayFont,
                                 maxLines = 1,
                                 modifier = Modifier.graphicsLayer { 
                                     alpha = stickyBrandingAlpha
@@ -894,7 +900,7 @@ fun HomeRootSection.AphelionHomeView(
                 channelLabel = channelLabel,
                 isVeilAuraActive = isVeilAuraActive,
                 onAboutClick = { routes.about.navigate() },
-                avenirNext = avenirNext,
+                displayFont = displayFont,
                 scrollOffset = { scrollState.value },
                 haptic = haptic
             )
