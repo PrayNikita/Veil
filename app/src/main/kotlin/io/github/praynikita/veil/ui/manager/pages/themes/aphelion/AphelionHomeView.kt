@@ -321,7 +321,6 @@ fun HomeRootSection.AphelionHomeView(
                             fontSize = 12.sp, fontWeight = FontWeight.Medium,
                             maxLines = 1, overflow = TextOverflow.Ellipsis,
                             modifier = Modifier
-                                .widthIn(max = 96.dp)
                                 .graphicsLayer { alpha = labelAlpha; translationX = (-4 * (1f - shrinkFactor)).dp.toPx() }
                                 .widthIn(max = (75 * shrinkFactor).dp)
                         )
