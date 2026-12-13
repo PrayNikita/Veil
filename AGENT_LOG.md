@@ -3,8 +3,8 @@
 ## Session 2026-12-12 — Autonomous run
 
 ### Environment / blockers
-- GitHub auth MISSING: `gh auth status` not logged in, `GITHUB_TOKEN`/`GH_TOKEN` unset -> `BLOCKER.md`. Push/PR and issue scraping blocked; local work continues.
-- Old PAT from chat must be revoked.
+- GitHub auth: `GH_TOKEN` supplied per command works (user PrayNikita, admin/push). `gh auth login --with-token` fails with missing `read:org`, so no `gh auth setup-git`; pass the env var per command. Old PAT from chat must be revoked.
+- Upstream `purrfectgit.com` requires sign-in -> upstream issues unreadable without an account. Fork tracker has 0 issues/PRs, Discussions disabled.
 - adb: both `emulator-5554` and physical `1983d743` attached. Always target the emulator.
 - Emulator display wedged once (black screencaps even on launcher); fixed by `emu kill` + cold start (`-gpu swiftshader_indirect -no-snapshot-save`).
   IMPORTANT: starting with only `-no-snapshot-save` restores a snapshot and REVERTS installed APKs. Always reinstall after any emulator restart, or cold boot with `-no-snapshot-load`.
@@ -29,5 +29,31 @@ Open visual debt (non-blocking):
 - No contentDescriptions on several icon-only controls.
 
 ### Next
-- Rebuild + reinstall, verify light/dark screenshots incl. opaque bottom bar and new Scripts CTA.
-- Then Step 2 issues (local TODO/FIXME available; GitHub part blocked), Step 3 wishes, Step 4 PLAN.md + subagent review; commit locally on `ui-redesign`.
+- PLAN.md v2 approved by subagent review (round 3: OK). Begin Workstream A (setup theme correctness) -> build -> install -> verify onboarding Umbra + Lumina.
+
+### Plan status
+- Step 2 sources: fork has no issues/PRs; upstream login-gated; local TODOs only in vendored code.
+- Step 3 wishes: Reddit r/SnapEnhanceApp -> dark/AMOLED, theming, bottom-bar customization, install friction.
+- Step 4: PLAN.md written + reviewed (3 rounds) -> OK. Commit `e9ef4e96` on `ui-redesign`.
+
+## Session 2026-12-13 — A1-A5 verification
+
+### Environment
+- APK `veil_1.7.6-armv8Debug.apk` (built 12:32) newer than source edits (12:18), installed on `emulator-5554` (`install -r -d`, Success).
+- Emulator: 1080x2400 / 420dpi (411dp wide), font_scale 1.0, system light theme. `adb root` NOT possible (production build); app is not debuggable -> prefs not reachable.
+
+### Verified (screenshots in C:\Users\Public\purrfect-build\screens)
+- `s04_umbra_dark.png`: onboarding step 1 with Umbra. Dark surface, white status/nav icons, `Continue` solid violet with dark `primaryButtonText`, `Skip Theme` ghost hairline. Theme chip neutral.
+- `s07_lumina_light.png`: Lumina + LIGHT. Light surface, dark status/nav icons, sapphire Continue, LIGHT chip outlined. A1/A2 confirmed (mode drives AppMaterialTheme + system bars follow `!skin.isDark`).
+- `s08_lumina_dark.png`: Lumina + DARK. Dark surface, white system-bar icons -> mode switch works live.
+- `s09_step2_lang.png` .. `s18_step6_perms.png`: steps 2-6 under Lumina LIGHT. Skip/Next consistent, disabled Continue legible.
+- `s16_patch_result3.png`: post-patch screen; `Install patched Snapchat` primary + equal secondary cards `Facing issues?` / `Already Installed?`.
+- `s17_already_installed.png`: fallback selection -> `Snapchat installed` + Continue enabled (A5 acceptance met).
+- `s20_step7_folder.png`, `s21_step8_mappings_error.png`: save folder + mappings error dialog (valid: Snapchat not installed after fallback).
+- No `FATAL EXCEPTION` in logcat after any scenario.
+
+### Findings
+- ABI warning dialog cannot be reproduced on emulator: x86_64 image lists arm64-v8a, armv8 APK native dir contains arm64 -> `shouldShowAbiWarning` false. Needs an x86_64 build or physical arm64 device; code path is a simple AestheticDialog with `skin.textSecondary`.
+- Onboarding cannot reach `Finish setup`: mappings requires a real/patched Snapchat package; fallback "Already Installed?" does not install one. Environmental, not a UI defect.
+- Visual defect found: step meta chip truncates long titles, e.g. `Complete these essentials to ...` at 411dp (`s18`). Shorten meta titles / allow wrap.
+- Default skin on fresh install is LUMINA (`Global.kt` `aphelion_skin` default), not Umbra. Umbra is picked manually (verified).
