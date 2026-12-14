@@ -529,6 +529,8 @@ private fun SetupSkinPicker(
     }
 
     val selectedSkin = remember(currentSkinId) { skins.find { it.id == currentSkinId } }
+    val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+    val skinCardWidth = (120f * fontScale.coerceIn(1f, 1.6f)).dp
 
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -546,7 +548,7 @@ private fun SetupSkinPicker(
                     option = option,
                     isSelected = currentSkinId == option.id,
                     onSelect = { if (option.available) onSkinSelected(option.id) },
-                    modifier = Modifier.width(120.dp)
+                    modifier = Modifier.width(skinCardWidth)
                 )
             }
             Spacer(modifier = Modifier.width(4.dp))
