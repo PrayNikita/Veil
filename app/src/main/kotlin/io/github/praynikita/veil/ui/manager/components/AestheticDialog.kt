@@ -99,6 +99,9 @@ fun AestheticDialog(
                         .padding(22.dp)
                 ) {
                     Column(
+                        modifier = Modifier
+                            .heightIn(max = 560.dp)
+                            .verticalScroll(rememberScrollState()),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
@@ -132,7 +135,6 @@ fun AestheticDialog(
                             val scrollState = rememberScrollState()
                             Box(
                                 modifier = Modifier
-                                    .weight(1f, fill = false)
                                     .heightIn(max = 600.dp)
                                     .verticalScroll(scrollState)
                             ) {

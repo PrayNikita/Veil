@@ -233,8 +233,10 @@ class Navigation(
         val isAphelion = context.config.root.global.uiSettings.managerTheme.get() == "APHELION"
         val skin = if (isAphelion) LocalVeilSkin.current else VeilPalette
         val focusFactor = if (isAphelion) (globalScrollOffset / shrinkThreshold).coerceIn(0f, 1f) else 0f
-        val barHeight = lerp(76.dp, 58.dp, focusFactor)
         val labelAlpha = (1f - (focusFactor * 2.5f)).coerceIn(0f, 1f)
+        val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+        val labelExtraHeight = ((fontScale - 1f).coerceAtLeast(0f) * 28f * labelAlpha).dp
+        val barHeight = lerp(76.dp, 58.dp, focusFactor) + labelExtraHeight
         val iconTranslationY = (10 * focusFactor).dp
 
         val isMechanicalMode = skin.id == "AETHER" || skin.id == "LUMINA"
