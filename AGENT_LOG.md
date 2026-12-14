@@ -93,3 +93,10 @@ Open visual debt (non-blocking):
 - AestheticDialog: outer column capped at 560dp and scrollable; inner text box no longer uses weight (invalid inside a scrollable column) -> no clipping at font_scale 2.0 (verified on emulator, step 4 dialog).
 - Navigation bar: height grows by up to 28dp at font_scale 2.0 *while labels are visible* so 2-line labels no longer overhang the slab (compile-verified only; manager UI unreachable on emulator).
 - Setup step 3/4 content clipping at font 2.0 is plain viewport scroll, not a layout bug.
+
+## Session 2026-12-14 (3) - release readiness
+
+- verifyTranslations: 0 missing en_US keys now (added 30 manager keys, English fallback covers all locales).
+- Setup skin cards scale with font scale (verified 1.0/2.0 on emulator; 2.0 no longer clips the name vertically).
+- fastlane assets verified: featureGraphic 1024x500, icon 512x512.
+- Push/PR blocked: git now demands credentials (no GH_TOKEN, gh not logged in); branches committed locally only.
