@@ -86,3 +86,10 @@ Open visual debt (non-blocking):
 - E4 blocked: no `GH_TOKEN` in this shell; commits are local. Branches: `ui-redesign` (A-D), `release/1.7.7` (E1/E2).
 - Manager UI still unreachable on emulator after `pm clear`: `setup_in_progress` stays true and mappings require Snapchat. Debug intents (`--ez skip_requirements`) and a pref-based bypass did not stop SetupActivity from launching (BridgeService path); all bypass edits were reverted.
 - Not yet visually confirmed: top-bar chip ellipsis at font 2.0 (compiled only).
+
+## Session 2026-12-14 (2) - qol/polish
+
+- Removed website (veilsnap.me) and Telegram entry points; all repo links now always PrayNikita/Veil (no curious-freak fallback, no reachability probe).
+- AestheticDialog: outer column capped at 560dp and scrollable; inner text box no longer uses weight (invalid inside a scrollable column) -> no clipping at font_scale 2.0 (verified on emulator, step 4 dialog).
+- Navigation bar: height grows by up to 28dp at font_scale 2.0 *while labels are visible* so 2-line labels no longer overhang the slab (compile-verified only; manager UI unreachable on emulator).
+- Setup step 3/4 content clipping at font 2.0 is plain viewport scroll, not a layout bug.
