@@ -1,4 +1,4 @@
-package io.github.praynikita.veil.ui.manager.pages.home
+﻿package io.github.praynikita.veil.ui.manager.pages.home
 
 import android.app.Activity
 import android.content.Intent
@@ -168,21 +168,17 @@ class HomeRootSection : Routes.Route() {
     internal val changelogClient by lazy { OkHttpClient() }
     internal val changelogStableUrls = listOf(
         "https://raw.githubusercontent.com/PrayNikita/Veil/dev/changelogs-stable.txt",
-        "https://raw.githubusercontent.com/curious-freak/Veil/dev/changelogs-stable.txt",
     )
     internal val changelogPrereleaseUrls = listOf(
         "https://raw.githubusercontent.com/PrayNikita/Veil/dev/changelogs-prerelease.txt",
-        "https://raw.githubusercontent.com/curious-freak/Veil/dev/changelogs-prerelease.txt",
     )
     internal val announcementsUrls = listOf(
         "https://raw.githubusercontent.com/PrayNikita/Veil/dev/announcements.txt",
-        "https://raw.githubusercontent.com/curious-freak/Veil/dev/announcements.txt",
     )
     internal val changelogStableUrl = changelogStableUrls.first()
     internal val changelogPrereleaseUrl = changelogPrereleaseUrls.first()
     internal val announcementsUrl = announcementsUrls.first()
     internal val veilRepositoryUrl = "https://github.com/PrayNikita/Veil"
-    internal val veilFallbackRepositoryUrl = "https://github.com/curious-freak/Veil"
 
     internal suspend fun fetchTextWithFallback(urls: List<String>): String = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
         var lastError: Throwable? = null
@@ -199,15 +195,8 @@ class HomeRootSection : Routes.Route() {
     }
 
     internal fun openVeilRepository(scope: CoroutineScope) {
-        scope.launch(Dispatchers.IO) {
-            val url = if (isUrlReachable(veilRepositoryUrl)) {
-                veilRepositoryUrl
-            } else {
-                veilFallbackRepositoryUrl
-            }
-            withContext(Dispatchers.Main) {
-                context.androidContext.openLink(url, context.translation["toast_open_link_failed"])
-            }
+        scope.launch(Dispatchers.Main) {
+            context.androidContext.openLink(veilRepositoryUrl, context.translation["toast_open_link_failed"])
         }
     }
 
@@ -224,14 +213,6 @@ class HomeRootSection : Routes.Route() {
 
     internal fun primaryInstagramPackage(): String {
         return installedInstagramPackages().firstOrNull() ?: Constants.INSTAGRAM_PACKAGE_NAME
-    }
-
-    private fun isUrlReachable(url: String): Boolean {
-        return runCatching {
-            changelogClient.newCall(Request.Builder().url(url).head().build()).execute().use { response ->
-                response.code in 200..399
-            }
-        }.getOrDefault(false)
     }
 
     internal fun launchRedditUpdateSetup() {
