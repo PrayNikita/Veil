@@ -1,3 +1,10 @@
+## v1.7.7
+- UI: refreshed Aphelion manager chrome - flatter hero, hairline cards, consistent empty states
+- UI: scripts tab shows one clean empty state with a violet folder action
+- Fix: setup header chips no longer clip long titles
+- A11y: 48dp touch targets, two-line navigation labels, screen-reader labels for icon-only controls
+- Build: verifyTranslations Gradle task reports missing locale keys
+
 ## v1.7.6
 - Reddit: We now support reddit too!
 - New: Reddit is now supported! Features:
