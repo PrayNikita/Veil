@@ -210,7 +210,6 @@
                 "open_settings_button": "Ouvrir les paramètres",
                 "wiki_button": "Wiki",
                 "github_button": "GitHub",
-                "telegram_button": "Telegram",
                 "channel_label_stable": "Stable",
                 "channel_label_prerelease": "Pré-version",
                 "announcements_button_description": "Annonces",
@@ -250,8 +249,7 @@
                 "about_story": "Veil a été fondé le 2 octobre 2025, en tant que fork de SnapEnhance avec la vision d'offrir aux utilisateurs l'expérience Snapchat de qualité qu'ils méritent. Cette application ne devait être qu'une mise à jour mineure du dépôt SnapEnhance, mais elle est rapidement devenue une application distincte où les contributeurs ont continué à ajouter des fonctionnalités. Ensuite, le développeur <RSR/> a rejoint l'équipe, et cette application est rapidement devenue un énorme succès. Nous avons reçu beaucoup d'amour et de soutien et avons gagné plus de 1000 téléchargements en seulement deux jours ! Nous remercions tous les utilisateurs et contributeurs ; sans votre soutien, nous n'aurions pas atteint ce stade. Nous tenons également à remercier chaleureusement rhunk, le développeur principal de SnapEnhance, car sans lui, cette application n'existerait même pas. Nous lui sommes immensément reconnaissants. Enfin, nous tenons à remercier tous nos administrateurs, notamment : CLASSIC GENIUS, Harry, Sujal, Zain & schrodingerspet, qui étaient là avec nous dès le tout début. Nous tenons également à remercier tous les testeurs, notamment Leo & Toxic, qui ont testé et signalé les bugs en continu. Nous sommes immensément reconnaissants pour votre contribution.",
                 "about_thanks_title": "Avec amour, l'équipe Veil",
                 "about_magic_toast": "Appuyez 5 fois sur cet écran pour voir un peu de magie 😉 !",
-                "github_button": "GitHub",
-                "telegram_button": "Telegram"
+                "github_button": "GitHub"
             },
             "home_logs": {
                 "no_logs_hint": "Aucun journal disponible",
