@@ -693,18 +693,6 @@ fun HomeRootSection.AphelionHomeView(
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     val androidContext = context.androidContext
-                    Button(
-                        modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                        onClick = { haptic.performHapticFeedback(HapticFeedbackType.LongPress); androidContext.openLink("https://veilsnap.me", context.translation["toast_open_link_failed"]) },
-                        colors = ButtonDefaults.buttonColors(containerColor = skin.textPrimary, contentColor = skin.cardOverlayColor),
-                        contentPadding = PaddingValues(horizontal = 12.dp)
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-                            Icon(Icons.Filled.Language, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(modifier = Modifier.width(8.dp))
-                            VeilMarqueeText(text = "Site", style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Bold), color = skin.cardOverlayColor)
-                        }
-                    }
                     OutlinedButton(
                         modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                         onClick = { haptic.performHapticFeedback(HapticFeedbackType.LongPress); androidContext.openLink("https://github.com/PrayNikita/Veil", context.translation["toast_open_link_failed"]) },

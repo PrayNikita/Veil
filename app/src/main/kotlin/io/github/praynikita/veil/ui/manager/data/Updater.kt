@@ -1,4 +1,4 @@
-package io.github.praynikita.veil.ui.manager.data
+﻿package io.github.praynikita.veil.ui.manager.data
 
 import com.google.gson.JsonParser
 import io.github.praynikita.veil.common.BuildConfig
@@ -33,8 +33,7 @@ object Updater {
 
     private const val DEFAULT_VEIL_REPOSITORY = "PrayNikita/Veil"
     private val veilRepositories = listOf(
-        GithubRepository("particle-box", "Veil"),
-        GithubRepository("curious-freak", "Veil"),
+        GithubRepository("PrayNikita", "Veil"),
     )
     private val okHttpClient by lazy { OkHttpClient() }
     private val autoPatchServer by lazy { AutoPatchServer() }
