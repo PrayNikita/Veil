@@ -706,13 +706,6 @@ fun HomeRootSection.AphelionHomeView(
                             VeilMarqueeText(text = translation["github_button"] ?: "", style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Bold), color = skin.textPrimary)
                         }
                     }
-                    ExternalLinkIcon(
-                        imageVector = ImageVector.vectorResource(id = R.drawable.ic_telegram),
-                        onClick = { haptic.performHapticFeedback(HapticFeedbackType.LongPress); androidContext.openLink("https://github.com/PrayNikita/Veil", context.translation["toast_open_link_failed"]) },
-                        tint = skin.textPrimary, containerColor = skin.textPrimary.copy(alpha = 0.05f),
-                        haptic = haptic,
-                        contentDescription = translation["telegram_button"] ?: "Telegram"
-                    )
                 }
             }
         }
