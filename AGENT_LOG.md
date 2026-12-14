@@ -78,3 +78,11 @@ Open visual debt (non-blocking):
 - Fresh `pm clear` makes manager unreachable without Snapchat (onboarding requires it). For UI verification a temporary `checkForRequirements` DEBUG bypass was used and reverted before commit; APK installed still contains the bypass.
 - Small visual debt: at font 2.0 tab labels render 2 lines but slightly touch slab bottom edge; bar height not font-aware.
 - `GH_TOKEN` not available in this shell -> no push/PR; commits are local on `ui-redesign`.
+
+## Session 2026-12-14 - E1/E2 + setup blocker
+
+- E1: version 1.7.7 (332) in `gradle.properties` + `build.gradle.kts` fallbacks; stable changelog entry added (no BOM).
+- E2: 6 new phone screenshots at 1080x1920 (dark Lumina) replacing old jpgs in `fastlane/metadata/android/en-US/images/phoneScreenshots`.
+- E4 blocked: no `GH_TOKEN` in this shell; commits are local. Branches: `ui-redesign` (A-D), `release/1.7.7` (E1/E2).
+- Manager UI still unreachable on emulator after `pm clear`: `setup_in_progress` stays true and mappings require Snapchat. Debug intents (`--ez skip_requirements`) and a pref-based bypass did not stop SetupActivity from launching (BridgeService path); all bypass edits were reverted.
+- Not yet visually confirmed: top-bar chip ellipsis at font 2.0 (compiled only).
