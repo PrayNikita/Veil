@@ -61,10 +61,32 @@ private fun AphelionSkinProviderInternal(
         )
     }
 
+    val materialScheme = if (managerTheme == "APHELION") {
+        val base = MaterialTheme.colorScheme
+        val background = resolveColorFromBrush(currentSkin.backgroundGradient) ?: currentSkin.cardOverlayColor
+        base.copy(
+            primary = currentSkin.glowPrimary,
+            onPrimary = currentSkin.primaryButtonText,
+            secondary = currentSkin.glowSecondary,
+            onSecondary = currentSkin.primaryButtonText,
+            background = background,
+            onBackground = currentSkin.textPrimary,
+            surface = currentSkin.cardOverlayColor,
+            onSurface = currentSkin.textPrimary,
+            surfaceVariant = currentSkin.cardOverlayColor,
+            onSurfaceVariant = currentSkin.textSecondary
+        )
+    } else {
+        MaterialTheme.colorScheme
+    }
+
     CompositionLocalProvider(
         LocalVeilSkin provides currentSkin,
-        content = content
-    )
+    ) {
+        MaterialTheme(colorScheme = materialScheme) {
+            content()
+        }
+    }
 }
 
 /**
