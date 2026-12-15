@@ -53,7 +53,6 @@ import androidx.compose.ui.text.withStyle
 fun HomeAbout.AphelionAboutContent(nav: NavBackStackEntry) {
     val avenirNext = io.github.praynikita.veil.common.ui.VeilDisplay
     val scrollState = rememberScrollState()
-    val aboutStory = remember { translation["about_story"]?.trim() ?: "" }
     val horizontalPadding = 24.dp
     val bottomPadding = routes.bottomPadding
     val tapSource = remember { MutableInteractionSource() }
@@ -151,11 +150,32 @@ fun HomeAbout.AphelionAboutContent(nav: NavBackStackEntry) {
                         )
                         Spacer(modifier = Modifier.height(12.dp))
                         Text(
-                            text = translation["about_lead_developers_title"] ?: "Lead Developers",
+                            text = translation["about_main_developer_title"] ?: "Main Developer",
                             fontSize = 16.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = skin.textPrimary,
                             modifier = Modifier.padding(bottom = 4.dp)
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.Center,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            DeveloperCard(name = "PrayNikita", imageRes = R.drawable.pfp_praynikita, avenirNext = avenirNext, modifier = Modifier.width(150.dp))
+                        }
+                        Spacer(modifier = Modifier.height(12.dp))
+                        Text(
+                            text = translation["about_honorable_mentions_title"] ?: "Honorable Mentions",
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = skin.textPrimary
+                        )
+                        Text(
+                            text = translation["about_honorable_mentions_subtitle"] ?: "Developers of the original fork Veil is based on.",
+                            fontSize = 12.sp,
+                            color = skin.textSecondary,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth()
                         )
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -174,52 +194,6 @@ fun HomeAbout.AphelionAboutContent(nav: NavBackStackEntry) {
                             DeveloperCard(name = "<RSR/>", imageRes = R.drawable.pfp_rsr, avenirNext = avenirNext, modifier = Modifier.weight(1f))
                         }
                     }
-                }
-            }
-
-            Surface(
-                modifier = Modifier
-                    .padding(horizontal = horizontalPadding)
-                    .fillMaxWidth(),
-                shape = RoundedCornerShape(26.dp),
-                color = skin.cardOverlayColor,
-                border = BorderStroke(1.dp, skin.textPrimary.copy(alpha = 0.08f)),
-                tonalElevation = 0.dp,
-                shadowElevation = 0.dp
-            ) {
-                Column(
-                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 20.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    VeilMarqueeText(
-                        text = translation["about_story_title"] ?: "About Us",
-                        color = skin.textPrimary,
-                        style = TextStyle(
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.Bold,
-                            textAlign = TextAlign.Center
-                        )
-                    )
-
-                    HorizontalDivider(
-                        modifier = Modifier.fillMaxWidth(0.7f).padding(vertical = 4.dp),
-                        thickness = 1.2.dp,
-                        color = skin.textPrimary.copy(alpha = 0.3f)
-                    )
-
-                    Text(
-                        text = aboutStory,
-                        fontSize = 15.sp,
-                        color = skin.textSecondary,
-                        textAlign = TextAlign.Justify,
-                        style = LocalTextStyle.current.copy(
-                            lineHeight = 22.sp,
-                            textIndent = TextIndent(firstLine = 24.sp),
-                            fontFamily = avenirNext
-                        ),
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
-                    )
                 }
             }
 
