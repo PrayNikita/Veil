@@ -48,7 +48,9 @@ class ChatActionMenu : AbstractMenu() {
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
             ).apply {
-                val skinId = this@ChatActionMenu.context.androidContext.getSharedPreferences("prefs", 0).getString("aphelion_skin", "UMBRA") ?: "UMBRA"
+                val skinId = runCatching {
+                    this@ChatActionMenu.context.config.root.global.uiSettings.aphelionSkin.get()
+                }.getOrNull() ?: this@ChatActionMenu.context.androidContext.getSharedPreferences("prefs", 0).getString("aphelion_skin", "UMBRA") ?: "UMBRA"
                 val skin = io.github.praynikita.veil.common.ui.theme.VeilSkins.fromId(skinId)
                 background = createRoundedBackground(skin.cardOverlayColor.value.toInt(), 16F, true)
                 setMargins(chatActionMenuItemMargin, 0, chatActionMenuItemMargin, defaultGap)
@@ -74,7 +76,9 @@ class ChatActionMenu : AbstractMenu() {
         val viewGroup = parent.parent.parent as? ViewGroup ?: return
         if (viewTagState[viewGroup]) return
         
-        val skinId = context.androidContext.getSharedPreferences("prefs", 0).getString("aphelion_skin", "UMBRA") ?: "UMBRA"
+        val skinId = runCatching {
+            context.config.root.global.uiSettings.aphelionSkin.get()
+        }.getOrNull() ?: context.androidContext.getSharedPreferences("prefs", 0).getString("aphelion_skin", "UMBRA") ?: "UMBRA"
         val skin = io.github.praynikita.veil.common.ui.theme.VeilSkins.fromId(skinId)
 
         //close the action menu using a touch event
@@ -125,6 +129,14 @@ class ChatActionMenu : AbstractMenu() {
                 buttonContainer.addView(this)
             }
         }
+
+        injectButton(Button(viewGroup.context).apply {
+            text = this@ChatActionMenu.context.translation["chat_action_menu.replay_button"] ?: "Replay"
+            setOnClickListener {
+                closeActionMenu()
+                context.feature(MediaDownloader::class).replayLastFocusedMessage()
+            }
+        })
 
         if (context.config.downloader.downloadContextMenu.get()) {
             val mediaDownloader = context.feature(MediaDownloader::class)
