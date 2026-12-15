@@ -5789,5 +5789,8 @@
     "repo_added_successfully": "Repository added",
     "save_button_description": "Save",
     "update_available": "Update available",
-    "update_script_button": "Update script"
+    "update_script_button": "Update script",
+    "about_main_developer_title": "Main Developer",
+    "about_honorable_mentions_title": "Honorable Mentions",
+    "about_honorable_mentions_subtitle": "Developers of the original fork Veil is based on."
 }

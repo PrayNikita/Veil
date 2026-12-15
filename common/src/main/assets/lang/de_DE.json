@@ -3668,5 +3668,8 @@
         "deepseek": "DeepSeek",
         "openai": "OpenAI",
         "openrouter": "OpenRouter"
-    }
+    },
+    "about_main_developer_title": "Hauptentwickler",
+    "about_honorable_mentions_title": "Honorable Mentions",
+    "about_honorable_mentions_subtitle": "Die Entwickler des ursprünglichen Forks, auf dem Veil aufbaut."
 }
