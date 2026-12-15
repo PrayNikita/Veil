@@ -129,14 +129,16 @@ fun HomeRootSection.AphelionHomeView(
 
     val onShowAnnouncements = {
         coroutineScope.launch {
-            announcementsText = fetchTextWithFallback(announcementsUrls)
+            announcementsText = runCatching { fetchTextWithFallback(announcementsUrls) }
+                .getOrElse { translation["announcements_dialog_error"] }
             showAnnouncementsDialog = true
         }
     }
 
     val onShowFullChangelog = {
         coroutineScope.launch {
-            fullChangelogText = fetchTextWithFallback(changelogStableUrls)
+            fullChangelogText = runCatching { fetchTextWithFallback(changelogStableUrls) }
+                .getOrElse { translation["changelog_dialog_error"] }
             showFullChangelogDialog = true
         }
     }
