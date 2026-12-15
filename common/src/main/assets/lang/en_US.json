@@ -305,9 +305,9 @@
                 "about_tagline": "An Xposed Module meant to enhance your Snapchat experience!",
                 "about_lead_developers_title": "Lead Developers",
                 "about_story_title": "Our Story",
-                "about_story": "Veil was founded on 2nd of October, 2025, as a fork of SnapEnhance by \u039eT\u039eRNAL with a vision to provide users the quality Snapchat experience they deserve. This app was just meant to be a minor update in the SnapEnhance repository, but it soon became a separate app wherein the contributors kept adding features. Then the developer <RSR/> joined the team, and this app soon became a huge success.\n\nWe would also like to convey our huge thanks to rhunk, the lead developer of SnapEnhance, as without him, this app wouldn't even exist. We are immensely grateful to him.\n\nWe received much love and support and gained 1K+ downloads in just two days! We thank all users and contributors; without your support, we wouldn't have reached this place.\n\nLastly, we would like to thank all our admins, notably: CLASSIC GENIUS, Harry, Sujal, Zain & 𝚜𝚌𝚑𝚛𝚘𝚍𝚒𝚗𝚐𝚎𝚛𝚜𝚙𝚎𝚝, who were right there with us from the very beginning. We would also like to thank all testers, notably Leo & Toxic, who tested and reported bugs continuously. We are immensely grateful for your contribution.",
+                "about_story": "Veil was founded on 2nd of October, 2025, as a fork of SnapEnhance by ΞTΞRNAL with a vision to provide users the quality Snapchat experience they deserve. This app was just meant to be a minor update in the SnapEnhance repository, but it soon became a separate app wherein the contributors kept adding features. Then the developer <RSR/> joined the team, and this app soon became a huge success.\n\nWe would also like to convey our huge thanks to rhunk, the lead developer of SnapEnhance, as without him, this app wouldn't even exist. We are immensely grateful to him.\n\nWe received much love and support and gained 1K+ downloads in just two days! We thank all users and contributors; without your support, we wouldn't have reached this place.\n\nLastly, we would like to thank all our admins, notably: CLASSIC GENIUS, Harry, Sujal, Zain & 𝚜𝚌𝚑𝚛𝚘𝚍𝚒𝚗𝚐𝚎𝚛𝚜𝚙𝚎𝚝, who were right there with us from the very beginning. We would also like to thank all testers, notably Leo & Toxic, who tested and reported bugs continuously. We are immensely grateful for your contribution.",
                 "about_thanks_title": "With love, Veil Team",
-                "about_magic_toast": "Tap 5 times in this screen to see some magic \ud83d\ude09!",
+                "about_magic_toast": "Tap 5 times in this screen to see some magic 😉!",
                 "github_button": "GitHub"
             },
             "home_logs": {
@@ -426,7 +426,8 @@
                 "disable_auto_mapper_label": "Disable Auto Mapper",
                 "disable_bypass_indicator_label": "Disable Bypass Indicator",
                 "open_file_failed_toast": "Failed to open file! {message}",
-                "import_failed_toast": "Import failed: {message}"
+                "import_failed_toast": "Import failed: {message}",
+                "quick_actions_subtitle": "Pin the tools you use most"
             },
             "retro_flight": {
                 "title": "Retro Flight",
@@ -438,8 +439,8 @@
             "tasks": {
                 "no_tasks": "No tasks",
                 "merge_button": "Merge",
-                "summary_active": "{active} active \u00b7 {recent} recent",
-                "summary_idle": "Idle \u00b7 {recent} recent",
+                "summary_active": "{active} active · {recent} recent",
+                "summary_idle": "Idle · {recent} recent",
                 "running_count": "{count} running",
                 "tasks_tagline": "Monitor and manage background actions",
                 "clear_button_description": "Clear tasks",
@@ -797,7 +798,8 @@
                 "username": "Username",
                 "conversation": "Conversation",
                 "event": "Event"
-            },            "new_rule_title": "New Rule",
+            },
+            "new_rule_title": "New Rule",
             "edit_rule_title": "Edit Rule",
             "general_section_title": "General",
             "rule_name_label": "Rule Name",
@@ -1086,9 +1088,9 @@
     },
     "features": {
         "notices": {
-            "unstable": "\u26a0 Unstable",
-            "ban_risk": "\u26a0 This feature may cause bans",
-            "internal_behavior": "\u26a0 This may break Snapchat internal behavior"
+            "unstable": "⚠ Unstable",
+            "ban_risk": "⚠ This feature may cause bans",
+            "internal_behavior": "⚠ This may break Snapchat internal behavior"
         },
         "properties": {
             "reddit": {
@@ -1363,14 +1365,14 @@
                                 "name": "Hide Audio Seen",
                                 "description": "Avoid sending played receipts for audio messages"
                             },
-                              "hide_blue_ticks": {
-                                  "name": "Hide Blue Ticks",
-                                  "description": "Avoid sending read receipts in one-to-one and group conversations"
-                              },
-                              "hide_status_view": {
-                                  "name": "Hide Status View",
-                                  "description": "Avoid sending view receipts when you watch someone else's status"
-                              }
+                            "hide_blue_ticks": {
+                                "name": "Hide Blue Ticks",
+                                "description": "Avoid sending read receipts in one-to-one and group conversations"
+                            },
+                            "hide_status_view": {
+                                "name": "Hide Status View",
+                                "description": "Avoid sending view receipts when you watch someone else's status"
+                            }
                         }
                     },
                     "messages": {
@@ -2438,7 +2440,7 @@
                     },
                     "stealth_mode_indicator": {
                         "name": "Stealth Mode Indicator",
-                        "description": "Adds a \ud83d\udc7b emoji next to conversations in stealth mode"
+                        "description": "Adds a 👻 emoji next to conversations in stealth mode"
                     },
                     "edit_text_override": {
                         "name": "Edit Text Override",
@@ -2960,7 +2962,7 @@
                             },
                             "thermal_protection": {
                                 "name": "Thermal Protection",
-                                "description": "Automatically throttles the engine and increases delays if the device temperature exceeds 40\u00b0C to prevent overheating"
+                                "description": "Automatically throttles the engine and increases delays if the device temperature exceeds 40°C to prevent overheating"
                             },
                             "only_on_wifi": {
                                 "name": "Auto Open only on Wi-Fi",
@@ -4002,7 +4004,7 @@
                         "properties": {
                             "encrypted_message_indicator": {
                                 "name": "Encrypted Message Indicator",
-                                "description": "Adds a \ud83d\udd12 emoji next to encrypted messages"
+                                "description": "Adds a 🔒 emoji next to encrypted messages"
                             },
                             "force_message_encryption": {
                                 "name": "Force Message Encryption",
@@ -4118,23 +4120,23 @@
                 "null": "Use real battery level"
             },
             "friend_feed_menu_buttons": {
-                "auto_download": "\u2b07\ufe0f Auto Download",
-                "auto_save": "\ud83d\udcac Auto Save Messages",
-                "unsaveable_messages": "\u2b07\ufe0f Unsaveable Messages",
-                "auto_open_snaps": "\ud83d\udcf7 Auto Open Snaps",
-                "stealth": "\ud83d\udc7b Full Stealth Mode",
-                "snap_stealth": "\ud83d\udcf7 Snap Stealth Mode",
-                "chat_stealth": "\ud83d\udcac Chat Stealth Mode",
-                "auto_reply": "\ud83d\udce8 Auto Reply",
-                "auto_delete_sent_messages": "\ud83d\uddd1\ufe0f Auto Delete Sent Messages",
-                "mark_chat_as_read": "\ud83d\udcd6 Mark Chat as Read",
-                "mark_snaps_as_seen": "\ud83d\udc40 Mark Snaps as seen",
-                "mark_stories_as_seen_locally": "\ud83d\udc40 Mark Stories as seen locally",
-                "conversation_info": "\ud83d\udc64 Conversation Info",
-                "e2e_encryption": "\ud83d\udd12 Use E2E Encryption",
-                "message_logger": "\ud83d\udcdd Message Logger",
-                "auto_read": "\u2705 Auto Read",
-                "hide_typing_indicator": "\ud83d\ude48 Hide Typing Indicator"
+                "auto_download": "⬇️ Auto Download",
+                "auto_save": "💬 Auto Save Messages",
+                "unsaveable_messages": "⬇️ Unsaveable Messages",
+                "auto_open_snaps": "📷 Auto Open Snaps",
+                "stealth": "👻 Full Stealth Mode",
+                "snap_stealth": "📷 Snap Stealth Mode",
+                "chat_stealth": "💬 Chat Stealth Mode",
+                "auto_reply": "📨 Auto Reply",
+                "auto_delete_sent_messages": "🗑️ Auto Delete Sent Messages",
+                "mark_chat_as_read": "📖 Mark Chat as Read",
+                "mark_snaps_as_seen": "👀 Mark Snaps as seen",
+                "mark_stories_as_seen_locally": "👀 Mark Stories as seen locally",
+                "conversation_info": "👤 Conversation Info",
+                "e2e_encryption": "🔒 Use E2E Encryption",
+                "message_logger": "📝 Message Logger",
+                "auto_read": "✅ Auto Read",
+                "hide_typing_indicator": "🙈 Hide Typing Indicator"
             },
             "schedule_scheduled_for": "Scheduled for {name} in {time}",
             "schedule_sending_in": "Sending in {time}",
@@ -4455,8 +4457,8 @@
             },
             "spotlight_comments_username_icon": {
                 "user": "Username Icon",
-                "\ud83d\udc64": "Username Icon",
-                "[\ud83d\udc64]": "Username Icon",
+                "👤": "Username Icon",
+                "[👤]": "Username Icon",
                 "default": "Username Icon",
                 "no_icon": "No icon"
             },
@@ -4544,14 +4546,14 @@
                 "phone_calls": "Phone Calls"
             },
             "message_indicators": {
-                "encryption_indicator": "Adds a \ud83d\udd12 icon next to messages that have been sent only to you",
+                "encryption_indicator": "Adds a 🔒 icon next to messages that have been sent only to you",
                 "platform_indicator": "Adds the platform icon from which a media was sent (e.g. Android, iOS, Web)",
-                "location_indicator": "Adds a \ud83d\udccd icon to snaps when they have been sent with location enabled",
+                "location_indicator": "Adds a 📍 icon to snaps when they have been sent with location enabled",
                 "ovf_editor_indicator": "Indicates if a snap has been sent using OVF Editor",
-                "director_mode_indicator": "Adds a \u270f\ufe0f icon to snaps when they have been sent using Director Mode, which can be used to send gallery images as snaps",
-                "memories_indicator": "Adds a \ud83d\udcd6 icon to snaps that were re-sent from Memories instead of being captured with the live camera",
-                "skip_own_indicators": "Hides indicator icons on your own sent snaps (Self-Snaps) \ud83d\udc64",
-                "disable_indicators_in_groups": "Disables all indicator icons in group conversations to reduce UI clutter \ud83d\udc65"
+                "director_mode_indicator": "Adds a ✏️ icon to snaps when they have been sent using Director Mode, which can be used to send gallery images as snaps",
+                "memories_indicator": "Adds a 📖 icon to snaps that were re-sent from Memories instead of being captured with the live camera",
+                "skip_own_indicators": "Hides indicator icons on your own sent snaps (Self-Snaps) 👤",
+                "disable_indicators_in_groups": "Disables all indicator icons in group conversations to reduce UI clutter 👥"
             },
             "auto_mark_as_read": {
                 "conversation_read": "Mark conversation as read when sending a message",
@@ -5178,7 +5180,7 @@
         "queue_cleared": "Queue cleared and statistics reset",
         "queue_cleared_title": "Queue cleared",
         "queue_cleared_reset": "Queue Cleared & Reset",
-        "queue_cleared_feedback": "Cleared {count} queued snaps \u2022 Reset {processed} processed count",
+        "queue_cleared_feedback": "Cleared {count} queued snaps • Reset {processed} processed count",
         "queue_cleared_feedback_simple": "Reset {processed} processed count",
         "unknown_sender": "Unknown",
         "unknown_user": "Unknown User",
@@ -5319,7 +5321,7 @@
         "original_username": "Original Username",
         "user_id": "User ID",
         "posted_on": "Posted",
-        "loading_username": "Loading\u2026",
+        "loading_username": "Loading…",
         "username_copied": "Username copied",
         "user_id_copied": "User ID copied",
         "friend_status": "Friend status",
@@ -5748,8 +5750,8 @@
     "tasks_clear_button_description": "Clear tasks",
     "tasks_delete_button": "Delete",
     "tasks_merge_button": "Merge",
-    "tasks_summary_active": "{active} active \u2022 {recent} recent",
-    "tasks_summary_idle": "Idle \u2022 {recent} recent",
+    "tasks_summary_active": "{active} active • {recent} recent",
+    "tasks_summary_idle": "Idle • {recent} recent",
     "tasks_running_count": "{count} running",
     "tasks_tagline": "Monitor and manage background actions",
     "tasks_failed_to_open_file": "Failed to open file",
