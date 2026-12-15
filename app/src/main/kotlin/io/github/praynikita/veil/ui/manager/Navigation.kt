@@ -235,7 +235,9 @@ class Navigation(
         val focusFactor = if (isAphelion) (globalScrollOffset / shrinkThreshold).coerceIn(0f, 1f) else 0f
         val labelAlpha = (1f - (focusFactor * 2.5f)).coerceIn(0f, 1f)
         val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
-        val labelExtraHeight = ((fontScale - 1f).coerceAtLeast(0f) * 28f * labelAlpha).dp
+        val navLabelScale = fontScale.coerceAtMost(1.25f)
+        val navLabelFontSize = (11f * navLabelScale / fontScale).sp
+        val labelExtraHeight = ((navLabelScale - 1f).coerceAtLeast(0f) * 28f * labelAlpha).dp
         val barHeight = lerp(76.dp, 58.dp, focusFactor) + labelExtraHeight
         val iconTranslationY = (10 * focusFactor).dp
 
@@ -484,14 +486,14 @@ class Navigation(
                                             text = label,
                                             textAlign = TextAlign.Center,
                                             style = MaterialTheme.typography.labelSmall.copy(
-                                                fontSize = 11.sp,
+                                                fontSize = navLabelFontSize,
                                                 fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
                                                 letterSpacing = 0.2.sp
                                             ),
                                             color = itemTint.copy(alpha = (0.6f + 0.4f * selectionProgress) * labelAlpha),
-                                            maxLines = 2,
+                                            maxLines = 1,
                                             overflow = TextOverflow.Ellipsis,
-                                            softWrap = true,
+                                            softWrap = false,
                                             modifier = Modifier
                                                 .widthIn(max = 90.dp)
                                                 .wrapContentWidth(Alignment.CenterHorizontally)
