@@ -928,7 +928,7 @@ fun HomeRootSection.AphelionHomeView(
                                 }
                                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                     Text(translation["quick_actions_title"] ?: "Quick Actions", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = skin.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                    Text("Pin the tools you use most", fontSize = 12.sp, color = skin.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text(translation["quick_actions_subtitle"] ?: "Pin the tools you use most", fontSize = 12.sp, color = skin.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 }
                                 Surface(
                                     shape = RoundedCornerShape(14.dp),
