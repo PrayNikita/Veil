@@ -27,6 +27,8 @@ import io.github.praynikita.veil.common.ui.theme.VeilSkins
 import io.github.praynikita.veil.core.ModContext
 import io.github.praynikita.veil.core.util.ktx.isDarkTheme
 
+private val VALID_SKINS = setOf("LUMINA", "AETHER", "LUX", "UMBRA", "AMBER", "NOX", "CYBER")
+
 val LocalModContext = compositionLocalOf<ModContext?> { null }
 
 @Composable
@@ -34,15 +36,19 @@ fun resolveActiveSkin(modContext: ModContext?): VeilColorSet {
     val context = androidx.compose.ui.platform.LocalContext.current
     val isDark = remember { context.isDarkTheme() }
     val prefs = remember(context) { context.getSharedPreferences("prefs", 0) }
-    val ui = modContext?.config?.root?.global?.uiSettings
+    val ui = modContext?.config?.global?.uiSettings
 
-    val skinId = ui?.aphelionSkin?.get() ?: prefs.getString("aphelion_skin", "UMBRA") ?: "UMBRA"
-    val luminaMode = ui?.luminaMode?.get() ?: prefs.getString("lumina_mode", "AUTO") ?: "AUTO"
-    val luminaAccent = ui?.luminaAccent?.get() ?: prefs.getString("lumina_accent", "MAUVE") ?: "MAUVE"
-    val aetherMode = ui?.aetherMode?.get() ?: prefs.getString("aether_mode", "AUTO") ?: "AUTO"
-    val aetherAccent = ui?.aetherAccent?.get() ?: prefs.getString("aether_accent", "MAUVE") ?: "MAUVE"
-    val aetherAmoled = ui?.aetherAmoled?.get() ?: prefs.getBoolean("aether_amoled", false)
-    val cyberwareStyle = ui?.cyberwareStyle?.get() ?: prefs.getString("cyberware_style", "SYNTHWAVE") ?: "SYNTHWAVE"
+    fun stringPref(value: Any?): String? = (value as? String)?.takeIf { it.isNotBlank() && it != "null" }
+
+    val skinId = stringPref(ui?.aphelionSkin?.get())
+        ?.takeIf { it in VALID_SKINS }
+        ?: prefs.getString("aphelion_skin", "UMBRA") ?: "UMBRA"
+    val luminaMode = stringPref(ui?.luminaMode?.get()) ?: prefs.getString("lumina_mode", "AUTO") ?: "AUTO"
+    val luminaAccent = stringPref(ui?.luminaAccent?.get()) ?: prefs.getString("lumina_accent", "MAUVE") ?: "MAUVE"
+    val aetherMode = stringPref(ui?.aetherMode?.get()) ?: prefs.getString("aether_mode", "AUTO") ?: "AUTO"
+    val aetherAccent = stringPref(ui?.aetherAccent?.get()) ?: prefs.getString("aether_accent", "MAUVE") ?: "MAUVE"
+    val aetherAmoled = (ui?.aetherAmoled?.get() as? Boolean) ?: prefs.getBoolean("aether_amoled", false)
+    val cyberwareStyle = stringPref(ui?.cyberwareStyle?.get()) ?: prefs.getString("cyberware_style", "SYNTHWAVE") ?: "SYNTHWAVE"
 
     return remember(skinId, isDark, luminaMode, luminaAccent, aetherMode, aetherAccent, aetherAmoled, cyberwareStyle) {
         VeilSkins.fromId(
