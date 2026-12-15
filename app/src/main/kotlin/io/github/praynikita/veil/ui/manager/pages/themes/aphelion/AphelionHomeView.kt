@@ -826,8 +826,12 @@ fun HomeRootSection.AphelionHomeView(
                         }
 
                         // UNIFIED ACTION CLUSTER: Spans wide when static, clumps when scrolling
+                        BoxWithConstraints(
+                            modifier = Modifier.then(if (focusFactor <= 0.1f) Modifier.weight(1f) else Modifier.wrapContentWidth())
+                        ) {
+                        val showTopBarLabels = maxWidth >= 380.dp
                         Row(
-                            modifier = Modifier.then(if (focusFactor <= 0.1f) Modifier.weight(1f) else Modifier.wrapContentWidth()),
+                            modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = if (focusFactor <= 0.1f) Arrangement.SpaceBetween else Arrangement.spacedBy(8.dp)
                         ) {
@@ -854,14 +858,21 @@ fun HomeRootSection.AphelionHomeView(
                             )
 
                             AphelionTopBarActionChip(
-                                icon = Icons.Filled.BugReport, label = context.translation["manager.routes.home_logs"],
-                                shrinkFactor = rowShrinkFactor, haptic = haptic
+                                icon = Icons.Filled.BugReport,
+                                label = if (showTopBarLabels) context.translation["manager.routes.home_logs"] else null,
+                                shrinkFactor = rowShrinkFactor,
+                                contentDescription = context.translation["manager.routes.home_logs"],
+                                haptic = haptic
                             ) { routes.homeLogs.navigate() }
 
                             AphelionTopBarActionChip(
-                                icon = Icons.Filled.Settings, label = context.translation["manager.routes.home_settings"],
-                                shrinkFactor = rowShrinkFactor, haptic = haptic
+                                icon = Icons.Filled.Settings,
+                                label = if (showTopBarLabels) context.translation["manager.routes.home_settings"] else null,
+                                shrinkFactor = rowShrinkFactor,
+                                contentDescription = context.translation["manager.routes.home_settings"],
+                                haptic = haptic
                             ) { routes.settings.navigate() }
+                        }
                         }
                     }
                 }
@@ -914,7 +925,7 @@ fun HomeRootSection.AphelionHomeView(
                                     Icon(Icons.Outlined.Widgets, contentDescription = null, modifier = Modifier.size(22.dp), tint = skin.glowPrimary)
                                 }
                                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                    Text(translation["quick_actions_title"] ?: "Quick Actions", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = skin.textPrimary)
+                                    Text(translation["quick_actions_title"] ?: "Quick Actions", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = skin.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     Text("Pin the tools you use most", fontSize = 12.sp, color = skin.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 }
                                 Surface(
@@ -926,12 +937,16 @@ fun HomeRootSection.AphelionHomeView(
                                         modifier = Modifier
                                             .clip(RoundedCornerShape(14.dp))
                                             .clickable { onShowQuickActionsMenu() }
-                                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                                            .padding(horizontal = 13.dp, vertical = 10.dp),
                                         verticalAlignment = Alignment.CenterVertically,
                                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                                     ) {
-                                        Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp), tint = skin.glowPrimary)
-                                        Text(translation["quick_actions_add_tile_button"] ?: "Add", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = skin.glowPrimary)
+                                        Icon(
+                                            Icons.Default.Add,
+                                            contentDescription = translation["quick_actions_add_tile_button"] ?: "Add",
+                                            modifier = Modifier.size(18.dp),
+                                            tint = skin.glowPrimary
+                                        )
                                     }
                                 }
                             }
