@@ -37,7 +37,6 @@ import androidx.navigation.NavBackStackEntry
 import io.github.praynikita.veil.R
 import io.github.praynikita.veil.common.util.ktx.openLink
 import io.github.praynikita.veil.ui.manager.Routes
-import io.github.praynikita.veil.ui.manager.chimaera.ChimaeraDiscovery
 import io.github.praynikita.veil.ui.manager.components.FloatingTopBar
 import io.github.praynikita.veil.ui.manager.pages.home.HomeAbout
 import io.github.praynikita.veil.common.ui.theme.LocalVeilSkin
@@ -59,6 +58,7 @@ fun HomeAbout.AphelionAboutContent(nav: NavBackStackEntry) {
     val tapTimeoutMs = 1500L
     val tapCount = remember { mutableIntStateOf(0) }
     val lastTapTime = remember { mutableLongStateOf(0L) }
+    var showSignalEgg by remember { mutableStateOf(false) }
     val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
     val managerTheme = context.config.root.global.uiSettings.managerTheme.get()
     val activeSkin = LocalVeilSkin.current
@@ -136,7 +136,7 @@ fun HomeAbout.AphelionAboutContent(nav: NavBackStackEntry) {
                                     lastTapTime.longValue = now
                                     if (tapCount.intValue >= 5) {
                                         tapCount.intValue = 0
-                                        routes.retroGame.navigate()
+                                        showSignalEgg = true
                                     }
                                 }
                             )
@@ -231,6 +231,20 @@ fun HomeAbout.AphelionAboutContent(nav: NavBackStackEntry) {
             scrollOffset = scrollState.value,
             enableMorph = true,
             modifier = Modifier.headerHeightTracker { controlsHeight = it }
+        )
+    }
+
+    if (showSignalEgg) {
+        VeilSignalGame(
+            title = translation["about_easter_egg_title"] ?: "Signal Hunt",
+            hint = translation["about_egg_hint"] ?: "Tap the glowing tile before it fades.",
+            scoreLabel = { translation.format("about_egg_score", "score" to it.toString()) },
+            bestLabel = { translation.format("about_egg_best", "best" to it.toString()) },
+            timeLabel = { translation.format("about_egg_time", "seconds" to it.toString()) },
+            gameOverText = { translation.format("about_egg_game_over", "score" to it.toString()) },
+            retryText = translation["about_egg_retry"] ?: "Again",
+            closeText = translation["common.close"] ?: "Close",
+            onClose = { showSignalEgg = false }
         )
     }
 }

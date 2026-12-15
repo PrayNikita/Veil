@@ -298,7 +298,8 @@
                 "announcements_dialog_close_button": "Close",
                 "announcements_dialog_loading": "Loading announcements...",
                 "announcements_dialog_error": "Failed to load announcements",
-                "announcements_dialog_empty": "Announcements not available"
+                "announcements_dialog_empty": "Announcements not available",
+                "quick_actions_subtitle": "Pin the tools you use most"
             },
             "home_about": {
                 "about_title": "Veil",
@@ -307,8 +308,15 @@
                 "about_story_title": "Our Story",
                 "about_story": "Veil was founded on 2nd of October, 2025, as a fork of SnapEnhance by ΞTΞRNAL with a vision to provide users the quality Snapchat experience they deserve. This app was just meant to be a minor update in the SnapEnhance repository, but it soon became a separate app wherein the contributors kept adding features. Then the developer <RSR/> joined the team, and this app soon became a huge success.\n\nWe would also like to convey our huge thanks to rhunk, the lead developer of SnapEnhance, as without him, this app wouldn't even exist. We are immensely grateful to him.\n\nWe received much love and support and gained 1K+ downloads in just two days! We thank all users and contributors; without your support, we wouldn't have reached this place.\n\nLastly, we would like to thank all our admins, notably: CLASSIC GENIUS, Harry, Sujal, Zain & 𝚜𝚌𝚑𝚛𝚘𝚍𝚒𝚗𝚐𝚎𝚛𝚜𝚙𝚎𝚝, who were right there with us from the very beginning. We would also like to thank all testers, notably Leo & Toxic, who tested and reported bugs continuously. We are immensely grateful for your contribution.",
                 "about_thanks_title": "With love, Veil Team",
-                "about_magic_toast": "Tap 5 times in this screen to see some magic 😉!",
-                "github_button": "GitHub"
+                "about_magic_toast": "There is a hidden channel in this screen. Tap the title five times.",
+                "github_button": "GitHub",
+                "about_easter_egg_title": "Signal Hunt",
+                "about_egg_hint": "Tap the glowing tile before it fades. You have 30 seconds.",
+                "about_egg_score": "{score} caught",
+                "about_egg_best": "Best {best}",
+                "about_egg_time": "{seconds}s",
+                "about_egg_game_over": "Time! You caught {score} signals.",
+                "about_egg_retry": "Play again"
             },
             "home_logs": {
                 "no_logs_hint": "No logs available",
