@@ -59,6 +59,7 @@ import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -77,6 +78,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.navigation
 import io.github.praynikita.veil.RemoteSideContext
+import io.github.praynikita.veil.R
 import io.github.praynikita.veil.common.ui.theme.LocalVeilSkin
 import io.github.praynikita.veil.common.ui.theme.VeilPalette
 import io.github.praynikita.veil.common.ui.theme.VeilColorSet
@@ -187,7 +189,7 @@ class Navigation(
                             navController.popBackStack()
                         }
                     }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
                     }
                 }
             },
@@ -205,7 +207,7 @@ class Navigation(
                         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                         openBottomBarCustomization = true
                     }) {
-                        Icon(Icons.Filled.Tune, contentDescription = null)
+                        Icon(Icons.Filled.Tune, contentDescription = stringResource(R.string.common_customize_navigation))
                     }
                 }
             }
@@ -231,8 +233,10 @@ class Navigation(
         val isAphelion = context.config.root.global.uiSettings.managerTheme.get() == "APHELION"
         val skin = if (isAphelion) LocalVeilSkin.current else VeilPalette
         val focusFactor = if (isAphelion) (globalScrollOffset / shrinkThreshold).coerceIn(0f, 1f) else 0f
-        val barHeight = lerp(82.dp, 64.dp, focusFactor)
         val labelAlpha = (1f - (focusFactor * 2.5f)).coerceIn(0f, 1f)
+        val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+        val labelExtraHeight = ((fontScale - 1f).coerceAtLeast(0f) * 28f * labelAlpha).dp
+        val barHeight = lerp(76.dp, 58.dp, focusFactor) + labelExtraHeight
         val iconTranslationY = (10 * focusFactor).dp
 
         val isMechanicalMode = skin.id == "AETHER" || skin.id == "LUMINA"
@@ -269,37 +273,23 @@ class Navigation(
         var selectedTabIds by remember(isLimitedTargetMode) { mutableStateOf(loadSelected()) }
         val selectedRoutes = remember(selectedTabIds) { selectedTabIds.mapNotNull { availableRouteMap[it] } }
 
-        // GATED GEOMETRY: Restore 28.dp for LUX/NOX, bold 32.dp for Performance
+        // GATED GEOMETRY: unified squircle for every skin, pill on collapse
         val barShape = remember(isMechanicalMode, isAphelion) {
-            if (isMechanicalMode) G2RoundedRectangle(32.dp)
-            else if (isAphelion) RoundedCornerShape(28.dp)
-            else RoundedCornerShape(32.dp)
+            if (isMechanicalMode) G2RoundedRectangle(26.dp)
+            else if (isAphelion) RoundedCornerShape(24.dp)
+            else RoundedCornerShape(26.dp)
         }
 
         val barBorder = remember(skin) {
-            Brush.linearGradient(
-                listOf(
-                    skin.glowPrimary.copy(alpha = 0.9f),
-                    skin.glowSecondary.copy(alpha = 0.85f)
-                )
-            )
+            SolidColor(skin.glassBorder)
         }
 
-        // SLAB GRADIENT: High-opacity vertical gradient for premium feel
+        // SOLID SLAB: fully opaque chrome so content never bleeds through
         val slabGradient = remember(skin) {
             Brush.verticalGradient(
                 listOf(
-                    skin.cardOverlayColor.copy(alpha = 0.98f),
-                    skin.cardOverlayColor.copy(alpha = 0.95f)
-                )
-            )
-        }
-
-        val barSheen = remember {
-            Brush.verticalGradient(
-                colors = listOf(
-                    skin.textPrimary.copy(alpha = 0.14f),
-                    Color.Transparent
+                    skin.cardOverlayColor,
+                    skin.cardOverlayColor
                 )
             )
         }
@@ -307,12 +297,12 @@ class Navigation(
         Box(
             Modifier
                 .fillMaxWidth()
-                .padding(start = 16.dp, end = 16.dp, bottom = 8.dp)
+                .padding(start = 14.dp, end = 14.dp, bottom = 6.dp)
                 .navigationBarsPadding(),
             contentAlignment = Alignment.BottomCenter
         ) {
-            val baseItemWidth = 92.dp
-            val containerPadding = 24.dp
+            val baseItemWidth = 88.dp
+            val containerPadding = 20.dp
             val targetBarWidth = if (selectedRoutes.size < 5) baseItemWidth * selectedRoutes.size.toFloat() + containerPadding else null
             val animatedBarWidth by animateDpAsState(targetValue = targetBarWidth ?: 0.dp, label = "barWidth")
 
@@ -327,10 +317,10 @@ class Navigation(
                 modifier = Modifier
                     .then(if (targetBarWidth != null) Modifier.width(animatedBarWidth) else Modifier.fillMaxWidth())
                     .shadow(
-                        elevation = if (skin.id == "AETHER") 0.dp else 28.dp,
+                        elevation = if (skin.id == "AETHER") 0.dp else 16.dp,
                         shape = barShape,
-                        spotColor = skin.glowPrimary.copy(alpha = 0.35f),
-                        ambientColor = skin.glowSecondary.copy(alpha = 0.26f)
+                        spotColor = skin.glowPrimary.copy(alpha = 0.18f),
+                        ambientColor = Color.Black.copy(alpha = 0.24f)
                     )
             ) {
                 Box(
@@ -345,39 +335,14 @@ class Navigation(
                         Box(Modifier.matchParentSize().background(slabGradient))
                     }
 
-                    // LAYER 2: Physical Rim Sheen (All skins except Aether)
+                    // LAYER 2: Hairline sheen along the top edge
                     if (skin.id != "AETHER") {
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(18.dp)
+                                .height(1.dp)
                                 .align(Alignment.TopCenter)
-                                .background(barSheen)
-                                .graphicsLayer { alpha = 0.6f }
-                        )
-                    }
-
-                    // LAYER 3: Refractive Mesh Glow (All skins except Aether)
-                    if (skin.id != "AETHER") {
-                        Box(
-                            modifier = Modifier
-                                .matchParentSize()
-                                .graphicsLayer { alpha = 0.25f }
-                                .drawBehind {
-                                    val radius = size.width * 0.42f
-                                    drawCircle(
-                                        brush = Brush.radialGradient(
-                                            colors = listOf(
-                                                skin.glowSecondary.copy(alpha = 0.2f),
-                                                Color.Transparent
-                                            ),
-                                            center = center,
-                                            radius = radius
-                                        ),
-                                        radius = radius,
-                                        center = center
-                                    )
-                                }
+                                .background(skin.textPrimary.copy(alpha = 0.08f))
                         )
                     }
 
@@ -449,11 +414,11 @@ class Navigation(
                                 // Page Indicator (Always visible)
                                 val offsetX = if (barWidthPx > 0f) with(density) { offsetAnim.value.toDp() } + horizontalInset else 0.dp
 
-                                // DYNAMIC GEOMETRY: 18.dp Squircle (Expanded) -> 24.dp Pill (Shrunk)
+                                // DYNAMIC GEOMETRY: 14.dp Squircle (Expanded) -> 20.dp Pill (Shrunk)
                                 val indicatorShape = if (isMechanicalMode) {
-                                    G2RoundedRectangle(lerp(18.dp, 24.dp, focusFactor))
+                                    G2RoundedRectangle(lerp(14.dp, 20.dp, focusFactor))
                                 } else {
-                                    RoundedCornerShape(18.dp)
+                                    RoundedCornerShape(14.dp)
                                 }
 
                                 Box(
@@ -515,17 +480,21 @@ class Navigation(
                                     },
                                     label = {
                                         val label = context.translation["manager.routes.${route.routeInfo.key.substringBefore("/")}"] ?: ""
-                                        val isLong = label.length > 11
                                         Text(
                                             text = label,
                                             textAlign = TextAlign.Center,
-                                            fontSize = 12.sp,
-                                            fontWeight = if (isSelected) FontWeight.ExtraBold else FontWeight.SemiBold,
+                                            style = MaterialTheme.typography.labelSmall.copy(
+                                                fontSize = 11.sp,
+                                                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+                                                letterSpacing = 0.2.sp
+                                            ),
                                             color = itemTint.copy(alpha = (0.6f + 0.4f * selectionProgress) * labelAlpha),
-                                            maxLines = if (isLong) 2 else 1,
-                                            overflow = if (isLong) TextOverflow.Ellipsis else TextOverflow.Clip,
-                                            softWrap = isLong,
-                                            modifier = (if (isLong) Modifier.widthIn(max = 90.dp).wrapContentWidth(Alignment.CenterHorizontally) else Modifier.wrapContentWidth(Alignment.CenterHorizontally))
+                                            maxLines = 2,
+                                            overflow = TextOverflow.Ellipsis,
+                                            softWrap = true,
+                                            modifier = Modifier
+                                                .widthIn(max = 90.dp)
+                                                .wrapContentWidth(Alignment.CenterHorizontally)
                                                 .graphicsLayer {
                                                     alpha = labelAlpha
                                                     translationY = (-10 * focusFactor).dp.toPx()
@@ -737,7 +706,7 @@ class Navigation(
                                                         }
                                                     },
                                                     enabled = id != defaultTabId && id != "home"
-                                                ) { Icon(Icons.Filled.Close, contentDescription = null, tint = skin.textPrimary) }
+                                                ) { Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.common_remove_tab), tint = skin.textPrimary) }
                                             }
                                         }
                                     }

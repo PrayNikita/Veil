@@ -10,4 +10,8 @@
     <string name="instagram_export_config_success">Config exported successfully.</string>
     <string name="instagram_export_config_failed">Failed to save: %1$s</string>
     <string name="instagram_export_invalid_uri">Invalid URI</string>
+    <string name="common_back">Back</string>
+    <string name="common_close">Close</string>
+    <string name="common_customize_navigation">Customize navigation bar</string>
+    <string name="common_remove_tab">Remove tab</string>
 </resources>

@@ -77,7 +77,7 @@ fun AphelionSkinPicker(
             SkinOption(
                 id = "UMBRA",
                 name = "Umbra",
-                description = "Deep royal indigo with a velvety finish. Atmospheric and vibrantly dark. Dark theme.",
+                description = "Graphite canvas with a violet signal accent. Quiet, nocturnal and precise. Dark theme.",
                 previewColors = listOf(Color(0xFF14142B), Color(0xFF1F1F41), Color(0xFF7B61FF)),
                 available = true
             ),

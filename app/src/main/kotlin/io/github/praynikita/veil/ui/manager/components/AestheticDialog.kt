@@ -87,43 +87,46 @@ fun AestheticDialog(
             enter = fadeIn(animationSpec = Motion.tweenFloatSpec(180)) + scaleIn(animationSpec = Motion.tweenFloatSpec(220)),
             exit = fadeOut(animationSpec = Motion.tweenFloatSpec(150)) + scaleOut(animationSpec = Motion.tweenFloatSpec(180))
         ) {
-            val shape = RoundedCornerShape(22.dp)
+            val shape = RoundedCornerShape(20.dp)
             Card(
                 shape = shape,
-                border = BorderStroke(1.dp, skin.textPrimary.copy(alpha = 0.12f)),
+                border = BorderStroke(1.dp, skin.glassBorder),
                 colors = CardDefaults.cardColors(containerColor = surfaceColor)
             ) {
                 Box(
                     modifier = Modifier
                         .background(skin.cardOverlay, shape)
-                        .padding(20.dp)
+                        .padding(22.dp)
                 ) {
                     Column(
+                        modifier = Modifier
+                            .heightIn(max = 560.dp)
+                            .verticalScroll(rememberScrollState()),
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(14.dp)
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
                         if (showIcon) {
                             Box(
                                 modifier = Modifier
-                                    .size(62.dp)
+                                    .size(54.dp)
                                     .background(
                                         Brush.linearGradient(
                                             listOf(
-                                                skin.glowPrimary.copy(alpha = 0.3f),
-                                                skin.glowSecondary.copy(alpha = 0.28f)
+                                                skin.glowPrimary.copy(alpha = 0.26f),
+                                                skin.glowSecondary.copy(alpha = 0.18f)
                                             )
                                         ),
-                                        CircleShape
+                                        RoundedCornerShape(16.dp)
                                     ),
                                 contentAlignment = Alignment.Center
                             ) {
-                                Icon(icon, contentDescription = null, tint = skin.textPrimary, modifier = Modifier.size(30.dp))
+                                Icon(icon, contentDescription = null, tint = skin.textPrimary, modifier = Modifier.size(26.dp))
                             }
                         }
                         if (showTitle && title.isNotBlank()) {
                             Text(
                                 text = title,
-                                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold),
+                                style = MaterialTheme.typography.titleLarge,
                                 color = skin.textPrimary,
                                 textAlign = TextAlign.Center
                             )
@@ -132,7 +135,6 @@ fun AestheticDialog(
                             val scrollState = rememberScrollState()
                             Box(
                                 modifier = Modifier
-                                    .weight(1f, fill = false)
                                     .heightIn(max = 600.dp)
                                     .verticalScroll(scrollState)
                             ) {
@@ -153,30 +155,32 @@ fun AestheticDialog(
                             if (dismissButtonText != null && onDismiss != null) {
                             Button(
                                 onClick = onDismiss,
+                                shape = RoundedCornerShape(14.dp),
                                 colors = ButtonDefaults.buttonColors(
-                                    containerColor = skin.textPrimary.copy(alpha = 0.08f),
+                                    containerColor = skin.glassSurface,
                                     contentColor = skin.textPrimary
                                 )
-                            ) { Text(dismissButtonText) }
+                            ) { Text(dismissButtonText, style = MaterialTheme.typography.labelLarge) }
                         }
                         Button(
                             onClick = onConfirm,
                             enabled = confirmEnabled && !loading,
+                            shape = RoundedCornerShape(14.dp),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = skin.glowPrimary.copy(alpha = 0.34f),
-                                contentColor = skin.textPrimary,
-                                disabledContainerColor = skin.glowPrimary.copy(alpha = 0.22f),
-                                disabledContentColor = skin.textPrimary.copy(alpha = 0.75f)
+                                containerColor = skin.glowPrimary,
+                                contentColor = skin.primaryButtonText,
+                                disabledContainerColor = skin.glowPrimary.copy(alpha = 0.30f),
+                                disabledContentColor = skin.primaryButtonText.copy(alpha = 0.6f)
                             )
                         ) {
                             if (loading) {
                                 CircularProgressIndicator(
-                                    modifier = Modifier.size(20.dp),
+                                    modifier = Modifier.size(18.dp),
                                         strokeWidth = 2.dp,
-                                        color = skin.textPrimary
+                                        color = skin.primaryButtonText
                                     )
                                 } else {
-                                    Text(confirmButtonText)
+                                    Text(confirmButtonText, style = MaterialTheme.typography.labelLarge)
                                 }
                             }
                         }

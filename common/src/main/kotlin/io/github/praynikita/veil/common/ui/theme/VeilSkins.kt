@@ -48,29 +48,29 @@ object VeilSkins {
         )
     }
 
-    // —— UMBRA (Royal Velvet) ——————————————————————————————————————————————————————
+    // —— UMBRA (Nocturne · graphite + violet signal) ———————————————————————————————
     val umbra = VeilColorSet(
         id = "UMBRA",
         isDark = true,
-        backgroundGradient = Brush.verticalGradient(listOf(Catppuccin.royalVelvet.base, Catppuccin.royalVelvet.base)),
-        panelGradient = Brush.linearGradient(listOf(Catppuccin.royalVelvet.base, Catppuccin.royalVelvet.mantle)),
-        cardOverlay = SolidColor(Catppuccin.royalVelvet.mantle.copy(alpha = 0.85f)),
-        cardOverlayColor = Catppuccin.royalVelvet.mantle,
-        glassSurface = Color.White.copy(alpha = 0.05f),
-        glassBorder = Catppuccin.royalVelvet.lavender.copy(alpha = 0.15f),
-        glassSpecular = Color.White.copy(alpha = 0.15f),
-        blurTint = Catppuccin.royalVelvet.base.copy(alpha = 0.65f),
-        refractiveColor = Catppuccin.royalVelvet.base,
-        vibrancyFactor = 1.15f,
-        refractionIntensity = 0.6f,
-        laserBorder = Catppuccin.royalVelvet.mauve.copy(alpha = 0.25f),
-        specularAlpha = 0.15f,
-        glowPrimary = Catppuccin.royalVelvet.mauve, // Royal Blue/Purple
-        glowSecondary = Catppuccin.royalVelvet.lavender, // Soft Lavender
-        textPrimary = Catppuccin.royalVelvet.text,
-        textSecondary = Catppuccin.royalVelvet.subtext1,
-        primaryButtonText = Color.White,
-        iconTint = Catppuccin.royalVelvet.text
+        backgroundGradient = Brush.verticalGradient(listOf(Color(0xFF0A0A0D), Color(0xFF0D0D12))),
+        panelGradient = Brush.linearGradient(listOf(Color(0xFF141419), Color(0xFF0F0F14))),
+        cardOverlay = SolidColor(Color(0xFF141419).copy(alpha = 0.92f)),
+        cardOverlayColor = Color(0xFF141419),
+        glassSurface = Color.White.copy(alpha = 0.035f),
+        glassBorder = Color(0xFF2A2A34),
+        glassSpecular = Color.White.copy(alpha = 0.10f),
+        blurTint = Color(0xFF0A0A0D).copy(alpha = 0.70f),
+        refractiveColor = Color(0xFF0F0F14),
+        vibrancyFactor = 1.05f,
+        refractionIntensity = 0.25f,
+        laserBorder = Color(0xFF8B6DFF).copy(alpha = 0.35f),
+        specularAlpha = 0.10f,
+        glowPrimary = Color(0xFF8B6DFF), // Signal Violet
+        glowSecondary = Color(0xFFC4B5FF), // Lilac Haze
+        textPrimary = Color(0xFFF2F1F7),
+        textSecondary = Color(0xFFA4A1B4),
+        primaryButtonText = Color(0xFF0B0714),
+        iconTint = Color(0xFFF2F1F7)
     )
 
     // —— AMBER (Prestige Gold Light) ————————————————————————————————————————————————

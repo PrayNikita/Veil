@@ -1,4 +1,4 @@
-package io.github.praynikita.veil.ui.manager.pages.features
+﻿package io.github.praynikita.veil.ui.manager.pages.features
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
@@ -160,7 +160,7 @@ class ConfigExportSummaryScreen : Routes.Route() {
     }
 
     override val content: @Composable (androidx.navigation.NavBackStackEntry) -> Unit = { navBackStackEntry ->
-        val avenirNext = remember { FontFamily(Font(R.font.avenir_next_medium, FontWeight.Medium)) }
+        val avenirNext = io.github.praynikita.veil.common.ui.VeilDisplay
         val exportSensitiveData = navBackStackEntry.arguments?.getString("exportSensitiveData")?.toBoolean() ?: false
         val includeSavedLocations = !context.isRedditMode && !context.isInstagramMode &&
             (navBackStackEntry.arguments?.getString("includeSavedLocations")?.toBoolean() ?: false)

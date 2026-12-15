@@ -100,12 +100,12 @@ import io.github.praynikita.veil.RemoteSideContext
 import io.github.praynikita.veil.SharedContextHolder
 import io.github.praynikita.veil.common.TargetApp
 import io.github.praynikita.veil.common.ui.AppMaterialTheme
+import io.github.praynikita.veil.common.ui.ThemeMode
 import io.github.praynikita.veil.ui.manager.ManagerAssistantDialog
 import io.github.praynikita.veil.ui.manager.Routes
 import io.github.praynikita.veil.ui.manager.components.AestheticDialog
 import io.github.praynikita.veil.common.ui.theme.LocalVeilSkin
 import io.github.praynikita.veil.common.ui.theme.AphelionSkinProvider
-import io.github.praynikita.veil.ui.manager.theme.VeilPalette
 import io.github.praynikita.veil.common.ui.util.G2RoundedRectangle
 import io.github.praynikita.veil.ui.setup.screens.LocalSetupScrollState
 import io.github.praynikita.veil.ui.setup.screens.LocalSetupViewportHeight
@@ -344,7 +344,7 @@ class SetupActivity : ComponentActivity() {
                     customContent = {
                         Text(
                             text = translation["setup.activity.wrong_apk_message"],
-                            color = VeilPalette.textSecondary,
+                            color = skin.textSecondary,
                             lineHeight = 18.sp
                         )
                     }
@@ -443,7 +443,7 @@ class SetupActivity : ComponentActivity() {
                 currentScreen?.onNext { proceed() } ?: proceed()
             }
 
-            AppMaterialTheme {
+            AppMaterialTheme(themeMode = if (skin.isDark) ThemeMode.DARK else ThemeMode.LIGHT) {
                 val view = LocalView.current
                 val navBarPadding = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
                 var setupAiPrompt by rememberSaveable { mutableStateOf<String?>(null) }
@@ -455,8 +455,8 @@ class SetupActivity : ComponentActivity() {
                     @Suppress("DEPRECATION")
                     window.navigationBarColor = Color.Transparent.toArgb()
                     val insetsController = WindowInsetsControllerCompat(window, window.decorView)
-                    insetsController.isAppearanceLightStatusBars = false
-                    insetsController.isAppearanceLightNavigationBars = false
+                    insetsController.isAppearanceLightStatusBars = !skin.isDark
+                    insetsController.isAppearanceLightNavigationBars = !skin.isDark
                 }
                 Box(
                     modifier = Modifier
@@ -600,14 +600,7 @@ private fun SkipButton(
 ) {
     val skin = LocalVeilSkin.current
     val interactionSource = remember { MutableInteractionSource() }
-    val gradient = Brush.horizontalGradient(
-        listOf(
-            skin.glowSecondary,
-            skin.glowPrimary
-        )
-    )
-    val contentColor = if (skin.glowPrimary.luminance() > 0.5f) Color.Black.copy(alpha = 0.85f) else Color.White
-    val buttonShape = if (skin.id == "AETHER") G2RoundedRectangle(36.dp) else RoundedCornerShape(36.dp)
+    val buttonShape = if (skin.id == "AETHER") G2RoundedRectangle(18.dp) else RoundedCornerShape(18.dp)
     
     Surface(
         modifier = Modifier
@@ -615,7 +608,7 @@ private fun SkipButton(
             .clip(buttonShape)
             .border(
                 width = 1.dp,
-                color = skin.textPrimary.copy(alpha = 0.24f),
+                color = skin.glassBorder,
                 shape = buttonShape
             )
             .clickable(
@@ -626,15 +619,15 @@ private fun SkipButton(
     ) {
         Box(
             modifier = Modifier
-                .background(gradient)
-                .padding(horizontal = 24.dp, vertical = 14.dp),
+                .background(skin.cardOverlayColor)
+                .padding(horizontal = 20.dp, vertical = 13.dp),
             contentAlignment = Alignment.Center
         ) {
             Text(
                 text = label,
-                color = contentColor,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 15.sp
+                color = skin.textSecondary,
+                fontWeight = FontWeight.Medium,
+                fontSize = 14.sp
             )
         }
     }
@@ -777,18 +770,13 @@ private fun SetupTopBar(onAskAi: () -> Unit) {
             .fillMaxWidth()
             .padding(horizontal = 14.dp, vertical = 12.dp)
             .padding(top = topPadding),
-        shape = if (skin.id == "AETHER") G2RoundedRectangle(28.dp) else RoundedCornerShape(28.dp),
+        shape = if (skin.id == "AETHER") G2RoundedRectangle(20.dp) else RoundedCornerShape(20.dp),
         color = skin.glassSurface,
         tonalElevation = 0.dp,
         shadowElevation = 0.dp,
         border = androidx.compose.foundation.BorderStroke(
             1.dp,
-            Brush.linearGradient(
-                listOf(
-                    skin.glowPrimary.copy(alpha = 0.6f),
-                    skin.glowSecondary.copy(alpha = 0.45f)
-                )
-            )
+            skin.glassBorder
         )
     ) {
         Row(
@@ -901,7 +889,7 @@ private fun SetupHeader(
                         color = contentColor,
                         fontWeight = FontWeight.SemiBold,
                         fontSize = 13.sp,
-                        maxLines = 1,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
@@ -1092,28 +1080,19 @@ private fun NextButton(
     val skin = LocalVeilSkin.current
     val translation = SharedContextHolder.remote(LocalContext.current).translation
     val alpha by animateFloatAsState(targetValue = if (enabled) 1f else 0.6f, label = "NextButtonAlpha")
-    val gradient = Brush.horizontalGradient(
-        listOf(
-            skin.glowSecondary,
-            skin.glowPrimary
-        )
-    )
     val interactionSource = remember { MutableInteractionSource() }
-    val contentColor = if (enabled) {
-        if (skin.glowPrimary.luminance() > 0.5f) Color.Black.copy(alpha = 0.85f) else Color.White
-    } else {
-        if (skin.isDark) Color.White else Color.Black.copy(alpha = 0.85f)
-    }
+    val buttonShape = if (skin.id == "AETHER") G2RoundedRectangle(18.dp) else RoundedCornerShape(18.dp)
+    val contentColor = if (enabled) skin.primaryButtonText else skin.textSecondary
     
     Surface(
         modifier = modifier
             .alpha(alpha)
             .scaleOnPress(interactionSource)
-            .clip(RoundedCornerShape(36.dp))
+            .clip(buttonShape)
             .border(
                 width = 1.dp,
-                color = skin.textPrimary.copy(alpha = 0.24f),
-                shape = RoundedCornerShape(36.dp)
+                color = if (enabled) skin.glowPrimary else skin.glassBorder,
+                shape = buttonShape
             )
             .clickable(
                 enabled = enabled,
@@ -1124,8 +1103,8 @@ private fun NextButton(
     ) {
         Box(
             modifier = Modifier
-                .background(if (enabled) gradient else SolidColor(skin.textPrimary.copy(alpha = 0.08f)))
-                .padding(horizontal = 24.dp, vertical = 14.dp)
+                .background(if (enabled) skin.glowPrimary else skin.cardOverlayColor)
+                .padding(horizontal = 22.dp, vertical = 13.dp)
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -1139,13 +1118,13 @@ private fun NextButton(
                     },
                     color = contentColor,
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = 15.sp
+                    fontSize = 14.sp
                 )
                 Icon(
                     imageVector = if (isFinalStep) Icons.Filled.Check else Icons.AutoMirrored.Filled.ArrowForwardIos,
                     contentDescription = null,
                     tint = contentColor,
-                    modifier = Modifier.size(22.dp)
+                    modifier = Modifier.size(18.dp)
                 )
             }
         }

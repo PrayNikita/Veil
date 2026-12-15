@@ -110,19 +110,11 @@ abstract class SetupScreen {
             modifier = modifier
                 .fillMaxWidth()
                 .then(heightModifier),
-            shape = RoundedCornerShape(28.dp),
-            color = Color.White.copy(alpha = 0.04f),
+            shape = RoundedCornerShape(24.dp),
+            color = Color.Transparent,
             tonalElevation = 0.dp,
             shadowElevation = 0.dp,
-            border = BorderStroke(
-                1.dp,
-                Brush.linearGradient(
-                    listOf(
-                        skin.glowPrimary.copy(alpha = 0.42f),
-                        skin.glowSecondary.copy(alpha = 0.32f)
-                    )
-                )
-            )
+            border = BorderStroke(1.dp, skin.glassBorder)
         ) {
             Box(
                 modifier = Modifier
@@ -133,9 +125,9 @@ abstract class SetupScreen {
                     modifier = Modifier
                         .fillMaxWidth()
                         .then(scrollState?.let { Modifier.verticalScroll(it) } ?: Modifier)
-                        .padding(horizontal = 20.dp, vertical = 18.dp)
+                        .padding(horizontal = 20.dp, vertical = 20.dp)
                         .padding(end = if (hasScrollbar) 20.dp else 0.dp),
-                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     content()
