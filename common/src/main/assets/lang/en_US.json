@@ -4779,7 +4779,9 @@
         "show_chat_edit_history": "Show Chat Edit History",
         "convert_message": "Convert Message",
         "pin_local_message": "Pin Message Locally",
-        "unpin_local_message": "Unpin Local Message"
+        "unpin_local_message": "Unpin Message Locally",
+        "replay_button": "Replay",
+        "replay_failed": "Could not replay this Snap"
     },
     "chat_wallpaper_downloader": {
         "download_button": "Download Chat Wallpaper"

@@ -2778,7 +2778,11 @@
         "download_button": "Herunterladen",
         "delete_logged_message_button": "Geloggte Nachricht löschen",
         "show_chat_edit_history": "Chat-Bearbeitungsverlauf anzeigen",
-        "convert_message": "Nachricht konvertieren"
+        "convert_message": "Nachricht konvertieren",
+        "replay_button": "Wiederholen",
+        "replay_failed": "Snap konnte nicht wiedergegeben werden",
+        "pin_local_message": "Nachricht lokal anpinnen",
+        "unpin_local_message": "Lokale Anpinnung lösen"
     },
     "chat_wallpaper_downloader": {
         "download_button": "Chat-Hintergrund herunterladen"

@@ -289,6 +289,11 @@ class NewChatActionMenu : AbstractMenu() {
                 Column(
                     modifier = Modifier.fillMaxWidth().background(Color.Transparent),
                 ) {
+                    ListButton(icon = Icons.Outlined.Replay, text = context.translation["chat_action_menu.replay_button"] ?: "Replay", modifier = Modifier.clickable {
+                        closeActionMenu()
+                        mediaDownloader.replayLastFocusedMessage()
+                    })
+
                     if (context.config.downloader.downloadContextMenu.get()) {
                         ListButton(icon = Icons.Outlined.RemoveRedEye, text = context.translation["chat_action_menu.preview_button"], modifier = Modifier.clickable {
                             closeActionMenu()
