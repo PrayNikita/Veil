@@ -16,6 +16,13 @@ for Snapchat on Android, working on non-rooted devices via LSPatch embedded-modu
 - Push both, e.g. `git push veil main` and `git push veil main:dev`; never store the token in
   `.git/config`.
 
+## Branching
+- Name branches with a type prefix: `feature/<slug>` (new functionality), `fix/<slug>` (bug
+  fixes), `refactor/<slug>` (restructuring without behavior change), `docs/<slug>`, or
+  `chore/<slug>` (tooling, dependencies, housekeeping).
+- `main` is stable, `dev` is the integration branch. Open PRs against `dev`, never `main`, and
+  keep each PR scoped to a single prefix/theme.
+
 ## Build (Windows + WSL)
 - Requirements: JDK 21, Android SDK (compileSdk 36), NDK `28.2.13676358`, Rust `stable`,
   WSL bash at `C:\Windows\System32\bash.exe`.
