@@ -389,3 +389,81 @@ properties["debug_flavor"]?.let {
         exclude(group = "androidx.profileinstaller", "profileinstaller")
     }
 }
+
+tasks.register("verifyTranslations") {
+    group = "verification"
+    description = "Verifies literal translation keys used in Kotlin exist in en_US.json and reports locale coverage gaps."
+    val rootDir = rootProject.projectDir
+    val langDir = File(rootDir, "common/src/main/assets/lang")
+    inputs.dir(langDir)
+    doLast {
+        fun flatten(value: Any?, prefix: String, out: MutableMap<String, String>) {
+            when (value) {
+                is Map<*, *> -> value.forEach { (k, v) ->
+                    val path = if (prefix.isEmpty()) k.toString() else "$prefix.$k"
+                    flatten(v, path, out)
+                }
+                else -> out[prefix] = value?.toString() ?: ""
+            }
+        }
+
+        fun loadKeys(file: File): Map<String, String> {
+            @Suppress("UNCHECKED_CAST")
+            val parsed = groovy.json.JsonSlurper().parse(file) as Map<*, *>
+            val out = LinkedHashMap<String, String>()
+            flatten(parsed, "", out)
+            return out
+        }
+
+        fun jsonFiles(): List<File> =
+            langDir.listFiles { f -> f.isFile && f.name.endsWith(".json") }?.sortedBy { it.name }.orEmpty()
+
+        val enFile = File(langDir, "en_US.json")
+        if (!enFile.isFile) throw GradleException("verifyTranslations: missing ${enFile.path}")
+        val enKeys = loadKeys(enFile)
+        val enPaths = enKeys.keys.toList()
+
+        fun existsInEnglish(key: String): Boolean =
+            key in enKeys || enPaths.any { it.endsWith(".$key") }
+
+        val keyRegex = Regex("""(?:translation\[|\.format\(|translation\.get\()\s*"([A-Za-z0-9_.]+)"""")
+        val missing = sortedMapOf<String, MutableList<String>>()
+        val scanned = mutableListOf<File>()
+        rootDir.walkTopDown()
+            .onEnter { dir -> dir.name != "build" && dir.name != ".git" && dir.name != "scratch" }
+            .filter { it.isFile && it.extension == "kt" }
+            .forEach { file ->
+                scanned += file
+                val content = file.readText()
+                keyRegex.findAll(content).forEach { match ->
+                    val key = match.groupValues[1]
+                    if (key.isBlank() || existsInEnglish(key)) return@forEach
+                    val tail = content.substring(match.range.last + 1).take(60)
+                    if ("?:" in tail) return@forEach
+                    missing.getOrPut(key) { mutableListOf() } += file.relativeTo(rootDir).path
+                }
+            }
+
+        if (missing.isNotEmpty()) {
+            val report = missing.entries.take(40).joinToString("\n") { (key, files) ->
+                "  $key  <- ${files.distinct().joinToString(", ").take(160)}"
+            }
+            logger.warn(
+                "verifyTranslations: ${missing.size} literal key(s) not found in en_US.json (pre-existing debt, non-fatal):\n$report"
+            )
+        }
+
+        val enLeafPaths = enKeys.keys
+        val coverage = mutableListOf<String>()
+        jsonFiles().filter { it.name != enFile.name }.forEach { file ->
+            val keys = loadKeys(file)
+            val gaps = enLeafPaths.count { it !in keys }
+            val extra = keys.keys.count { it !in enKeys }
+            if (gaps > 0 || extra > 0) coverage += "  ${file.nameWithoutExtension}: ${gaps} missing, ${extra} extra"
+        }
+        logger.lifecycle("verifyTranslations: OK - ${enKeys.size} en_US keys, ${scanned.size} Kotlin files scanned.")
+        if (coverage.isNotEmpty()) {
+            logger.lifecycle("verifyTranslations: locale coverage gaps (non-fatal):\n" + coverage.joinToString("\n"))
+        }
+    }
+}
