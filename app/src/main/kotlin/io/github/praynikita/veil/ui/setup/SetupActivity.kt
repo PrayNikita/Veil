@@ -652,7 +652,7 @@ private fun SetupScreen.meta(context: RemoteSideContext): SetupStepMeta {
         is IntroShowcaseScreen -> SetupStepMeta(
             route = route,
             title = "Supported apps",
-            subtitle = "Choose Snapchat, Reddit, or both",
+            subtitle = "Veil supports Snapchat only for now",
             icon = Icons.Filled.AutoAwesome
         )
 

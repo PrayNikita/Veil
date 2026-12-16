@@ -437,20 +437,16 @@ class HomeRootSection : Routes.Route() {
 
     @Composable
     private fun RowScope.HomeActionChips() {
-        val isRedditMode = remember { context.activeTargetApp == io.github.praynikita.veil.common.TargetApp.REDDIT }
-
         ManagerAssistantEntry(
             context = context,
             routes = routes,
             style = ManagerAssistantTriggerStyle.DEFAULT
         )
-        if (!isRedditMode) {
-            TopBarActionChip(
-                icon = Icons.Filled.BugReport,
-                label = context.translation["manager.routes.home_logs"],
-                modifier = Modifier
-            ) { routes.homeLogs.navigate() }
-        }
+        TopBarActionChip(
+            icon = Icons.Filled.BugReport,
+            label = context.translation["manager.routes.home_logs"],
+            modifier = Modifier
+        ) { routes.homeLogs.navigate() }
         TopBarActionChip(
             icon = Icons.Filled.Info,
             label = translation["manager.routes.home_about"],

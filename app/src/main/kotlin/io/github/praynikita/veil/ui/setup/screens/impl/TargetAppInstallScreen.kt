@@ -64,7 +64,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import java.io.File
-import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -72,11 +71,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import io.github.praynikita.veil.common.TargetApp
 import io.github.praynikita.veil.common.bridge.wrapper.LocaleWrapper
-import io.github.praynikita.veil.setup.patch.AutoPatchServer
 import io.github.praynikita.veil.setup.patch.LSPatch
 import io.github.praynikita.veil.ui.manager.ManagerAssistantDialog
 import io.github.praynikita.veil.ui.manager.Routes
-import io.github.praynikita.veil.ui.manager.data.Updater
 import io.github.praynikita.veil.common.ui.theme.LocalVeilSkin
 import io.github.praynikita.veil.common.ui.util.G2RoundedRectangle
 import io.github.praynikita.veil.ui.manager.theme.WavyCircularProgressIndicator
@@ -84,8 +81,6 @@ import io.github.praynikita.veil.ui.manager.theme.WavyProgress
 import io.github.praynikita.veil.ui.setup.SetupPreferences
 import io.github.praynikita.veil.ui.setup.screens.SetupScreen
 import io.github.praynikita.veil.ui.util.scaleOnPress
-import okhttp3.OkHttpClient
-import okhttp3.Request
 
 enum class SetupInstallFlow {
     ROOT,
@@ -98,14 +93,6 @@ open class TargetAppInstallScreen(
     private val flow: SetupInstallFlow,
     private val allowInstalledTarget: Boolean = false
 ) : SetupScreen() {
-    private val autoPatchServer = AutoPatchServer()
-    private val okHttpClient = OkHttpClient.Builder()
-        .callTimeout(1, TimeUnit.HOURS)
-        .connectTimeout(1, TimeUnit.HOURS)
-        .readTimeout(1, TimeUnit.HOURS)
-        .writeTimeout(1, TimeUnit.HOURS)
-        .build()
-
     @Composable
     override fun Content() {
         val coroutineScope = rememberCoroutineScope()
@@ -125,7 +112,6 @@ open class TargetAppInstallScreen(
         val clipboard = LocalClipboardManager.current
         var progress by remember { mutableFloatStateOf(-1f) }
         var downloadedApkPath by rememberSaveable { mutableStateOf<String?>(null) }
-        var downloadedReleaseTag by rememberSaveable { mutableStateOf<String?>(null) }
         var patchedApkPath by rememberSaveable { mutableStateOf<String?>(null) }
         val downloadedApk = remember(downloadedApkPath) { downloadedApkPath?.let(::File) }
         val patchedApk = remember(patchedApkPath) { patchedApkPath?.let(::File) }
@@ -206,7 +192,6 @@ open class TargetAppInstallScreen(
         fun resetTargetState() {
             progress = -1f
             downloadedApkPath = null
-            downloadedReleaseTag = null
             patchedApkPath = null
             isRunning = false
             error = null
@@ -223,15 +208,6 @@ open class TargetAppInstallScreen(
             SetupPreferences.addCompletedTarget(context.sharedPreferences, target.targetApp)
             if (installTargets.size == 1) {
                 context.setActiveTargetApp(target.targetApp)
-            }
-
-            if (target.targetApp == TargetApp.REDDIT) {
-                downloadedReleaseTag?.takeIf { it.isNotBlank() }?.let { releaseTag ->
-                    context.sharedPreferences.edit()
-                        .putString(Updater.REDDIT_INSTALLED_RELEASE_TAG_PREF, releaseTag)
-                        .commit()
-                    Updater.clearRedditUpdateCache()
-                }
             }
 
             completedTargetKeys = (completed + target.targetApp.key).joinToString(",")
@@ -288,7 +264,6 @@ open class TargetAppInstallScreen(
 
         suspend fun pushStatus(message: String) = withContext(Dispatchers.Main) { pushLog(message) }
         suspend fun setProgress(value: Float) = withContext(Dispatchers.Main) { progress = value }
-        suspend fun setDownloadedReleaseTag(value: String?) = withContext(Dispatchers.Main) { downloadedReleaseTag = value }
 
         fun resolveCacheDir(): File? = listOfNotNull(
             context.activity?.externalCacheDir,
@@ -312,43 +287,8 @@ open class TargetAppInstallScreen(
             }.getOrNull()
         }
 
-        suspend fun downloadTargetFromAutoPatchServer(target: SetupInstallTarget): File? = withContext(Dispatchers.IO) {
-            copyBundledTargetApk(target)?.let { return@withContext it }
-            val latestApk = autoPatchServer.fetchLatestApk(target.targetApp) ?: return@withContext null
-            if (target.targetApp == TargetApp.REDDIT) {
-                setDownloadedReleaseTag(latestApk.tagName)
-            }
-            pushStatus(
-                translation.format(
-                    "$stringPrefix.download_recommended_status",
-                    "app" to target.displayName,
-                    "version" to latestApk.tagName
-                )
-            )
-
-            okHttpClient.newCall(Request.Builder().url(latestApk.downloadUrl).build()).execute().use { response ->
-                if (!response.isSuccessful) return@withContext null
-                val cacheDir = resolveCacheDir() ?: return@withContext null
-                val outputFile = File(cacheDir, latestApk.apkName)
-                if (outputFile.parentFile?.exists() == false && outputFile.parentFile?.mkdirs() == false) {
-                    return@withContext null
-                }
-                outputFile.outputStream().use { output ->
-                    response.body?.byteStream()?.use { input ->
-                        val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
-                        var read: Int
-                        var totalRead = 0L
-                        val totalSize = response.body?.contentLength() ?: -1L
-                        while (input.read(buffer).also { read = it } != -1) {
-                            output.write(buffer, 0, read)
-                            totalRead += read
-                            if (totalSize > 0) setProgress(totalRead.toFloat() / totalSize.toFloat())
-                        }
-                    } ?: return@withContext null
-                }
-                setProgress(-1f)
-                outputFile
-            }
+        suspend fun downloadTargetApk(target: SetupInstallTarget): File? = withContext(Dispatchers.IO) {
+            copyBundledTargetApk(target)
         }
 
         fun installApk(target: SetupInstallTarget, apk: File) {
@@ -386,7 +326,6 @@ open class TargetAppInstallScreen(
                 error = null
                 progress = -1f
                 downloadedApkPath = null
-                downloadedReleaseTag = null
                 patchedApkPath = null
                 installVerified = false
                 installRequested = false
@@ -430,7 +369,7 @@ open class TargetAppInstallScreen(
                             "app" to target.displayName
                         )
                     )
-                    val downloaded = downloadTargetFromAutoPatchServer(target)
+                    val downloaded = downloadTargetApk(target)
                         ?: throw IllegalStateException(
                             translation.format(
                                 "$stringPrefix.download_failed_error",
@@ -468,11 +407,7 @@ open class TargetAppInstallScreen(
                             printLog = { pushLog("[LSPatch] $it") }
                         )
                         val outputs = withContext(Dispatchers.IO) {
-                            if (target.targetApp == TargetApp.REDDIT) {
-                                mapOf("base.apk" to lsPatch.patchBaseApk(downloaded))
-                            } else {
-                                lsPatch.patchSplits(listOf(downloaded))
-                            }
+                            lsPatch.patchSplits(listOf(downloaded))
                         }
                         val patched = outputs["base.apk"] ?: outputs.values.firstOrNull()
                             ?: throw IllegalStateException(
@@ -754,14 +689,10 @@ open class TargetAppInstallScreen(
                             }
                             if (installableApk != null) {
                                 GradientActionButton(
-                                    label = if (flow == SetupInstallFlow.REPATCH && currentTarget.targetApp == TargetApp.REDDIT) {
-                                        "Update Reddit"
-                                    } else {
-                                        translation.format(
-                                            "$stringPrefix.install_button",
-                                            "app" to currentTarget.displayName
-                                        )
-                                    },
+                                    label = translation.format(
+                                        "$stringPrefix.install_button",
+                                        "app" to currentTarget.displayName
+                                    ),
                                     icon = Icons.Filled.Verified,
                                     onClick = { installApk(currentTarget, installableApk) },
                                     enabled = true

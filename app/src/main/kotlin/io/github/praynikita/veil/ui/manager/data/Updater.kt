@@ -2,18 +2,14 @@
 
 import com.google.gson.JsonParser
 import io.github.praynikita.veil.common.BuildConfig
-import io.github.praynikita.veil.common.TargetApp
 import io.github.praynikita.veil.common.logger.AbstractLogger
-import io.github.praynikita.veil.setup.patch.AutoPatchServer
 import okhttp3.OkHttpClient
 import okhttp3.Request
 
 
 object Updater {
-    const val REDDIT_INSTALLED_RELEASE_TAG_PREF = "reddit_installed_release_tag"
-
     enum class Channel { STABLE, PRERELEASE }
-    enum class UpdateTarget { VEIL, REDDIT }
+    enum class UpdateTarget { VEIL }
 
     data class LatestRelease(
         val versionName: String,
@@ -36,7 +32,6 @@ object Updater {
         GithubRepository("PrayNikita", "Veil"),
     )
     private val okHttpClient by lazy { OkHttpClient() }
-    private val autoPatchServer by lazy { AutoPatchServer() }
 
     private fun normalizeVersionTag(version: String): String {
         return version.trim().removePrefix("v").removePrefix("V")
@@ -157,7 +152,6 @@ object Updater {
     }.getOrNull()
 
     private val cache = mutableMapOf<Channel, LatestRelease?>()
-    private val redditUpdateCache = mutableMapOf<String, LatestRelease?>()
 
     fun getLatestRelease(channel: Channel): LatestRelease? {
         return cache.getOrPut(channel) {
@@ -169,31 +163,4 @@ object Updater {
         }
     }
 
-    fun getLatestRedditUpdate(installedTag: String?): LatestRelease? {
-        val currentTag = installedTag
-            ?.takeIf { it.isNotBlank() }
-            ?.let(::normalizeVersionTag)
-            ?: return null
-
-        return redditUpdateCache.getOrPut(currentTag) {
-            runCatching {
-                val latest = autoPatchServer.fetchLatestApk(TargetApp.REDDIT) ?: return@runCatching null
-                val latestVersion = normalizeVersionTag(latest.tagName)
-                if (!isVersionGreater(latestVersion, currentTag)) return@runCatching null
-                LatestRelease(
-                    versionName = latestVersion,
-                    releaseUrl = latest.downloadUrl,
-                    workflowId = null,
-                    assetDownloads = mapOf("apk" to latest.downloadUrl),
-                    target = UpdateTarget.REDDIT,
-                )
-            }.onFailure {
-                AbstractLogger.directError("Failed to fetch latest Reddit update", it)
-            }.getOrNull()
-        }
-    }
-
-    fun clearRedditUpdateCache() {
-        redditUpdateCache.clear()
-    }
 }
