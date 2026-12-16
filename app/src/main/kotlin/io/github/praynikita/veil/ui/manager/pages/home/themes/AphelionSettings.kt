@@ -630,6 +630,19 @@ fun HomeSettings.AphelionSettingsContent(nav: NavBackStackEntry) {
                                 var useSystemToasts by remember { mutableStateOf(context.config.root.global.uiSettings.useSystemToasts.getNullable() ?: false) }
                                 Switch(checked = useSystemToasts, onCheckedChange = { if (context.config.root.global.uiSettings.hapticFeedback.get()) hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress); useSystemToasts = it; context.config.root.global.uiSettings.useSystemToasts.set(it); context.config.writeConfig() }, colors = veilSwitchColors())
                             }
+                            Row(modifier = Modifier.fillMaxWidth().heightIn(min = 55.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                                Text(text = translation["veil_pulse_label"] ?: "VeilPulse indicator", fontSize = 14.sp, color = skin.textPrimary)
+                                var veilPulseEnabled by remember { mutableStateOf(context.sharedPreferences.getBoolean("debug_test_mode", true)) }
+                                Switch(
+                                    checked = veilPulseEnabled,
+                                    onCheckedChange = {
+                                        if (context.config.root.global.uiSettings.hapticFeedback.get()) hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
+                                        veilPulseEnabled = it
+                                        context.sharedPreferences.edit().putBoolean("debug_test_mode", it).apply()
+                                    },
+                                    colors = veilSwitchColors()
+                                )
+                            }
                         }
                     }
 
@@ -651,14 +664,32 @@ fun HomeSettings.AphelionSettingsContent(nav: NavBackStackEntry) {
 
                     // RESET SETUP
                     GlassCard {
-                        RowTitle(title = translation["reset_setup_title"])
-                        Row(
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 55.dp).clickable { showResetSetupDialog = true }.padding(horizontal = 14.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
+                        RowTitle(title = translation["onboarding_title"] ?: "Setup")
+                        Column(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
-                            Text(text = translation["reset_setup_action"], fontSize = 16.sp, fontWeight = FontWeight.Medium, lineHeight = 20.sp, color = skin.textPrimary)
-                            Icon(imageVector = Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null, tint = skin.textPrimary)
+                            Row(
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 55.dp).clickable {
+                                    val intent = Intent(context.androidContext, io.github.praynikita.veil.ui.setup.SetupActivity::class.java)
+                                    intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                                    context.androidContext.startActivity(intent)
+                                    routes.navController.popBackStack()
+                                },
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(text = translation["replay_onboarding_action"] ?: "Show setup again", fontSize = 16.sp, fontWeight = FontWeight.Medium, lineHeight = 20.sp, color = skin.textPrimary)
+                                Icon(imageVector = Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null, tint = skin.textPrimary)
+                            }
+                            Row(
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 55.dp).clickable { showResetSetupDialog = true }.padding(horizontal = 14.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(text = translation["reset_setup_action"], fontSize = 16.sp, fontWeight = FontWeight.Medium, lineHeight = 20.sp, color = skin.textPrimary)
+                                Icon(imageVector = Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null, tint = skin.textPrimary)
+                            }
                         }
                     }
 
@@ -1393,6 +1424,19 @@ fun HomeSettings.AphelionSettingsContent(nav: NavBackStackEntry) {
                             }
                         }
                 }
+            }
+            item {
+                val versionLabel = runCatching {
+                    context.androidContext.packageManager
+                        .getPackageInfo(context.androidContext.packageName, 0).versionName
+                }.getOrNull() ?: ""
+                Text(
+                    text = "Veil $versionLabel · Snapchat",
+                    fontSize = 12.sp,
+                    color = skin.textSecondary.copy(alpha = 0.7f),
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 18.dp)
+                )
             }
         }
 

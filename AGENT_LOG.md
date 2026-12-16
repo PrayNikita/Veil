@@ -133,3 +133,16 @@ Open visual debt (non-blocking):
 - Changelog v1.7.7: added VeilPulse rename + i18n lines.
 - Push still blocked (GitHub credentials); commit stays local.
 
+## Session 2026-12-16 (3) - Feature batch (existing-feature audit + additions)
+
+- Audit: features 1 (Snap-side AdBlockFix/Link/Dialog/Navigation controls), 3 (Config export/import incl. loadFromString), 5 (Reset Setup dialog launching SetupActivity) already existed -> reported, not rebuilt. Feature 7: 61 referenced but missing de_DE keys added; remaining missing keys are unreferenced (verifyTranslations clean for used keys).
+- Added: VeilPulse indicator toggle row in UI Settings (PremiumPreferenceToggle test_mode / debug_test_mode, default on); Setup card row "Show setup again" (starts SetupActivity without config reset) above Reset; Settings footer "Veil <version> · Snapchat".
+- Added: What's New dialog on Home (reads assets/changelog.txt, pref app_last_seen_version vs versionName, shows once per version; AestheticDialog).
+- New lang keys en_US + de_DE: home_settings.{veil_pulse_label,onboarding_title,replay_onboarding_action,whats_new_title}.
+- New asset: app/src/main/assets/changelog.txt (v1.7.7 highlights; maintain manually).
+- Fix: Scripts globe button navigated to missing route manage_repos (crash) -> manage_script_repos (ScriptingRootSection.kt).
+- Builds: compile-check.log OK 3m11s; build-features.log BUILD SUCCESSFUL 8m33s. Verified on emulator: globe opens Manage Script Repositories, What's New dialog shows, footer "Veil 1.7.7 · Snapchat", Settings localized, black-Settings bug on light skins (Lumina) no longer reproduces.
+- Bug in first build: What's New title rendered raw key (AphelionHomeView's translation is not the home_settings category) -> now context.translation["manager.sections.home_settings.whats_new_title"]; rebuild build-features2.log for verification.
+- NOTE: the live working tree for this fork is C:\Users\Public\purrfect-build\purrfect-v176 (branch fix/manager-layout). C:\Users\Daniela Schaffer\AndroidStudioProjects\purrfect is a separate upstream clone on dev without the fork changes.
+
+

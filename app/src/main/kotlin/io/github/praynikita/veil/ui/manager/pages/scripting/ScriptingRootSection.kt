@@ -528,7 +528,7 @@ class ScriptingRootSection : Routes.Route() {
                         coroutineScope.launch { reloadDispatcher.dispatch() }
                     }
                 },
-                onManageRepos = { routes.navController.navigate("manage_repos") },
+                onManageRepos = { routes.navController.navigate("manage_script_repos") },
                 onDocs = {
                     context.androidContext.openLink(
                         "https://github.com/PrayNikita/Veil/wiki/Scripting",

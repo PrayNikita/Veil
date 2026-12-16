@@ -128,7 +128,8 @@
             "notification_access_description": "Benachrichtigt dich sofort, wenn Downloads abgeschlossen sind.",
             "battery_optimization_description": "Hält Hintergrundaufgaben aktiv, ohne dass sie beendet werden.",
             "display_over_other_apps_description": "Ermöglicht schwebende Overlays, während du in Snapchat bist.",
-            "granted_label": "Gewährt"
+            "granted_label": "Gewährt",
+            "notification_access_description_reddit": "Benachrichtigt dich, wenn ein Update verfügbar ist."
         },
         "pick_language": {
             "current_selection": "Aktuelle Auswahl",
@@ -170,6 +171,15 @@
             "no_picker_message": "Einige geklonte/Dual-App-Umgebungen blockieren die Systemordnerauswahl. Du kannst den Systemstandard-Speicherort verwenden oder die App außerhalb des Klon-Modus öffnen, um einen benutzerdefinierten Ordner auszuwählen.",
             "use_default_button": "Standard verwenden",
             "permission_hint": "Veil benötigt Speicherberechtigungen, um Medien von Snapchat herunterzuladen und zu speichern."
+        },
+        "install_queue": {
+            "already_installed_button": "Bereits installiert?",
+            "copy_button": "Kopieren",
+            "logs_copied": "Logs in die Zwischenablage kopiert.",
+            "logs_title": "Logs"
+        },
+        "patch_app": {
+            "module_apk_not_found_error": "Modul-APK nicht gefunden"
         }
     },
     "scopes": {
@@ -285,6 +295,10 @@
             },
             "home_settings": {
                 "actions_title": "Aktionen",
+                "veil_pulse_label": "VeilPulse-Anzeige",
+                "onboarding_title": "Einrichtung",
+                "replay_onboarding_action": "Einrichtung erneut anzeigen",
+                "whats_new_title": "Was ist neu",
                 "skins_title": "Aphelion Skins",
                 "skins_subtitle": "Wähle eine abgestimmte visuelle Identität – auf Tiefe, Klarheit und edle Akzente abgestimmt.",
                 "skin_active_badge": "Aktiv",
@@ -357,7 +371,14 @@
                 "switch_to_whatsapp_button": "Zu WhatsApp wechseln",
                 "switch_to_instagram_button": "Zu Instagram wechseln",
                 "ui_theme_title": "UI-Theme",
-                "settings_ui_theme": "Aphelion-Theme-Skins"
+                "settings_ui_theme": "Aphelion-Theme-Skins",
+                "instagram_settings_title": "Instagram-Modus",
+                "install_instagram_button": "Instagram installieren",
+                "install_reddit_button": "Reddit verfügbar: Jetzt installieren!",
+                "install_snapchat_button": "Snapchat verfügbar: Jetzt installieren!",
+                "install_whatsapp_button": "WhatsApp installieren",
+                "reddit_settings_title": "Reddit-Modus",
+                "whatsapp_settings_title": "WhatsApp-Modus"
             },
             "retro_flight": {
                 "title": "Retro Flight",
@@ -398,7 +419,8 @@
                 "search_button": "Suchen",
                 "search_results_count": "{count} Nachrichten",
                 "clear_history": "Suchverlauf löschen",
-                "subtitle": "Funktionen suchen und verwalten"
+                "subtitle": "Funktionen suchen und verwalten",
+                "digits_only_toast": "Nur Zahlen sind erlaubt."
             },
             "bypass_status": {
                 "active": "VeilPulse Aktiv",
@@ -430,7 +452,21 @@
                 "groups_empty_title": "Noch keine Gruppen synchronisiert",
                 "streaks_expiration_short": "{hours}h",
                 "social_tagline": "Verwalte Bereiche, Streaks und Vorschauen",
-                "social_empty_hint": "Tippe auf den + Button, um Freunde oder Gruppen zu synchronisieren."
+                "social_empty_hint": "Tippe auf den + Button, um Freunde oder Gruppen zu synchronisieren.",
+                "messaging_preview": {
+                    "actions_title": "Unterhaltungsaktionen",
+                    "bridge_connection_error": "Verbindung zur Bridge fehlgeschlagen. Stelle sicher, dass Snapchat im Hintergrund läuft",
+                    "bridge_init_failed": "Messaging-Bridge konnte nicht initialisiert werden. Stelle sicher, dass Snapchat im Hintergrund läuft",
+                    "choose_message_types_subtitle": "Nachrichtentypen auswählen",
+                    "message_fetch_failed": "Nachrichten konnten nicht geladen werden",
+                    "no_message_hint": "Keine Nachricht",
+                    "processed_messages_text": "{count} verarbeitet",
+                    "processed_messages_toast": "{count} Nachrichten verarbeitet",
+                    "sender_friend": "Freund",
+                    "sender_unknown": "Unbekannt",
+                    "sender_you": "Du",
+                    "subtitle": "Halten zum Auswählen"
+                }
             },
             "manage_scope": {
                 "manage_scope_title": "Verwalten",
@@ -580,6 +616,19 @@
                 "no_files_settings_hint": "Keine Dateien gefunden. Stelle sicher, dass du die erforderlichen Dateien im Bereich 'Datei-Importe' importiert hast",
                 "settings_select_file_hint": "Wähle eine importierte Datei",
                 "settings_select_file_subtitle": "Wähle eine Datei aus deiner Liste der importierten Dateien"
+            },
+            "randomize_device_profile": {
+                "copied": "Randomisiertes Profil kopiert",
+                "done": "Randomisiertes Geräteprofil erstellt",
+                "empty": "Noch kein Profil vorhanden. Aktiviere die Funktion zuerst in Snapchat.",
+                "phase": {
+                    "allocating": "Randomisierter Geräte-Fingerabdruck wird erzeugt",
+                    "finalizing": "All-in-One-Profil wird abgeschlossen, manuelle Overrides deaktiviert",
+                    "network": "Netzwerk-, Locale- und Telefoniewerte werden vorbereitet"
+                },
+                "refresh_requested": "Neues randomisiertes Profil angefordert. Starte Snapchat neu, um es anzuwenden.",
+                "title": "Randomisiertes Geräteprofil wird erzeugt",
+                "view_title": "Aktuelles randomisiertes Profil"
             }
         },
         "scripting": {
@@ -2234,6 +2283,30 @@
                         "description": "Löscht automatisch zwischengespeicherte Ereignisse, die älter als die angegebene Zeit sind"
                     }
                 }
+            },
+            "instagram": {
+                "properties": {
+                    "distraction_free": {
+                        "extreme_message": "Nach der Aktivierung kannst du den ablenkungsfreien Modus erst nach einer Neuinstallation der App wieder deaktivieren. Fortfahren?",
+                        "extreme_title": "Extremen Modus aktivieren?"
+                    },
+                    "downloader": {
+                        "download_folder_reset_toast": "Download-Ordner auf Standard zurückgesetzt"
+                    },
+                    "hidden_ui_elements": {
+                        "resource_id_label": "Ressourcen-ID",
+                        "selector_label": "Exakter Selektor"
+                    },
+                    "misc": {
+                        "custom_emoji_font": {
+                            "failed_toast": "Import der Emoji-Schriftart fehlgeschlagen",
+                            "import": "TTF/OTF-Emoji-Schriftart importieren",
+                            "imported_toast": "Eigene Emoji-Schriftart importiert.",
+                            "reset": "Emoji-Schriftart zurücksetzen",
+                            "reset_toast": "Eigene Emoji-Schriftart zurückgesetzt."
+                        }
+                    }
+                }
             }
         },
         "options": {
@@ -2990,7 +3063,9 @@
         "import": "Importieren",
         "send": "Senden",
         "restore_original": "Original wiederherstellen",
-        "convert_external_media": "Externe Medien konvertieren"
+        "convert_external_media": "Externe Medien konvertieren",
+        "copy": "Kopieren",
+        "set": "Festlegen"
     },
     "tracker_events": {
         "conversation_enter": "Konversation betreten",
@@ -3181,7 +3256,14 @@
         "export_logs_as": "Exportieren als {type}",
         "export_logs_success": "Logs exportiert!",
         "export_logs_failure": "Fehler beim Exportieren der Logs. Überprüfe logcat für weitere Details.",
-        "deleted_logs_count": "{count} Logs gelöscht"
+        "deleted_logs_count": "{count} Logs gelöscht",
+        "auto_open_schedule": {
+            "end": "Ende",
+            "start": "Start",
+            "title": "Auto-Open-Zeitplan"
+        },
+        "processed_count": "Geöffnet",
+        "queue_size": "Warteschlange"
     },
     "script_imported": "Skript {name} importiert!",
     "script_import_failed": "Fehler beim Importieren des Skripts. {error}. Überprüfe Logs für weitere Details",
@@ -3557,7 +3639,11 @@
         "not_available": "N/A",
         "added": "Hinzugefügt",
         "no_friends_found": "Keine Freunde gefunden",
-        "exporting_memories": "Exportiere Memories... ({failed} fehlgeschlagen)"
+        "exporting_memories": "Exportiere Memories... ({failed} fehlgeschlagen)",
+        "delete": "Löschen",
+        "edit": "Bearbeiten",
+        "message": "Nachricht",
+        "type_message": "Nachricht eingeben..."
     },
     "clear_friend_feed": "Freundesliste bereinigen",
     "task_media_conversion_title": "Medienkonvertierung",
@@ -3704,5 +3790,10 @@
     },
     "about_main_developer_title": "Hauptentwickler",
     "about_honorable_mentions_title": "Honorable Mentions",
-    "about_honorable_mentions_subtitle": "Die Entwickler des ursprünglichen Forks, auf dem Veil aufbaut."
+    "about_honorable_mentions_subtitle": "Die Entwickler des ursprünglichen Forks, auf dem Veil aufbaut.",
+    "completed_icon_description": "Abgeschlossen",
+    "download_icon_description": "Herunterladen",
+    "empty_rule_name": "Unbenannte Regel",
+    "include_saved_locations": "Gespeicherte Orte einbeziehen",
+    "refresh_button_description": "Aktualisieren"
 }
