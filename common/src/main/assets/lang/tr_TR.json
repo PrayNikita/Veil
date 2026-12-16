@@ -205,8 +205,8 @@
                 "hero_version_label": "Sürüm: {version} - {channel}",
                 "hero_build_label": "Yapı: {build}",
                 "update_ready_label": "Yüklemeye hazır",
-                "veil_aura_active_label": "VeilAura Aktif!",
-                "veil_aura_inactive_label": "VeilAura Pasif",
+                "veil_aura_active_label": "VeilPulse Aktif!",
+                "veil_aura_inactive_label": "VeilPulse Pasif",
                 "open_settings_button": "Ayarları Aç",
                 "wiki_button": "Wiki",
                 "github_button": "GitHub",
@@ -310,7 +310,7 @@
                 "reset_button": "Sıfırla",
                 "done_button": "Bitti",
                 "clear_friend_feed": "Arkadaş Akışını Temizle",
-                "test_mode_label": "VeilAura'yı Etkinleştir",
+                "test_mode_label": "VeilPulse'yı Etkinleştir",
                 "veil_aura_disable_title": "Emin misiniz?",
                 "veil_aura_disable_text": "Bunu yapmak hesabınızı riske atacak ve yasaklanmalara neden olacaktır!",
                 "disable_feature_loading_label": "Özellik Yüklemeyi Devre Dışı Bırak",
@@ -360,8 +360,8 @@
                 "subtitle": "Özellikleri ara ve yönet"
             },
             "bypass_status": {
-                "active": "VeilAura Aktif",
-                "inactive": "VeilAura Pasif"
+                "active": "VeilPulse Aktif",
+                "inactive": "VeilPulse Pasif"
             },
             "manage_rule_feature": {
                 "disable_state_option": "Devre Dışı",
@@ -3460,7 +3460,7 @@
     "theme_mode_system": "Sistem",
     "theme_mode_light": "Açık",
     "theme_mode_dark": "Koyu",
-    "test_mode_label": "VeilAura'yı Etkinleştir",
+    "test_mode_label": "VeilPulse'yı Etkinleştir",
     "disable_feature_loading_label": "Özellik Yüklemeyi Devre Dışı Bırak",
     "disable_auto_mapper_label": "Otomatik Eşlemeyi Devre Dışı Bırak",
     "disable_bypass_indicator_label": "Baypas Göstergesini Devre Dışı Bırak",

@@ -123,3 +123,13 @@ Open visual debt (non-blocking):
 - Verified via screenshots: setup showcase (Snapchat only), Home (tagline without switch hint, quick actions subtitle), Settings (no Target App card / no repatch_reddit), About (VeilSnap, Snapchat tagline), Signal Hunt easter egg still opens on 5 taps.
 - Push still blocked (same GitHub credential issue); commits remain local.
 
+## Session 2026-12-16 (2) - VeilPulse rename + content i18n pass
+
+- Renamed display feature "VeilAura" -> "VeilPulse" in all 28 lang JSONs (168 string values); internal symbols (LivingVeilAura, isVeilAuraActive, prefs keys) unchanged.
+- New translatable strings: skin picker (title/subtitle/Active/Android 12+ badges, accent label via format {name}), setup showcase (welcome/subtitle/supported apps/hint/features/more), logger Pinned Conversations, social Preview.
+- Hardcoded copy replaced in AphelionSettings, AphelionSkinPicker (labels as params), ThemeSelectorScreen + SetupSkinPicker/SetupSkinCard (labels as params), IntroShowcaseScreen (SupportedAppCard labels as params), LoggerHistoryRoot, SocialRootSection. en_US + de_DE seeded; other locales fall back to English.
+- Build: build-i18n-rename2.log BUILD SUCCESSFUL in 24m59s; installed on emulator-5554; Home shows "VeilPulse Active!", Settings skin picker shows "Active" badge and "Accent: SAPPHIRE".
+- Easter egg re-verified: About -> tap "VeilSnap" title 5x (max 1.5s between taps) opens Signal Hunt (30s round, 650ms tile fade, wrong tile flashes red, game over sheet with Play again/Close). Automated adb taps cannot beat the 650ms window (screencap round trip ~1.5s), so the score stays 0 without manual play.
+- Changelog v1.7.7: added VeilPulse rename + i18n lines.
+- Push still blocked (GitHub credentials); commit stays local.
+

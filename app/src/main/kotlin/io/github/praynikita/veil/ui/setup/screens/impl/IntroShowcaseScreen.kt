@@ -99,8 +99,8 @@ class IntroShowcaseScreen(
 
         SetupCard {
             StepTitle(
-                title = "Welcome to Veil!",
-                subtitle = "The all-in-one companion for Snapchat.",
+                title = context.translation["setup.showcase.welcome_title"],
+                subtitle = context.translation["setup.showcase.subtitle"],
                 modifier = Modifier.align(Alignment.CenterHorizontally),
                 textAlign = TextAlign.Center
             )
@@ -116,13 +116,13 @@ class IntroShowcaseScreen(
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Text(
-                        text = "Current supported apps",
+                        text = context.translation["setup.showcase.supported_apps_title"],
                         color = skin.textPrimary,
                         fontWeight = FontWeight.Bold,
                         fontSize = 18.sp
                     )
                     Text(
-                        text = "Tick Snapchat to continue. Other apps are not available in this build.",
+                        text = context.translation["setup.showcase.supported_apps_hint"],
                         color = skin.textSecondary,
                         fontWeight = FontWeight.Medium,
                         fontSize = 14.sp,
@@ -141,6 +141,8 @@ class IntroShowcaseScreen(
                         app = app,
                         selected = enabled && app.targetApp in selectedApps,
                         enabled = enabled,
+                        availableLabel = context.translation["setup.showcase.available_features"],
+                        moreFeaturesLabel = context.translation["setup.showcase.more_features"],
                         onCheckedChange = { toggleSelection(app.targetApp) }
                     )
                 }
@@ -161,6 +163,8 @@ private fun SupportedAppCard(
     app: SupportedAppShowcase,
     selected: Boolean,
     enabled: Boolean = true,
+    availableLabel: String = "Available Features",
+    moreFeaturesLabel: String = "& Many more!",
     onCheckedChange: () -> Unit
 ) {
     val skin = LocalVeilSkin.current
@@ -244,7 +248,7 @@ private fun SupportedAppCard(
                         modifier = Modifier.size(18.dp)
                     )
                     Text(
-                        text = "Available Features",
+                        text = availableLabel,
                         color = skin.textPrimary,
                         fontWeight = FontWeight.SemiBold,
                         fontSize = 13.sp
@@ -265,7 +269,7 @@ private fun SupportedAppCard(
                     app.features.take(4).forEach { feature ->
                         FeatureBullet(feature)
                     }
-                    FeatureBullet("& Many more!", emphasized = true)
+                    FeatureBullet(moreFeaturesLabel, emphasized = true)
                     Spacer(modifier = Modifier.height(2.dp))
                 }
             }

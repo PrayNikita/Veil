@@ -205,8 +205,8 @@
                 "hero_version_label": "Version : {version} - {channel}",
                 "hero_build_label": "Build : {build}",
                 "update_ready_label": "Prêt à installer",
-                "veil_aura_active_label": "VeilAura actif !",
-                "veil_aura_inactive_label": "VeilAura inactif",
+                "veil_aura_active_label": "VeilPulse actif !",
+                "veil_aura_inactive_label": "VeilPulse inactif",
                 "open_settings_button": "Ouvrir les paramètres",
                 "wiki_button": "Wiki",
                 "github_button": "GitHub",
@@ -310,7 +310,7 @@
                 "reset_button": "Réinitialiser",
                 "done_button": "Terminé",
                 "clear_friend_feed": "Effacer le fil d'amis",
-                "test_mode_label": "Activer VeilAura",
+                "test_mode_label": "Activer VeilPulse",
                 "veil_aura_disable_title": "Êtes-vous sûr ?",
                 "veil_aura_disable_text": "Faire cela mettra votre compte en danger et causera des bannissements !",
                 "disable_feature_loading_label": "Désactiver le chargement des fonctionnalités",
@@ -360,8 +360,8 @@
                 "subtitle": "Rechercher et gérer les fonctionnalités"
             },
             "bypass_status": {
-                "active": "VeilAura Actif",
-                "inactive": "VeilAura Inactif"
+                "active": "VeilPulse Actif",
+                "inactive": "VeilPulse Inactif"
             },
             "manage_rule_feature": {
                 "disable_state_option": "Désactivé",
@@ -3460,7 +3460,7 @@
     "theme_mode_system": "Système",
     "theme_mode_light": "Clair",
     "theme_mode_dark": "Sombre",
-    "test_mode_label": "Activer VeilAura",
+    "test_mode_label": "Activer VeilPulse",
     "disable_feature_loading_label": "Désactiver le chargement des fonctionnalités",
     "disable_auto_mapper_label": "Désactiver le mappeur auto",
     "disable_bypass_indicator_label": "Désactiver l'indicateur de contournement",

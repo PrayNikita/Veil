@@ -1,5 +1,19 @@
 {
     "setup": {
+        "showcase": {
+            "welcome_title": "Willkommen bei Veil!",
+            "subtitle": "Der All-in-One-Begleiter für Snapchat.",
+            "supported_apps_title": "Derzeit unterstützte Apps",
+            "supported_apps_hint": "Aktiviere Snapchat, um fortzufahren. Andere Apps sind in diesem Build nicht verfügbar.",
+            "available_features": "Verfügbare Funktionen",
+            "more_features": "& viele mehr!"
+        },
+        "theme": {
+            "choose_skin": "Wähle einen Skin",
+            "subtitle": "Wähle eine abgestimmte visuelle Identität – auf Tiefe, Klarheit und edle Akzente abgestimmt.",
+            "active_badge": "Aktiv",
+            "android12_badge": "Android 12+"
+        },
         "activity": {
             "wrong_apk_title": "Falsche APK installiert",
             "wrong_apk_message": "Dein Gerät verwendet armv8, bitte lade die armv8-APK herunter, nicht armv7.",
@@ -205,8 +219,8 @@
                 "hero_version_label": "Version: {version} - {channel}",
                 "hero_build_label": "Build: {build}",
                 "update_ready_label": "Bereit zur Installation",
-                "veil_aura_active_label": "VeilAura Aktiv!",
-                "veil_aura_inactive_label": "VeilAura Inaktiv",
+                "veil_aura_active_label": "VeilPulse Aktiv!",
+                "veil_aura_inactive_label": "VeilPulse Inaktiv",
                 "open_settings_button": "Einstellungen öffnen",
                 "wiki_button": "Wiki",
                 "github_button": "GitHub",
@@ -271,6 +285,11 @@
             },
             "home_settings": {
                 "actions_title": "Aktionen",
+                "skins_title": "Aphelion Skins",
+                "skins_subtitle": "Wähle eine abgestimmte visuelle Identität – auf Tiefe, Klarheit und edle Akzente abgestimmt.",
+                "skin_active_badge": "Aktiv",
+                "skin_android12_badge": "Android 12+",
+                "accent_label": "Akzent: {name}",
                 "message_logger_title": "Nachrichten-Logger",
                 "debug_title": "Debug",
                 "success_toast": "Erledigt!",
@@ -318,7 +337,7 @@
                 "reset_button": "Zurücksetzen",
                 "done_button": "Fertig",
                 "clear_friend_feed": "Freundesliste bereinigen",
-                "test_mode_label": "VeilAura aktivieren",
+                "test_mode_label": "VeilPulse aktivieren",
                 "veil_aura_disable_title": "Bist du sicher?",
                 "veil_aura_disable_text": "Dies gefährdet dein Konto und kann zu Sperren führen!",
                 "disable_feature_loading_label": "Laden von Funktionen deaktivieren",
@@ -382,8 +401,8 @@
                 "subtitle": "Funktionen suchen und verwalten"
             },
             "bypass_status": {
-                "active": "VeilAura Aktiv",
-                "inactive": "VeilAura Inaktiv"
+                "active": "VeilPulse Aktiv",
+                "inactive": "VeilPulse Inaktiv"
             },
             "manage_rule_feature": {
                 "disable_state_option": "Deaktiviert",
@@ -401,6 +420,7 @@
             },
             "social": {
                 "friends_tab": "Freunde",
+                "preview": "Vorschau",
                 "groups_tab": "Gruppen",
                 "search_button_description": "Suchen",
                 "close_search_button_description": "Suche schließen",
@@ -3486,7 +3506,7 @@
     "theme_mode_system": "System",
     "theme_mode_light": "Hell",
     "theme_mode_dark": "Dunkel",
-    "test_mode_label": "VeilAura aktivieren",
+    "test_mode_label": "VeilPulse aktivieren",
     "disable_feature_loading_label": "Laden von Funktionen deaktivieren",
     "disable_auto_mapper_label": "Auto-Mapper deaktivieren",
     "disable_bypass_indicator_label": "Bypass-Indikator deaktivieren",
@@ -3572,6 +3592,7 @@
     "version": "Version {version}",
     "delete_button": "Löschen",
     "logger_history": {
+        "pinned_conversations": "Angepinnte Unterhaltungen",
         "download_started": "Download gestartet!",
         "downloaded_to": "Heruntergeladen nach {path}",
         "failed_to_download": "Download fehlgeschlagen {message}",

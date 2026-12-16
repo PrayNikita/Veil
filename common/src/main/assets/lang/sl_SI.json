@@ -205,8 +205,8 @@
                 "hero_version_label": "Različica: {version} - {channel}",
                 "hero_build_label": "Gradnja: {build}",
                 "update_ready_label": "Pripravljeno za namestitev",
-                "veil_aura_active_label": "VeilAura aktivna!",
-                "veil_aura_inactive_label": "VeilAura neaktivna",
+                "veil_aura_active_label": "VeilPulse aktivna!",
+                "veil_aura_inactive_label": "VeilPulse neaktivna",
                 "open_settings_button": "Odpri nastavitve",
                 "wiki_button": "Wiki",
                 "github_button": "GitHub",
@@ -310,7 +310,7 @@
                 "reset_button": "Ponastavi",
                 "done_button": "Končano",
                 "clear_friend_feed": "Počisti vir prijateljev",
-                "test_mode_label": "Omogoči VeilAura",
+                "test_mode_label": "Omogoči VeilPulse",
                 "veil_aura_disable_title": "Si prepričan?",
                 "veil_aura_disable_text": "To dejanje bo ogrozilo tvoj račun in lahko povzroči blokado!",
                 "disable_feature_loading_label": "Onemogoči nalaganje funkcij",
@@ -360,8 +360,8 @@
                 "subtitle": "Išči in upravljaj funkcije"
             },
             "bypass_status": {
-                "active": "VeilAura aktivna",
-                "inactive": "VeilAura neaktivna"
+                "active": "VeilPulse aktivna",
+                "inactive": "VeilPulse neaktivna"
             },
             "manage_rule_feature": {
                 "disable_state_option": "Onemogočeno",
@@ -3460,7 +3460,7 @@
     "theme_mode_system": "Sistemska",
     "theme_mode_light": "Svetla",
     "theme_mode_dark": "Temna",
-    "test_mode_label": "Omogoči VeilAura",
+    "test_mode_label": "Omogoči VeilPulse",
     "disable_feature_loading_label": "Onemogoči nalaganje funkcij",
     "disable_auto_mapper_label": "Onemogoči samodejni preslikovalnik",
     "disable_bypass_indicator_label": "Onemogoči indikator obvoda",

@@ -3,6 +3,8 @@
 - UI: refreshed Aphelion manager chrome - flatter hero, hairline cards, consistent empty states
 - UI: scripts tab shows one clean empty state with a violet folder action
 - Fix: setup header chips no longer clip long titles
+- Change: "VeilAura" indicator is now called "VeilPulse"
+- i18n: skin picker, showcase and logger strings are now translatable
 - A11y: 48dp touch targets, two-line navigation labels, screen-reader labels for icon-only controls
 - Build: verifyTranslations Gradle task reports missing locale keys
 

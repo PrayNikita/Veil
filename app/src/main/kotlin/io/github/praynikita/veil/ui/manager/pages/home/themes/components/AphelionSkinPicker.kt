@@ -41,7 +41,9 @@ import io.github.praynikita.veil.common.ui.theme.VeilPalette
 @Composable
 fun AphelionSkinPicker(
     currentSkinId: String,
-    onSkinSelected: (String) -> Unit
+    onSkinSelected: (String) -> Unit,
+    activeLabel: String = "Active",
+    unavailableLabel: String = "Android 12+"
 ) {
     val skin = LocalVeilSkin.current
     val scrollState = rememberScrollState()
@@ -123,6 +125,8 @@ fun AphelionSkinPicker(
                 SkinCard(
                     option = option,
                     isSelected = currentSkinId == option.id,
+                    activeLabel = activeLabel,
+                    unavailableLabel = unavailableLabel,
                     onSelect = { if (option.available) onSkinSelected(option.id) },
                     modifier = Modifier.width(120.dp)
                 )
@@ -158,7 +162,9 @@ private fun SkinCard(
     option: SkinOption,
     isSelected: Boolean,
     onSelect: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    activeLabel: String = "Active",
+    unavailableLabel: String = "Android 12+"
 ) {
     val skin = LocalVeilSkin.current
 
@@ -236,7 +242,7 @@ private fun SkinCard(
                             color = skin.glowPrimary.copy(alpha = 0.20f)
                         ) {
                             Text(
-                                text = "Active",
+                                text = activeLabel,
                                 fontSize = 8.sp,
                                 fontWeight = FontWeight.ExtraBold,
                                 color = skin.glowPrimary,
@@ -248,7 +254,7 @@ private fun SkinCard(
                 
                 if (!option.available) {
                     Text(
-                        text = "Android 12+",
+                        text = unavailableLabel,
                         fontSize = 8.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color(0xFFFFB347)

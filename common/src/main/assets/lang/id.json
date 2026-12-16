@@ -205,8 +205,8 @@
                 "hero_version_label": "Versi: {version} - {channel}",
                 "hero_build_label": "Build: {build}",
                 "update_ready_label": "Siap untuk menginstal",
-                "veil_aura_active_label": "VeilAura Aktif!",
-                "veil_aura_inactive_label": "VeilAura Tidak Aktif",
+                "veil_aura_active_label": "VeilPulse Aktif!",
+                "veil_aura_inactive_label": "VeilPulse Tidak Aktif",
                 "open_settings_button": "Buka Pengaturan",
                 "wiki_button": "Wiki",
                 "github_button": "GitHub",
@@ -310,7 +310,7 @@
                 "reset_button": "Reset",
                 "done_button": "Selesai",
                 "clear_friend_feed": "Bersihkan Feed Teman",
-                "test_mode_label": "Aktifkan VeilAura",
+                "test_mode_label": "Aktifkan VeilPulse",
                 "veil_aura_disable_title": "Apakah Anda yakin?",
                 "veil_aura_disable_text": "Melakukan ini akan membahayakan akun Anda dan menyebabkan pemblokiran!",
                 "disable_feature_loading_label": "Nonaktifkan Pemuatan Fitur",
@@ -360,8 +360,8 @@
                 "subtitle": "Cari dan kelola fitur"
             },
             "bypass_status": {
-                "active": "VeilAura Aktif",
-                "inactive": "VeilAura Tidak Aktif"
+                "active": "VeilPulse Aktif",
+                "inactive": "VeilPulse Tidak Aktif"
             },
             "manage_rule_feature": {
                 "disable_state_option": "Dinonaktifkan",
@@ -3461,7 +3461,7 @@
     "theme_mode_system": "Sistem",
     "theme_mode_light": "Terang",
     "theme_mode_dark": "Gelap",
-    "test_mode_label": "Aktifkan VeilAura",
+    "test_mode_label": "Aktifkan VeilPulse",
     "disable_feature_loading_label": "Nonaktifkan Pemuatan Fitur",
     "disable_auto_mapper_label": "Nonaktifkan Pemeta Otomatis",
     "disable_bypass_indicator_label": "Nonaktifkan Indikator Bypass",

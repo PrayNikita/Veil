@@ -205,8 +205,8 @@
                 "hero_version_label": "Version: {version} - {channel}",
                 "hero_build_label": "Build: {build}",
                 "update_ready_label": "Klar til installation",
-                "veil_aura_active_label": "VeilAura Aktiv!",
-                "veil_aura_inactive_label": "VeilAura Inaktiv",
+                "veil_aura_active_label": "VeilPulse Aktiv!",
+                "veil_aura_inactive_label": "VeilPulse Inaktiv",
                 "open_settings_button": "Åbn indstillinger",
                 "wiki_button": "Wiki",
                 "github_button": "GitHub",
@@ -310,7 +310,7 @@
                 "reset_button": "Nulstil",
                 "done_button": "Færdig",
                 "clear_friend_feed": "Ryd Vennefeed",
-                "test_mode_label": "Aktiver VeilAura",
+                "test_mode_label": "Aktiver VeilPulse",
                 "veil_aura_disable_title": "Er du sikker?",
                 "veil_aura_disable_text": "At gøre dette vil bringe din konto i fare og forårsage bans!",
                 "disable_feature_loading_label": "Deaktiver indlæsning af funktioner",
@@ -360,8 +360,8 @@
                 "subtitle": "Søg og administrer funktioner"
             },
             "bypass_status": {
-                "active": "VeilAura Aktiv",
-                "inactive": "VeilAura Inaktiv"
+                "active": "VeilPulse Aktiv",
+                "inactive": "VeilPulse Inaktiv"
             },
             "manage_rule_feature": {
                 "disable_state_option": "Deaktiveret",
@@ -3461,7 +3461,7 @@
     "theme_mode_system": "System",
     "theme_mode_light": "Lys",
     "theme_mode_dark": "Mørk",
-    "test_mode_label": "Aktiver VeilAura",
+    "test_mode_label": "Aktiver VeilPulse",
     "disable_feature_loading_label": "Deaktiver indlæsning af funktioner",
     "disable_auto_mapper_label": "Deaktiver Auto-mapper",
     "disable_bypass_indicator_label": "Deaktiver omgåelses-indikator",

@@ -244,9 +244,9 @@ fun HomeSettings.AphelionSettingsContent(nav: NavBackStackEntry) {
                         exit = fadeOut(tween(200))
                     ) {
                         GlassCard {
-                            RowTitle(title = "Aphelion Skins")
+                            RowTitle(title = translation["skins_title"] ?: "Aphelion Skins")
                             Text(
-                                text = "Choose a tailored visual identity, refined for depth, clarity, and premium accents.",
+                                text = translation["skins_subtitle"] ?: "Choose a tailored visual identity, refined for depth, clarity, and premium accents.",
                                 fontSize = 12.sp,
                                 color = skin.textSecondary,
                                 modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp),
@@ -255,6 +255,8 @@ fun HomeSettings.AphelionSettingsContent(nav: NavBackStackEntry) {
                             Spacer(Modifier.height(10.dp))
                             AphelionSkinPicker(
                                 currentSkinId = currentSkinId,
+                                activeLabel = translation["skin_active_badge"] ?: "Active",
+                                unavailableLabel = translation["skin_android12_badge"] ?: "Android 12+",
                                 onSkinSelected = { newSkinId ->
                                     currentSkinId = newSkinId
                                     context.config.root.global.uiSettings.aphelionSkin.set(newSkinId)
@@ -385,7 +387,7 @@ fun HomeSettings.AphelionSettingsContent(nav: NavBackStackEntry) {
                                             context.config.root.global.uiSettings.aetherAccent.get()
                                         }
                                         Text(
-                                            text = "Accent: $activeAccentName",
+                                            text = translation.format("accent_label", "name" to activeAccentName),
                                             fontSize = 13.sp,
                                             fontWeight = FontWeight.Bold,
                                             color = if (skin.isDark) skin.glowPrimary.copy(alpha = 0.85f) else skin.textPrimary,
@@ -532,7 +534,7 @@ fun HomeSettings.AphelionSettingsContent(nav: NavBackStackEntry) {
 
                                         // Centered Dynamic Accent Label
                                         Text(
-                                            text = "Accent: $currentAccent",
+                                            text = translation.format("accent_label", "name" to currentAccent),
                                             fontSize = 13.sp,
                                             fontWeight = FontWeight.Bold,
                                             color = if (skin.isDark) skin.glowPrimary.copy(alpha = 0.85f) else skin.textPrimary,

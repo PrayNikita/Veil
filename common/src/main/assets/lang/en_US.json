@@ -1,5 +1,19 @@
 {
     "setup": {
+        "showcase": {
+            "welcome_title": "Welcome to Veil!",
+            "subtitle": "The all-in-one companion for Snapchat.",
+            "supported_apps_title": "Current supported apps",
+            "supported_apps_hint": "Tick Snapchat to continue. Other apps are not available in this build.",
+            "available_features": "Available Features",
+            "more_features": "& Many more!"
+        },
+        "theme": {
+            "choose_skin": "Choose a skin",
+            "subtitle": "Choose a tailored visual identity, refined for depth, clarity, and premium accents.",
+            "active_badge": "Active",
+            "android12_badge": "Android 12+"
+        },
         "activity": {
             "wrong_apk_title": "Wrong APK installed",
             "wrong_apk_message": "Your device is armv8, please download the armv8 apk, not armv7.",
@@ -262,8 +276,8 @@
                 "hero_version_label": "Version: {version}",
                 "hero_build_label": "Build: {build}",
                 "update_ready_label": "Ready to install",
-                "veil_aura_active_label": "VeilAura Active!",
-                "veil_aura_inactive_label": "VeilAura Inactive",
+                "veil_aura_active_label": "VeilPulse Active!",
+                "veil_aura_inactive_label": "VeilPulse Inactive",
                 "open_settings_button": "Open Settings",
                 "switch_to_reddit_button": "Reddit",
                 "switch_to_snapchat_button": "Snapchat",
@@ -340,6 +354,11 @@
             },
             "home_settings": {
                 "ui_theme_title": "UI Theme",
+                "skins_title": "Aphelion Skins",
+                "skins_subtitle": "Choose a tailored visual identity, refined for depth, clarity, and premium accents.",
+                "skin_active_badge": "Active",
+                "skin_android12_badge": "Android 12+",
+                "accent_label": "Accent: {name}",
                 "settings_ui_theme": "Aphelion Theme Skins",
                 "actions_title": "Actions",
                 "message_logger_title": "Message Logger",
@@ -427,7 +446,7 @@
                 "reset_button": "Reset",
                 "done_button": "Done",
                 "clear_friend_feed": "Clear Friend Feed",
-                "test_mode_label": "Enable VeilAura",
+                "test_mode_label": "Enable VeilPulse",
                 "veil_aura_disable_title": "Are you sure?",
                 "veil_aura_disable_text": "Doing this will put your account at risk and cause bans!",
                 "disable_feature_loading_label": "Disable Feature Loading",
@@ -480,8 +499,8 @@
                 "digits_only_toast": "Only numbers are allowed."
             },
             "bypass_status": {
-                "active": "VeilAura Active",
-                "inactive": "VeilAura Inactive"
+                "active": "VeilPulse Active",
+                "inactive": "VeilPulse Inactive"
             },
             "manage_rule_feature": {
                 "disable_state_option": "Disabled",
@@ -499,6 +518,7 @@
             },
             "social": {
                 "friends_tab": "Friends",
+                "preview": "Preview",
                 "groups_tab": "Groups",
                 "search_button_description": "Search",
                 "close_search_button_description": "Close search",
@@ -5566,7 +5586,7 @@
     "theme_mode_system": "System",
     "theme_mode_light": "Light",
     "theme_mode_dark": "Dark",
-    "test_mode_label": "Enable VeilAura",
+    "test_mode_label": "Enable VeilPulse",
     "disable_feature_loading_label": "Disable Feature Loading",
     "disable_auto_mapper_label": "Disable Auto Mapper",
     "disable_bypass_indicator_label": "Disable Bypass Indicator",
@@ -5643,6 +5663,7 @@
     "version": "Version {version}",
     "delete_button": "Delete",
     "logger_history": {
+        "pinned_conversations": "Pinned Conversations",
         "download_started": "Download started!",
         "downloaded_to": "Downloaded to {path}",
         "failed_to_download": "Failed to download {message}",
