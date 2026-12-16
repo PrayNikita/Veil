@@ -116,6 +116,25 @@ fun HomeRootSection.AphelionHomeView(
     var announcementsText by rememberSaveable { mutableStateOf<String?>(null) }
     var showFullChangelogDialog by rememberSaveable { mutableStateOf(false) }
     var fullChangelogText by rememberSaveable { mutableStateOf<String?>(null) }
+    var showWhatsNewDialog by rememberSaveable { mutableStateOf(false) }
+    var whatsNewText by rememberSaveable { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(Unit) {
+        val prefs = context.sharedPreferences
+        val currentVersion = runCatching {
+            context.androidContext.packageManager
+                .getPackageInfo(context.androidContext.packageName, 0).versionName
+        }.getOrNull() ?: return@LaunchedEffect
+        if (prefs.getString("app_last_seen_version", null) == currentVersion) return@LaunchedEffect
+        val notes = runCatching {
+            context.androidContext.assets.open("changelog.txt").bufferedReader().use { it.readText() }
+        }.getOrNull()
+        prefs.edit().putString("app_last_seen_version", currentVersion).apply()
+        if (!notes.isNullOrBlank()) {
+            whatsNewText = notes.trim()
+            showWhatsNewDialog = true
+        }
+    }
 
     val onShowAnnouncements = {
         coroutineScope.launch {
@@ -174,6 +193,18 @@ fun HomeRootSection.AphelionHomeView(
             icon = Icons.Default.History,
             confirmButtonText = translation["announcements_dialog_close_button"] ?: "Close",
             onConfirm = { showFullChangelogDialog = false },
+            showCloseButton = false
+        )
+    }
+
+    if (showWhatsNewDialog) {
+        AestheticDialog(
+            onDismissRequest = { showWhatsNewDialog = false },
+            title = context.translation["manager.sections.home_settings.whats_new_title"] ?: "What's New",
+            text = whatsNewText.orEmpty(),
+            icon = Icons.Default.Campaign,
+            confirmButtonText = translation["announcements_dialog_close_button"] ?: "Close",
+            onConfirm = { showWhatsNewDialog = false },
             showCloseButton = false
         )
     }

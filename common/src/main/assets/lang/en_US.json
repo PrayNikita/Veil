@@ -354,6 +354,10 @@
             },
             "home_settings": {
                 "ui_theme_title": "UI Theme",
+                "veil_pulse_label": "VeilPulse indicator",
+                "onboarding_title": "Setup",
+                "replay_onboarding_action": "Show setup again",
+                "whats_new_title": "What's New",
                 "skins_title": "Aphelion Skins",
                 "skins_subtitle": "Choose a tailored visual identity, refined for depth, clarity, and premium accents.",
                 "skin_active_badge": "Active",

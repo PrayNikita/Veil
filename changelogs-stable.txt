@@ -7,6 +7,12 @@
 - i18n: skin picker, showcase and logger strings are now translatable
 - A11y: 48dp touch targets, two-line navigation labels, screen-reader labels for icon-only controls
 - Build: verifyTranslations Gradle task reports missing locale keys
+- New: What's New dialog shows the highlights after an update
+- New: Settings footer shows the Veil version and active target app
+- New: "Show setup again" replays the intro setup without resetting your config
+- New: VeilPulse indicator can be toggled in UI Settings
+- Fix: globe button in Scripts opens Manage Script Repositories instead of crashing
+- i18n: added 61 missing German translations
 
 ## v1.7.6
 - Reddit: We now support reddit too!
