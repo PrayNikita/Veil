@@ -100,3 +100,26 @@ Open visual debt (non-blocking):
 - Setup skin cards scale with font scale (verified 1.0/2.0 on emulator; 2.0 no longer clips the name vertically).
 - fastlane assets verified: featureGraphic 1024x500, icon 512x512.
 - Push/PR blocked: git now demands credentials (no GH_TOKEN, gh not logged in); branches committed locally only.
+
+
+## Session 2026-12-15 - Fix batch 2 (theme/overlay/i18n/about/replay)
+
+- Theme bridge: AphelionSkinProviderInternal now derives the Material colorScheme from the active skin (fixes unreadable Lux/Umbra text in Settings).
+- Overlay + legacy action menu now resolve aphelionSkin from config (prefs fallback) instead of assuming dark/light; the Snapchat overlay follows the selected skin (VeilAura chip renders in skin glow).
+- About: PrayNikita credited as main developer (avatar drawable pfp_praynikita), fork devs moved to Honorable Mentions, story block removed.
+- i18n: target app / skin settings, tasks tagline and quick actions subtitle localized (en/de); replay + pin menu keys added.
+- Replay: new chat action menu entry opens the last focused snap in a local fullscreen viewer (image or looping video). Server-side replay is not possible without Snapchat protobuf work.
+- Easter egg: old retro-game triggers (About title, developer cards) replaced with a new fullscreen "Signal Hunt" mini-game (30s, glowing tile, score/best, restart, close). Five taps on the About title still opens it.
+- Builds: fixbatch2 (10m54s), fixbatch3 (17m08s), fixbatch4 (9m50s), all BUILD SUCCESSFUL; installed on device 1983d743 and smoke tested.
+- Push blocker: GitHub credentials expired in this session (GCM prompt disabled); commits stay local until `git push veil fix/manager-layout` with a fresh login.
+
+## Session 2026-12-16 - Snapchat-only cleanup (no foreign repo downloads)
+
+- Removed AutoPatchServer entirely (app/src/main/.../setup/patch/AutoPatchServer.kt deleted): setup now installs only the bundled app/src/main/assets/snapchat/snapchat.apk, no GitHub repo downloads (particle-box / curious-freak gone).
+- Reddit removed from the manager UI: activeTargetApp is hardcoded to SNAPCHAT (RemoteSideContext), target-app switch row + limited-target settings screen deleted (AphelionSettings), Reddit update channel deleted (Updater: UpdateTarget.REDDIT, getLatestRedditUpdate, REDDIT_INSTALLED_RELEASE_TAG_PREF), APK filename now "VeilSnap-<ver>.apk", "Switch to Reddit in settings" hint removed, About suffix/tagline no longer Reddit-aware, IntroShowcase shows Snapchat only, Setup subtitle updated.
+- Manifest: Reddit package query, Reddit receivers (config/log) and RedditConfigProvider removed; xposedscope no longer lists com.reddit.frontpage.
+- Core reddit runtime (core/.../reddit) intentionally untouched - just unreachable via the UI now.
+- Build: build-reddit-cleanup.log BUILD SUCCESSFUL in 9m17s (scratch-v176). Installed on emulator-5554 (Medium_Phone); setup walked through with Skip Auto Setup.
+- Verified via screenshots: setup showcase (Snapchat only), Home (tagline without switch hint, quick actions subtitle), Settings (no Target App card / no repatch_reddit), About (VeilSnap, Snapchat tagline), Signal Hunt easter egg still opens on 5 taps.
+- Push still blocked (same GitHub credential issue); commits remain local.
+

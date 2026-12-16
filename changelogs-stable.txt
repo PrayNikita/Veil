@@ -1,4 +1,5 @@
 ## v1.7.7
+- Change: Reddit support paused for now - Veil is Snapchat-only again
 - UI: refreshed Aphelion manager chrome - flatter hero, hairline cards, consistent empty states
 - UI: scripts tab shows one clean empty state with a violet folder action
 - Fix: setup header chips no longer clip long titles

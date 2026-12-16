@@ -90,20 +90,7 @@ class RemoteSideContext(
     val sharedPreferences: SharedPreferences get() = androidContext.getSharedPreferences("prefs", 0)
     private var targetAppOverride: TargetApp? = null
     val activeTargetApp: TargetApp
-        get() {
-            targetAppOverride?.let { return it }
-            val savedTarget = TargetApp.fromKeyOrNull(sharedPreferences.getString(TargetApp.PREF_KEY, null))
-            val setupTargets = SetupPreferences.completedTargetApps(sharedPreferences) +
-                SetupPreferences.selectedTargetApps(sharedPreferences)
-            val inferredInstalledTarget = inferInstalledTargetApp()
-            if (savedTarget != null && (savedTarget in setupTargets || inferredInstalledTarget == null || savedTarget == inferredInstalledTarget)) {
-                return savedTarget
-            }
-            if (setupTargets.isNotEmpty()) {
-                return SetupPreferences.preferredTargetApp(sharedPreferences)
-            }
-            return inferredInstalledTarget ?: savedTarget ?: TargetApp.SNAPCHAT
-        }
+        get() = TargetApp.SNAPCHAT
     val isRedditMode: Boolean
         get() = activeTargetApp == TargetApp.REDDIT
     val isWhatsAppMode: Boolean

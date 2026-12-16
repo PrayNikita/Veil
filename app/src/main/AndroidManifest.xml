@@ -24,7 +24,6 @@
 
     <queries>
         <package android:name="com.snapchat.android" />
-        <package android:name="com.reddit.frontpage" />
         <package android:name="com.whatsapp" />
         <package android:name="com.instagram.android" />
         <package android:name="com.instagold.android" />
@@ -67,7 +66,7 @@
             android:value="true" />
         <meta-data
             android:name="xposedscope"
-            android:value="com.snapchat.android,com.reddit.frontpage,com.whatsapp,com.instagram.android,com.instagold.android,com.instaflux.app,com.myinsta.android,cc.honista.app,com.instaprime.android,com.instafel.android,com.instadm.android,com.dfistagram.android,com.Instander.android,com.aero.instagram,com.instapro.android,com.instaflow.android,com.instagram1.android,com.instagram2.android,com.instagramclone.android,com.instaclone.android" />
+            android:value="com.snapchat.android,com.whatsapp,com.instagram.android,com.instagold.android,com.instaflux.app,com.myinsta.android,cc.honista.app,com.instaprime.android,com.instafel.android,com.instadm.android,com.dfistagram.android,com.Instander.android,com.aero.instagram,com.instapro.android,com.instaflow.android,com.instagram1.android,com.instagram2.android,com.instagramclone.android,com.instaclone.android" />
         <service
             android:name=".bridge.BridgeService"
             android:exported="true"
@@ -120,20 +119,6 @@
             android:theme="@style/AppTheme"
             android:exported="true" />
         <receiver android:name=".StreaksReminder" />
-        <receiver
-            android:name=".reddit.RedditConfigBroadcastReceiver"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="io.github.praynikita.veil.action.REDDIT_CONFIG_REQUEST" />
-            </intent-filter>
-        </receiver>
-        <receiver
-            android:name=".bridge.RedditLogReceiver"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="io.github.praynikita.veil.REDDIT_LOG" />
-            </intent-filter>
-        </receiver>
         <receiver
             android:name=".whatsapp.WhatsAppConfigBroadcastReceiver"
             android:exported="true">
@@ -199,10 +184,6 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/provider_paths" />
         </provider>
-        <provider
-            android:name=".reddit.RedditConfigProvider"
-            android:authorities="io.github.praynikita.veil.reddit.config"
-            android:exported="true" />
         <provider
             android:name=".whatsapp.WhatsAppConfigProvider"
             android:authorities="io.github.praynikita.veil.whatsapp.config"

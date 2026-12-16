@@ -82,17 +82,6 @@ class IntroShowcaseScreen(
                         "Bypass media upload tag and screenshot detection",
                         "Bulk messaging actions like bulk remove friends, chats, etc"
                     )
-                ),
-                SupportedAppShowcase(
-                    targetApp = TargetApp.REDDIT,
-                    name = "Reddit",
-                    iconRes = R.drawable.setup_app_reddit,
-                    features = listOf(
-                        "Block promoted posts and comment ads",
-                        "Unlock Reddit Premium for free",
-                        "Open links in your preferred browser",
-                        "Tidy up shelves, popups, and distractions"
-                    )
                 )
             )
         }
@@ -111,7 +100,7 @@ class IntroShowcaseScreen(
         SetupCard {
             StepTitle(
                 title = "Welcome to Veil!",
-                subtitle = "An all-in-one companion for your favorite social media apps.",
+                subtitle = "The all-in-one companion for Snapchat.",
                 modifier = Modifier.align(Alignment.CenterHorizontally),
                 textAlign = TextAlign.Center
             )
