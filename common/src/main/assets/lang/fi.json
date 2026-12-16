@@ -205,8 +205,8 @@
                 "hero_version_label": "Versio: {version} - {channel}",
                 "hero_build_label": "Build: {build}",
                 "update_ready_label": "Valmis asennettavaksi",
-                "veil_aura_active_label": "VeilAura Aktiivinen!",
-                "veil_aura_inactive_label": "VeilAura Ei aktiivinen",
+                "veil_aura_active_label": "VeilPulse Aktiivinen!",
+                "veil_aura_inactive_label": "VeilPulse Ei aktiivinen",
                 "open_settings_button": "Avaa asetukset",
                 "wiki_button": "Wiki",
                 "github_button": "GitHub",
@@ -310,7 +310,7 @@
                 "reset_button": "Nollaa",
                 "done_button": "Valmis",
                 "clear_friend_feed": "Tyhjennä kaverinäkymä",
-                "test_mode_label": "Ota VeilAura käyttöön",
+                "test_mode_label": "Ota VeilPulse käyttöön",
                 "veil_aura_disable_title": "Oletko varma?",
                 "veil_aura_disable_text": "Tämä asettaa tilisi vaaraan ja voi johtaa porttikieltoihin!",
                 "disable_feature_loading_label": "Poista ominaisuuksien lataus käytöstä",
@@ -360,8 +360,8 @@
                 "subtitle": "Hae ja hallitse ominaisuuksia"
             },
             "bypass_status": {
-                "active": "VeilAura Aktiivinen",
-                "inactive": "VeilAura Ei aktiivinen"
+                "active": "VeilPulse Aktiivinen",
+                "inactive": "VeilPulse Ei aktiivinen"
             },
             "manage_rule_feature": {
                 "disable_state_option": "Pois käytöstä",
@@ -3460,7 +3460,7 @@
     "theme_mode_system": "Järjestelmä",
     "theme_mode_light": "Vaalea",
     "theme_mode_dark": "Tumma",
-    "test_mode_label": "Ota VeilAura käyttöön",
+    "test_mode_label": "Ota VeilPulse käyttöön",
     "disable_feature_loading_label": "Poista ominaisuuksien lataus käytöstä",
     "disable_auto_mapper_label": "Poista automaattinen kohdistus käytöstä",
     "disable_bypass_indicator_label": "Poista ohitusilmaisin käytöstä",

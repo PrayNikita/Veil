@@ -325,7 +325,7 @@ class SocialRootSection : Routes.Route() {
                             modifier = Modifier.size(16.dp)
                         )
                         Text(
-                            text = "Preview",
+                            text = translation["preview"] ?: "Preview",
                             color = skin.glowPrimary,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold

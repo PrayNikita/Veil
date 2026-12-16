@@ -205,8 +205,8 @@
                 "hero_version_label": "ভার্সন: {version} - {channel}",
                 "hero_build_label": "বিল্ড: {build}",
                 "update_ready_label": "ইনস্টল করার জন্য প্রস্তুত",
-                "veil_aura_active_label": "VeilAura সক্রিয়!",
-                "veil_aura_inactive_label": "VeilAura নিষ্ক্রিয়",
+                "veil_aura_active_label": "VeilPulse সক্রিয়!",
+                "veil_aura_inactive_label": "VeilPulse নিষ্ক্রিয়",
                 "open_settings_button": "সেটিংস খুলুন",
                 "wiki_button": "উইকি",
                 "github_button": "গিটহাব",
@@ -310,7 +310,7 @@
                 "reset_button": "রিসেট",
                 "done_button": "সম্পন্ন",
                 "clear_friend_feed": "ফ্রেন্ড ফিড পরিষ্কার করুন",
-                "test_mode_label": "VeilAura সক্রিয় করুন",
+                "test_mode_label": "VeilPulse সক্রিয় করুন",
                 "veil_aura_disable_title": "আপনি কি নিশ্চিত?",
                 "veil_aura_disable_text": "এটি করলে আপনার অ্যাকাউন্ট ঝুঁকির মুখে পড়বে এবং ব্যান হতে পারে!",
                 "disable_feature_loading_label": "ফিচার লোডিং নিষ্ক্রিয় করুন",
@@ -360,8 +360,8 @@
                 "subtitle": "ফিচার খুঁজুন এবং ম্যানেজ করুন"
             },
             "bypass_status": {
-                "active": "VeilAura সক্রিয়",
-                "inactive": "VeilAura নিষ্ক্রিয়"
+                "active": "VeilPulse সক্রিয়",
+                "inactive": "VeilPulse নিষ্ক্রিয়"
             },
             "manage_rule_feature": {
                 "disable_state_option": "নিষ্ক্রিয়",
@@ -3461,7 +3461,7 @@
     "theme_mode_system": "সিস্টেম",
     "theme_mode_light": "লাইট",
     "theme_mode_dark": "ডার্ক",
-    "test_mode_label": "VeilAura সক্রিয় করুন",
+    "test_mode_label": "VeilPulse সক্রিয় করুন",
     "disable_feature_loading_label": "ফিচার লোডিং নিষ্ক্রিয় করুন",
     "disable_auto_mapper_label": "অটো ম্যাপার নিষ্ক্রিয় করুন",
     "disable_bypass_indicator_label": "বাইপাস ইন্ডিকেটর নিষ্ক্রিয় করুন",

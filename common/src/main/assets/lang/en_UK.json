@@ -207,8 +207,8 @@
                 "hero_version_label": "Version: {version} - {channel}",
                 "hero_build_label": "Build: {build}",
                 "update_ready_label": "Ready to install",
-                "veil_aura_active_label": "VeilAura Active!",
-                "veil_aura_inactive_label": "VeilAura Inactive",
+                "veil_aura_active_label": "VeilPulse Active!",
+                "veil_aura_inactive_label": "VeilPulse Inactive",
                 "open_settings_button": "Open Settings",
                 "wiki_button": "Wiki",
                 "github_button": "GitHub",
@@ -350,7 +350,7 @@
                 "reset_button": "Reset",
                 "done_button": "Done",
                 "clear_friend_feed": "Clear Friend Feed",
-                "test_mode_label": "Enable VeilAura",
+                "test_mode_label": "Enable VeilPulse",
                 "veil_aura_disable_title": "Are you sure?",
                 "veil_aura_disable_text": "Doing this will put your account at risk and cause bans!",
                 "disable_feature_loading_label": "Disable Feature Loading",
@@ -400,8 +400,8 @@
                 "subtitle": "Search and manage features"
             },
             "bypass_status": {
-                "active": "VeilAura Active",
-                "inactive": "VeilAura Inactive"
+                "active": "VeilPulse Active",
+                "inactive": "VeilPulse Inactive"
             },
             "manage_rule_feature": {
                 "disable_state_option": "Disabled",
@@ -4483,7 +4483,7 @@
     "theme_mode_system": "System",
     "theme_mode_light": "Light",
     "theme_mode_dark": "Dark",
-    "test_mode_label": "Enable VeilAura",
+    "test_mode_label": "Enable VeilPulse",
     "disable_feature_loading_label": "Disable Feature Loading",
     "disable_auto_mapper_label": "Disable Auto Mapper",
     "disable_bypass_indicator_label": "Disable Bypass Indicator",

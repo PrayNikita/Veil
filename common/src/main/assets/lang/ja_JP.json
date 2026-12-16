@@ -205,8 +205,8 @@
                 "hero_version_label": "バージョン: {version} - {channel}",
                 "hero_build_label": "ビルド: {build}",
                 "update_ready_label": "インストールの準備完了",
-                "veil_aura_active_label": "VeilAura 有効！",
-                "veil_aura_inactive_label": "VeilAura 無効",
+                "veil_aura_active_label": "VeilPulse 有効！",
+                "veil_aura_inactive_label": "VeilPulse 無効",
                 "open_settings_button": "設定を開く",
                 "wiki_button": "Wiki",
                 "github_button": "GitHub",
@@ -310,7 +310,7 @@
                 "reset_button": "リセット",
                 "done_button": "完了",
                 "clear_friend_feed": "フレンドフィードをクリア",
-                "test_mode_label": "VeilAuraを有効化",
+                "test_mode_label": "VeilPulseを有効化",
                 "veil_aura_disable_title": "よろしいですか？",
                 "veil_aura_disable_text": "これを行うとアカウントが危険にさらされ、BANの原因になります！",
                 "disable_feature_loading_label": "機能の読み込みを無効化",
@@ -360,8 +360,8 @@
                 "subtitle": "機能の検索と管理"
             },
             "bypass_status": {
-                "active": "VeilAura 有効",
-                "inactive": "VeilAura 無効"
+                "active": "VeilPulse 有効",
+                "inactive": "VeilPulse 無効"
             },
             "manage_rule_feature": {
                 "disable_state_option": "無効",
@@ -3460,7 +3460,7 @@
     "theme_mode_system": "システム",
     "theme_mode_light": "ライト",
     "theme_mode_dark": "ダーク",
-    "test_mode_label": "VeilAuraを有効化",
+    "test_mode_label": "VeilPulseを有効化",
     "disable_feature_loading_label": "機能の読み込みを無効化",
     "disable_auto_mapper_label": "自動マッパーを無効化",
     "disable_bypass_indicator_label": "バイパスインジケーターを無効化",

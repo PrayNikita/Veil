@@ -518,7 +518,7 @@ class LoggerHistoryRoot : Routes.Route() {
 
                         if (pinnedIds.isNotEmpty()) {
                             Text(
-                                text = "Pinned Conversations",
+                                text = translation["pinned_conversations"] ?: "Pinned Conversations",
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = LoggerSkinPalette.textPrimary,

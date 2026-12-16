@@ -205,8 +205,8 @@
                 "hero_version_label": "وەشان: {version} - {channel}",
                 "hero_build_label": "بیڵد: {build}",
                 "update_ready_label": "ئامادەیە بۆ دامەزراندن",
-                "veil_aura_active_label": "VeilAura چالاکە!",
-                "veil_aura_inactive_label": "VeilAura چالاک نییە",
+                "veil_aura_active_label": "VeilPulse چالاکە!",
+                "veil_aura_inactive_label": "VeilPulse چالاک نییە",
                 "open_settings_button": "کردنەوەی ڕێکخستنەکان",
                 "wiki_button": "ویکی",
                 "github_button": "GitHub",
@@ -310,7 +310,7 @@
                 "reset_button": "ڕیستکردنەوە",
                 "done_button": "تەواو",
                 "clear_friend_feed": "پاککردنەوەی لیستی هاوڕێکان (Feed)",
-                "test_mode_label": "چالاککردنی VeilAura",
+                "test_mode_label": "چالاککردنی VeilPulse",
                 "veil_aura_disable_title": "دڵنیایت؟",
                 "veil_aura_disable_text": "ئەم کارە ئەکاونتەکەت دەخاتە مەترسییەوە و دەبێتە هۆی باندکردن!",
                 "disable_feature_loading_label": "لەکارخستنی بارکردنی تایبەتمەندی",
@@ -360,8 +360,8 @@
                 "subtitle": "گەڕان و بەڕێوەبردنی تایبەتمەندییەکان"
             },
             "bypass_status": {
-                "active": "VeilAura چالاکە",
-                "inactive": "VeilAura چالاک نییە"
+                "active": "VeilPulse چالاکە",
+                "inactive": "VeilPulse چالاک نییە"
             },
             "manage_rule_feature": {
                 "disable_state_option": "لەکارخراوە",
@@ -3461,7 +3461,7 @@
     "theme_mode_system": "سیستم",
     "theme_mode_light": "ڕۆشن",
     "theme_mode_dark": "تاریک",
-    "test_mode_label": "چالاککردنی VeilAura",
+    "test_mode_label": "چالاککردنی VeilPulse",
     "disable_feature_loading_label": "لەکارخستنی بارکردنی تایبەتمەندی",
     "disable_auto_mapper_label": "لەکارخستنی نەخشەکێشی خۆکار",
     "disable_bypass_indicator_label": "لەکارخستنی نیشاندەری تێپەڕاندن",

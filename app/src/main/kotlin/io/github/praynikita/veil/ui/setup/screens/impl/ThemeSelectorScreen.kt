@@ -142,7 +142,7 @@ class ThemeSelectorScreen : SetupScreen() {
                         border = BorderStroke(1.dp, skin.glassBorder)
                     ) {
                         Text(
-                            text = "Choose a skin",
+                            text = context.translation["setup.theme.choose_skin"],
                             color = skin.textPrimary,
                             fontWeight = FontWeight.Medium,
                             fontSize = 12.sp,
@@ -152,7 +152,7 @@ class ThemeSelectorScreen : SetupScreen() {
             }
 
             Text(
-                text = "Choose a tailored visual identity, refined for depth, clarity, and premium accents.",
+                text = context.translation["setup.theme.subtitle"],
                 fontSize = 12.sp,
                 color = skin.textSecondary,
                 textAlign = TextAlign.Center,
@@ -165,6 +165,8 @@ class ThemeSelectorScreen : SetupScreen() {
             // â”€â”€ Skin picker â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
             SetupSkinPicker(
                 currentSkinId = currentSkinId,
+                activeLabel = context.translation["setup.theme.active_badge"],
+                unavailableLabel = context.translation["setup.theme.android12_badge"],
                 onSkinSelected = { id ->
                     currentSkinId = id
                     prefs.edit()
@@ -498,7 +500,9 @@ private data class SetupSkinOption(
 @Composable
 private fun SetupSkinPicker(
     currentSkinId: String,
-    onSkinSelected: (String) -> Unit
+    onSkinSelected: (String) -> Unit,
+    activeLabel: String = "Active",
+    unavailableLabel: String = "Android 12+"
 ) {
     val skin = LocalVeilSkin.current
     val scrollState = rememberScrollState()
@@ -547,6 +551,8 @@ private fun SetupSkinPicker(
                 SetupSkinCard(
                     option = option,
                     isSelected = currentSkinId == option.id,
+                    activeLabel = activeLabel,
+                    unavailableLabel = unavailableLabel,
                     onSelect = { if (option.available) onSkinSelected(option.id) },
                     modifier = Modifier.width(skinCardWidth)
                 )
@@ -579,7 +585,9 @@ private fun SetupSkinCard(
     option: SetupSkinOption,
     isSelected: Boolean,
     onSelect: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    activeLabel: String = "Active",
+    unavailableLabel: String = "Android 12+"
 ) {
     val skin = LocalVeilSkin.current
     val borderBrush = if (isSelected) {
@@ -648,7 +656,7 @@ private fun SetupSkinCard(
                             color = skin.glowPrimary.copy(alpha = 0.20f)
                         ) {
                             Text(
-                                text = "Active",
+                                text = activeLabel,
                                 fontSize = 8.sp,
                                 fontWeight = FontWeight.ExtraBold,
                                 color = skin.glowPrimary,
@@ -659,7 +667,7 @@ private fun SetupSkinCard(
                 }
                 if (!option.available) {
                     Text(
-                        text = "Android 12+",
+                        text = unavailableLabel,
                         fontSize = 8.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color(0xFFFFB347)

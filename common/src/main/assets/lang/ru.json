@@ -205,8 +205,8 @@
                 "hero_version_label": "Версия: {version} - {channel}",
                 "hero_build_label": "Сборка: {build}",
                 "update_ready_label": "Готово к установке",
-                "veil_aura_active_label": "VeilAura активна!",
-                "veil_aura_inactive_label": "VeilAura неактивна",
+                "veil_aura_active_label": "VeilPulse активна!",
+                "veil_aura_inactive_label": "VeilPulse неактивна",
                 "open_settings_button": "Открыть настройки",
                 "wiki_button": "Вики",
                 "github_button": "GitHub",
@@ -310,7 +310,7 @@
                 "reset_button": "Сброс",
                 "done_button": "Готово",
                 "clear_friend_feed": "Очистить ленту друзей",
-                "test_mode_label": "Включить VeilAura",
+                "test_mode_label": "Включить VeilPulse",
                 "veil_aura_disable_title": "Вы уверены?",
                 "veil_aura_disable_text": "Это поставит ваш аккаунт под угрозу и может привести к бану!",
                 "disable_feature_loading_label": "Отключить загрузку функций",
@@ -360,8 +360,8 @@
                 "subtitle": "Поиск и управление функциями"
             },
             "bypass_status": {
-                "active": "VeilAura активна",
-                "inactive": "VeilAura неактивна"
+                "active": "VeilPulse активна",
+                "inactive": "VeilPulse неактивна"
             },
             "manage_rule_feature": {
                 "disable_state_option": "Отключено",
@@ -3460,7 +3460,7 @@
     "theme_mode_system": "Системная",
     "theme_mode_light": "Светлая",
     "theme_mode_dark": "Темная",
-    "test_mode_label": "Включить VeilAura",
+    "test_mode_label": "Включить VeilPulse",
     "disable_feature_loading_label": "Отключить загрузку функций",
     "disable_auto_mapper_label": "Отключить авто-маппер",
     "disable_bypass_indicator_label": "Отключить индикатор обхода",

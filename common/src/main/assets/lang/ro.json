@@ -205,8 +205,8 @@
                 "hero_version_label": "Versiune: {version} - {channel}",
                 "hero_build_label": "Build: {build}",
                 "update_ready_label": "Gata de instalare",
-                "veil_aura_active_label": "VeilAura Activ!",
-                "veil_aura_inactive_label": "VeilAura Inactiv",
+                "veil_aura_active_label": "VeilPulse Activ!",
+                "veil_aura_inactive_label": "VeilPulse Inactiv",
                 "open_settings_button": "Deschide setări",
                 "wiki_button": "Wiki",
                 "github_button": "GitHub",
@@ -310,7 +310,7 @@
                 "reset_button": "Resetare",
                 "done_button": "Gata",
                 "clear_friend_feed": "Șterge flux prieteni",
-                "test_mode_label": "Activează VeilAura",
+                "test_mode_label": "Activează VeilPulse",
                 "veil_aura_disable_title": "Ești sigur?",
                 "veil_aura_disable_text": "Făcând asta îți vei pune contul în pericol și vei risca ban-uri!",
                 "disable_feature_loading_label": "Dezactivează încărcarea funcțiilor",
@@ -360,8 +360,8 @@
                 "subtitle": "Caută și gestionează funcții"
             },
             "bypass_status": {
-                "active": "VeilAura Activ",
-                "inactive": "VeilAura Inactiv"
+                "active": "VeilPulse Activ",
+                "inactive": "VeilPulse Inactiv"
             },
             "manage_rule_feature": {
                 "disable_state_option": "Dezactivat",
@@ -3461,7 +3461,7 @@
     "theme_mode_system": "Sistem",
     "theme_mode_light": "Luminos",
     "theme_mode_dark": "Întunecat",
-    "test_mode_label": "Activează VeilAura",
+    "test_mode_label": "Activează VeilPulse",
     "disable_feature_loading_label": "Dezactivează Încărcare Funcții",
     "disable_auto_mapper_label": "Dezactivează Auto Mapper",
     "disable_bypass_indicator_label": "Dezactivează Indicator Bypass",

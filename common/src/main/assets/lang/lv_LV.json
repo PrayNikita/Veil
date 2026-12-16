@@ -205,8 +205,8 @@
                 "hero_version_label": "Versija: {version} - {channel}",
                 "hero_build_label": "Būvējums: {build}",
                 "update_ready_label": "Gatavs instalēšanai",
-                "veil_aura_active_label": "VeilAura aktīvs!",
-                "veil_aura_inactive_label": "VeilAura neaktīvs",
+                "veil_aura_active_label": "VeilPulse aktīvs!",
+                "veil_aura_inactive_label": "VeilPulse neaktīvs",
                 "open_settings_button": "Atvērt iestatījumus",
                 "wiki_button": "Wiki",
                 "github_button": "GitHub",
@@ -310,7 +310,7 @@
                 "reset_button": "Atiestatīt",
                 "done_button": "Gatavs",
                 "clear_friend_feed": "Notīrīt draugu plūsmu",
-                "test_mode_label": "Iespējot VeilAura",
+                "test_mode_label": "Iespējot VeilPulse",
                 "veil_aura_disable_title": "Vai esat pārliecināts?",
                 "veil_aura_disable_text": "To darot, jūsu konts tiks apdraudēts un var tikt bloķēts!",
                 "disable_feature_loading_label": "Atspējot funkciju ielādi",
@@ -360,8 +360,8 @@
                 "subtitle": "Meklēt un pārvaldīt funkcijas"
             },
             "bypass_status": {
-                "active": "VeilAura aktīvs",
-                "inactive": "VeilAura neaktīvs"
+                "active": "VeilPulse aktīvs",
+                "inactive": "VeilPulse neaktīvs"
             },
             "manage_rule_feature": {
                 "disable_state_option": "Atspējots",
@@ -3459,7 +3459,7 @@
     "theme_mode_system": "Sistēmas",
     "theme_mode_light": "Gaiša",
     "theme_mode_dark": "Tumša",
-    "test_mode_label": "Iespējot VeilAura",
+    "test_mode_label": "Iespējot VeilPulse",
     "disable_feature_loading_label": "Atspējot funkciju ielādi",
     "disable_auto_mapper_label": "Atspējot automātisko kartētāju",
     "disable_bypass_indicator_label": "Atspējot apiešanas indikatoru",

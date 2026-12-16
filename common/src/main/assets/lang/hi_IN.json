@@ -205,8 +205,8 @@
                 "hero_version_label": "संस्करण: {version} - {channel}",
                 "hero_build_label": "बिल्ड: {build}",
                 "update_ready_label": "इंस्टॉल करने के लिए तैयार",
-                "veil_aura_active_label": "VeilAura सक्रिय!",
-                "veil_aura_inactive_label": "VeilAura निष्क्रिय",
+                "veil_aura_active_label": "VeilPulse सक्रिय!",
+                "veil_aura_inactive_label": "VeilPulse निष्क्रिय",
                 "open_settings_button": "सेटिंग्स खोलें",
                 "wiki_button": "विकी",
                 "github_button": "GitHub",
@@ -310,7 +310,7 @@
                 "reset_button": "रीसेट",
                 "done_button": "हो गया",
                 "clear_friend_feed": "फ्रेंड फीड साफ़ करें",
-                "test_mode_label": "VeilAura सक्षम करें",
+                "test_mode_label": "VeilPulse सक्षम करें",
                 "veil_aura_disable_title": "क्या आप सुनिश्चित हैं?",
                 "veil_aura_disable_text": "ऐसा करने से आपका खाता जोखिम में पड़ जाएगा और प्रतिबंध लग सकते हैं!",
                 "disable_feature_loading_label": "फीचर लोडिंग अक्षम करें",
@@ -360,8 +360,8 @@
                 "subtitle": "फीचर्स खोजें और प्रबंधित करें"
             },
             "bypass_status": {
-                "active": "VeilAura सक्रिय",
-                "inactive": "VeilAura निष्क्रिय"
+                "active": "VeilPulse सक्रिय",
+                "inactive": "VeilPulse निष्क्रिय"
             },
             "manage_rule_feature": {
                 "disable_state_option": "अक्षम",
@@ -3464,7 +3464,7 @@
     "theme_mode_system": "सिस्टम",
     "theme_mode_light": "लाइट",
     "theme_mode_dark": "डार्क",
-    "test_mode_label": "VeilAura सक्षम करें",
+    "test_mode_label": "VeilPulse सक्षम करें",
     "disable_feature_loading_label": "फीचर लोडिंग अक्षम करें",
     "disable_auto_mapper_label": "ऑटो मैपर अक्षम करें",
     "disable_bypass_indicator_label": "बाईपास संकेतक अक्षम करें",
