@@ -195,7 +195,15 @@
             "status_patching": "Patching {app}...",
             "status_initializing": "Initializing {app}...",
             "start_button": "Patch {app}",
-            "install_button": "Install patched {app}"
+            "install_button": "Install patched {app}",
+            "pick_apk_button": "Select {app} APK",
+            "clone_installed_button": "Use installed {app}",
+            "change_apk_button": "Choose a different APK",
+            "invalid_apk_error": "That file is not a valid {app} APK.",
+            "apk_selected_log": "Selected {app} APK: {fileName}",
+            "cloned_apks_log": "Copied {count} APK file(s) from installed {app}.",
+            "clone_not_installed_error": "{app} is not installed, so it cannot be copied.",
+            "no_source_error": "Select a {app} APK first."
         },
         "root_install_app": {
             "title": "{app} Installer",
@@ -214,7 +222,15 @@
             "status_downloading": "Downloading {app} {percent}%",
             "status_preparing": "Preparing {app} installer...",
             "start_button": "Download {app}",
-            "install_button": "Install {app}"
+            "install_button": "Install {app}",
+            "pick_apk_button": "Select {app} APK",
+            "clone_installed_button": "Use installed {app}",
+            "change_apk_button": "Choose a different APK",
+            "invalid_apk_error": "That file is not a valid {app} APK.",
+            "apk_selected_log": "Selected {app} APK: {fileName}",
+            "cloned_apks_log": "Copied {count} APK file(s) from installed {app}.",
+            "clone_not_installed_error": "{app} is not installed, so it cannot be copied.",
+            "no_source_error": "Select a {app} APK first."
         },
         "save_folder": {
             "description": "Please choose the location where media should be downloaded to.",

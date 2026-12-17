@@ -145,4 +145,17 @@ Open visual debt (non-blocking):
 - Bug in first build: What's New title rendered raw key (AphelionHomeView's translation is not the home_settings category) -> now context.translation["manager.sections.home_settings.whats_new_title"]; rebuild build-features2.log for verification.
 - NOTE: the live working tree for this fork is C:\Users\Public\purrfect-build\purrfect-v176 (branch fix/manager-layout). C:\Users\Daniela Schaffer\AndroidStudioProjects\purrfect is a separate upstream clone on dev without the fork changes.
 
+## Session 2026-12-16 (4) - Bring-your-own Snapchat APK (no bundled APK)
+
+- Removed the bundled Snapchat APK: app/src/main/assets/snapchat/snapchat.apk (201 MB) was gitignored (.gitignore line 30) and never in git; moved to C:\Users\Public\purrfect-build\snapchat-bundled-backup.apk. Debug APK drops from ~270 MB to 68 MB.
+- TargetAppInstallScreen: removed copyBundledTargetApk/downloadTargetApk/installApk; added importPickedApk (SAF OpenDocument -> cacheDir/snapchat-picked.apk, package-name validation via getPackageArchiveInfo), cloneInstalledApks (sourceDir + splitSourceDirs -> cacheDir/snapchat-clone), installApks (1 APK -> ACTION_VIEW/FileProvider; multiple -> PackageInstaller MULTI-APK session with mutable PendingIntent), startCloneInstalled, apkPickerLauncher. UI: no source -> "Select Snapchat APK" + "Use installed Snapchat" (clone enabled only if installed); with source -> "Patch Snapchat" + "Choose a different APK".
+- HeadlessPatchActivity: supports optional "apk" extra (file path) instead of only the bundled asset.
+- Lang keys (en_US + de_DE under setup.patch_app; en only under setup.root_install_app): pick_apk_button, clone_installed_button, change_apk_button, invalid_apk_error, apk_selected_log, cloned_apks_log, clone_not_installed_error, no_source_error. Plus 96 referenced-but-missing de_DE keys translated (list_gap.py reports 0 used gaps; ~1039 unreferenced keys remain untranslated).
+- Build build-apkpick.log BUILD SUCCESSFUL 22m05s (Rust rebuild after wsl --shutdown), installed.
+- Emulator test (emulator-5554): clone of installed Snapchat works; "Snapchat is still installed. Uninstall it first to continue." guard works; SAF picker via DocumentsUI -> /sdcard/Download/snapchat-test.apk (201 MB) validated and patched; PackageInstaller install triggered the unknown-sources prompt (Veil -> Allow from this source), then install succeeded; setup completed and opened Home; patched com.snapchat.android 14.23.0.54 installed.
+- Bug found in test: "Choose a different APK" only cleared the source and returned to the two source buttons instead of opening the picker -> now launches apkPickerLauncher after clearing (build-pickerfix.log BUILD SUCCESSFUL 12m39s; verified on emulator: tapping "Choose a different APK" opens DocumentsUI directly). armv7 build started (build-armv7.log).
+- Release signing prepared: keystore copied to %USERPROFILE%\.android\veil-release.keystore; %USERPROFILE%\.gradle\gradle.properties has PS_RELEASE_STORE_PASSWORD / PS_RELEASE_KEY_ALIAS=veil / PS_RELEASE_KEY_PASSWORD (values in veil-release-KEEP-SAFE.txt). release.yml is workflow_dispatch only and expects PS_BASE_64, PS_RELEASE_KEY_ALIAS, PS_RELEASE_STORE_PASSWORD, PS_RELEASE_KEY_PASSWORD secrets.
+- Emulator notes: windowed start with -no-snapshot-load -no-snapshot-save works; -no-window worked as fallback when OpenGL failed; host was memory-starved (Memory Compression ~9 GB) so stop Gradle daemons before booting and keep the AVD cold-booted.
+- Push still blocked (GitHub credentials expired); commits stay local.
+
 

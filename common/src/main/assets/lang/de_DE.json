@@ -176,10 +176,24 @@
             "already_installed_button": "Bereits installiert?",
             "copy_button": "Kopieren",
             "logs_copied": "Logs in die Zwischenablage kopiert.",
-            "logs_title": "Logs"
+            "logs_title": "Logs",
+            "all_completed_status": "{apps} installiert. Du kannst jetzt fortfahren.",
+            "all_success": "{apps} installiert",
+            "completed_next_status": "{current} ist installiert. Als Nächstes: {next}.",
+            "in_queue_status": "{app} ist in der Warteschlange.",
+            "log_line_prefix": "- {line}",
+            "progress_title": "App {current} von {total}{next}"
         },
         "patch_app": {
-            "module_apk_not_found_error": "Modul-APK nicht gefunden"
+            "module_apk_not_found_error": "Modul-APK nicht gefunden",
+            "pick_apk_button": "{app}-APK auswählen",
+            "clone_installed_button": "Installiertes {app} verwenden",
+            "change_apk_button": "Andere APK auswählen",
+            "invalid_apk_error": "Diese Datei ist keine gültige {app}-APK.",
+            "apk_selected_log": "{app}-APK ausgewählt: {fileName}",
+            "cloned_apks_log": "{count} APK-Datei(en) aus installiertem {app} kopiert.",
+            "clone_not_installed_error": "{app} ist nicht installiert und kann daher nicht kopiert werden.",
+            "no_source_error": "Wähle zuerst eine {app}-APK aus."
         }
     },
     "scopes": {
@@ -629,6 +643,9 @@
                 "refresh_requested": "Neues randomisiertes Profil angefordert. Starte Snapchat neu, um es anzuwenden.",
                 "title": "Randomisiertes Geräteprofil wird erzeugt",
                 "view_title": "Aktuelles randomisiertes Profil"
+            },
+            "action_confirm": {
+                "title": "Bestätigen"
             }
         },
         "scripting": {
@@ -2288,10 +2305,19 @@
                 "properties": {
                     "distraction_free": {
                         "extreme_message": "Nach der Aktivierung kannst du den ablenkungsfreien Modus erst nach einer Neuinstallation der App wieder deaktivieren. Fortfahren?",
-                        "extreme_title": "Extremen Modus aktivieren?"
+                        "extreme_title": "Extremen Modus aktivieren?",
+                        "core_master_description": "Alle Ablenkungsfrei-Schalter zusammen aktivieren oder deaktivieren.",
+                        "core_master_title": "Alle aktivieren/deaktivieren"
                     },
                     "downloader": {
-                        "download_folder_reset_toast": "Download-Ordner auf Standard zurückgesetzt"
+                        "download_folder_reset_toast": "Download-Ordner auf Standard zurückgesetzt",
+                        "core_master_description": "Alle Downloader-Funktionen zusammen aktivieren oder deaktivieren.",
+                        "core_master_title": "Alle aktivieren/deaktivieren",
+                        "reel_download_both": "Beides",
+                        "reel_download_like_long_press": "Wie Langdruck",
+                        "reel_download_menu": "Kontextmenü",
+                        "reel_download_mode_description": "Wähle, ob Reel-Videos über das Kontextmenü, das Langdrücken des Like-Buttons oder beides heruntergeladen werden.",
+                        "reel_download_mode_title": "Reel-Download-Auslöser"
                     },
                     "hidden_ui_elements": {
                         "resource_id_label": "Ressourcen-ID",
@@ -2303,8 +2329,39 @@
                             "import": "TTF/OTF-Emoji-Schriftart importieren",
                             "imported_toast": "Eigene Emoji-Schriftart importiert.",
                             "reset": "Emoji-Schriftart zurücksetzen",
-                            "reset_toast": "Eigene Emoji-Schriftart zurückgesetzt."
-                        }
+                            "reset_toast": "Eigene Emoji-Schriftart zurückgesetzt.",
+                            "name": "Benutzerdefinierte Emoji-Schrift"
+                        },
+                        "core_master_description": "Alle Sonstiges-Funktionen zusammen aktivieren oder deaktivieren.",
+                        "core_master_title": "Alle aktivieren/deaktivieren"
+                    },
+                    "ads_and_links": {
+                        "core_master_description": "Werbung blockieren, Analyse blockieren und Tracking-Links deaktivieren – alles zusammen.",
+                        "core_master_title": "Alle aktivieren/deaktivieren"
+                    },
+                    "developer": {
+                        "exportDevConfig": {
+                            "name": "Dev-Konfiguration exportieren"
+                        },
+                        "importDevConfig": {
+                            "name": "Dev-Konfiguration importieren"
+                        },
+                        "openInstagramDevOptions": {
+                            "name": "Instagram-Entwickleroptionen öffnen"
+                        },
+                        "tools_title": "Konfiguration"
+                    },
+                    "privacy": {
+                        "core_master_description": "Alle Ghost-Mode-Einstellungen zusammen aktivieren oder deaktivieren.",
+                        "core_master_title": "Alle aktivieren/deaktivieren",
+                        "mark_seen_control_description": "Wähle die manuelle Gesehen-Steuerung für Direktnachrichten.",
+                        "mark_seen_control_title": "DM-Gesehen-Steuerung",
+                        "mark_seen_eye": "Augensymbol",
+                        "mark_seen_gallery_hold": "Galerie-Symbol gedrückt halten"
+                    },
+                    "quick_toggle": {
+                        "core_master_description": "Alle Schnellschalter zusammen aktivieren oder deaktivieren.",
+                        "core_master_title": "Alle aktivieren/deaktivieren"
                     }
                 }
             }
@@ -3065,7 +3122,8 @@
         "restore_original": "Original wiederherstellen",
         "convert_external_media": "Externe Medien konvertieren",
         "copy": "Kopieren",
-        "set": "Festlegen"
+        "set": "Festlegen",
+        "view_media": "Medien ansehen"
     },
     "tracker_events": {
         "conversation_enter": "Konversation betreten",
@@ -3108,7 +3166,10 @@
         "button": "Profilbild herunterladen",
         "title": "Profilbild-Downloader",
         "avatar_option": "Avatar",
-        "background_option": "Hintergrund"
+        "background_option": "Hintergrund",
+        "download_hint": "Zum Herunterladen tippen",
+        "empty_state": "Keine Profilbilder verfügbar. Bitte warte, bis das Profil geladen ist.",
+        "subtitle": "Wähle, welches Profilbild gespeichert werden soll"
     },
     "call_start_confirmation": {
         "dialog_title": "Anruf starten",
@@ -3795,5 +3856,68 @@
     "download_icon_description": "Herunterladen",
     "empty_rule_name": "Unbenannte Regel",
     "include_saved_locations": "Gespeicherte Orte einbeziehen",
-    "refresh_button_description": "Aktualisieren"
+    "refresh_button_description": "Aktualisieren",
+    "add_event_button": "Ereignis hinzufügen",
+    "add_icon_description": "Hinzufügen",
+    "adding": "Wird hinzugefügt…",
+    "batch_progress_toast": "Herunterladen {current}/{total}",
+    "choose_editor_title": "Editor auswählen",
+    "clear_all_feed": "Alle löschen",
+    "clear_group_feed": "Gruppen-Feed leeren ({count})",
+    "convert_message_dialog": {
+        "subtitle": "Wähle, wie diese Nachricht lokal umgewandelt werden soll."
+    },
+    "delete_button_description": "Löschen",
+    "delete_icon_description": "Löschen",
+    "delete_script_button": "Skript löschen",
+    "deleted_logs_toast": "Logs gelöscht",
+    "deleted_script": "Skript gelöscht",
+    "deleting_logs_dialog_text": "Möchtest du diese Logs wirklich löschen?",
+    "disable_cant_login_button_label": "„Anmeldung nicht möglich“-Button deaktivieren",
+    "download_failed": "Download fehlgeschlagen: {message}",
+    "downloaded_to_path": "Heruntergeladen nach {path}",
+    "edit_icon_description": "Bearbeiten",
+    "export_button_description": "Exportieren",
+    "export_logs_failed_toast": "Logs konnten nicht exportiert werden",
+    "exported_logs_toast": "Logs exportiert",
+    "filter_button_description": "Filtern",
+    "filter_logs_done_button": "Fertig",
+    "filter_logs_title": "Log-Kategorien filtern",
+    "import_button_description": "Importieren",
+    "imported_button": "Importiert",
+    "local_pinned_messages": {
+        "pinned_toast": "Nachricht lokal angepinnt",
+        "unpinned_toast": "Lokal angepinnte Nachricht entfernt"
+    },
+    "mark_chat_as_read": "📖 Chat als gelesen markieren",
+    "mark_chat_as_read_toast": "Chat als gelesen markiert!",
+    "message_logger_continue_button": "Weiter",
+    "message_logger_conversation_id": "Unterhaltungs-ID: {id}",
+    "message_logger_empty_chat_toast": "Der ausgewählte Chat hat keine Nachrichten zum Exportieren",
+    "message_logger_export_failed_toast": "Export fehlgeschlagen: {message}",
+    "message_logger_export_format_db": ".db",
+    "message_logger_export_format_html": "HTML",
+    "message_logger_export_format_txt": "TXT",
+    "message_logger_export_full_database": "Vollständige Datenbank exportieren",
+    "message_logger_export_individual_chat": "Einzelnen Chat exportieren",
+    "message_logger_export_text": "Wähle, was exportiert werden soll.",
+    "message_logger_export_title": "Message Logger exportieren",
+    "message_logger_message_count": "{count} Nachrichten",
+    "message_logger_missing_attachment_placeholder": "Anhang nicht verfügbar",
+    "message_logger_missing_conversation_toast": "Unterhaltungs-ID fehlt",
+    "message_logger_no_chats_found": "Keine Chats gefunden",
+    "message_logger_no_messages_export_text": "In diesem Chat wurden keine Nachrichten gefunden.",
+    "message_logger_select_chat_text": "Suche nach Benutzername, Anzeigename oder Chatname.",
+    "message_logger_select_chat_title": "Einzelnen Chat exportieren",
+    "message_logger_select_export_format_text": "Wähle, wie der ausgewählte Chat exportiert werden soll.",
+    "message_logger_select_export_format_title": "Exportformat auswählen",
+    "no_rules_available": "Keine Regeln verfügbar",
+    "notification_empty": "Keine Anruf-Metadaten erfasst",
+    "open_in_external_editor": "Im externen Editor öffnen",
+    "original_username": "Ursprünglicher Benutzername",
+    "repo_added_successfully": "Repository hinzugefügt",
+    "save_button_description": "Speichern",
+    "snap_item": "Snap {index} von {total}",
+    "update_available": "Update verfügbar",
+    "update_script_button": "Skript aktualisieren"
 }
