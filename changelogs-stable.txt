@@ -15,6 +15,7 @@
 - i18n: added 61 missing German translations
 - Change: Veil no longer bundles the Snapchat APK - setup patches an APK you pick or copies your installed Snapchat
 - i18n: remaining German strings for logger, profile pictures, install queue and setup completed
+- New: update dialog prompts to repatch Snapchat when the installed patched app still runs an older Veil version
 
 ## v1.7.6
 - Reddit: We now support reddit too!

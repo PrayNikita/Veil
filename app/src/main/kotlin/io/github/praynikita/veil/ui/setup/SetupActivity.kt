@@ -149,6 +149,8 @@ class SetupActivity : ComponentActivity() {
         }
         val requirements = intent.getIntExtra("requirements", Requirements.FIRST_RUN)
         val isRedditRepatchFlow = requirements and Requirements.REDDIT_REPATCH == Requirements.REDDIT_REPATCH
+        val isSnapchatRepatchFlow = requirements and Requirements.REPATCH_SNAPCHAT == Requirements.REPATCH_SNAPCHAT
+        val isRepatchFlow = isRedditRepatchFlow || isSnapchatRepatchFlow
         val isSnapchatInstallFlow = requirements and Requirements.INSTALL_SNAPCHAT == Requirements.INSTALL_SNAPCHAT
         val isRedditInstallFlow = requirements and Requirements.INSTALL_REDDIT == Requirements.INSTALL_REDDIT
         val isRedditUpdateFlow = requirements and Requirements.UPDATE_REDDIT == Requirements.UPDATE_REDDIT
@@ -181,6 +183,7 @@ class SetupActivity : ComponentActivity() {
         val selectedAppsChoice = mutableStateOf(
             when {
                 isRedditRepatchFlow -> setOf(TargetApp.REDDIT)
+                isSnapchatRepatchFlow -> setOf(TargetApp.SNAPCHAT)
                 isTargetInstallFlow -> targetInstallApps
                 else -> parseSetupTargetApps(
                     persistedSelectedApps,
@@ -275,6 +278,12 @@ class SetupActivity : ComponentActivity() {
                     flow = io.github.praynikita.veil.ui.setup.screens.impl.SetupInstallFlow.REPATCH
                 ).apply { route = "repatchReddit" })
             }
+            if (isSnapchatRepatchFlow) {
+                add(PatchSnapchatScreen(
+                    selectedAppsProvider = { setOf(TargetApp.SNAPCHAT) },
+                    flow = io.github.praynikita.veil.ui.setup.screens.impl.SetupInstallFlow.REPATCH
+                ).apply { route = "repatchSnapchat" })
+            }
             if (isFirstRunFlow || hasRequirement(Requirements.GRANT_PERMISSIONS) || isSnapchatInstallFlow) {
                 add(PermissionsScreen(
                     selectedAppsProvider = { selectedAppsChoice.value }
@@ -352,13 +361,13 @@ class SetupActivity : ComponentActivity() {
             }
             val visibleScreens = remember(skipPatch, installMode, selectedApps) {
                 requiredScreens.filterNot { screen ->
-                    if (!isRedditRepatchFlow && skipPatch && (screen is PatchSnapchatScreen || screen is RootInstallSnapchatScreen)) {
+                    if (!isRepatchFlow && skipPatch && (screen is PatchSnapchatScreen || screen is RootInstallSnapchatScreen)) {
                         return@filterNot true
                     }
-                    if (!isRedditRepatchFlow && installMode == null && (screen is PatchSnapchatScreen || screen is RootInstallSnapchatScreen)) {
+                    if (!isRepatchFlow && installMode == null && (screen is PatchSnapchatScreen || screen is RootInstallSnapchatScreen)) {
                         return@filterNot true
                     }
-                    if (!isRedditRepatchFlow && installMode == InstallMode.ROOT && screen is PatchSnapchatScreen) {
+                    if (!isRepatchFlow && installMode == InstallMode.ROOT && screen is PatchSnapchatScreen) {
                         return@filterNot true
                     }
                     if (installMode == InstallMode.NON_ROOT && screen is RootInstallSnapchatScreen) {

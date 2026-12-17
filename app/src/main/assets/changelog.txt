@@ -7,3 +7,4 @@ What's new in 1.7.7
 - Setup header chips no longer clip long titles
 - Replay onboarding from Settings without resetting your config
 - Bring your own Snapchat APK or copy the installed app - nothing is bundled anymore
+- Repatch hint: when the installed Snapchat still runs an older Veil version, the update dialog offers to repatch it right away
