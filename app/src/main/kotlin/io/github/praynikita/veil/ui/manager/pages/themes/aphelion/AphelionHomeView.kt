@@ -1,5 +1,8 @@
 package io.github.praynikita.veil.ui.manager.pages.themes.aphelion
 
+import android.app.Activity
+import android.content.Context
+import android.content.Intent
 import android.content.SharedPreferences
 import android.os.SystemClock
 import androidx.compose.animation.AnimatedContent
@@ -118,6 +121,26 @@ fun HomeRootSection.AphelionHomeView(
     var fullChangelogText by rememberSaveable { mutableStateOf<String?>(null) }
     var showWhatsNewDialog by rememberSaveable { mutableStateOf(false) }
     var whatsNewText by rememberSaveable { mutableStateOf<String?>(null) }
+    var repatchNeeded by rememberSaveable { mutableStateOf(false) }
+    var repatchDismissSignature by rememberSaveable { mutableStateOf<String?>(null) }
+
+    fun openSnapchatRepatchSetup() {
+        val hostContext = context.activity ?: context.androidContext
+        Intent(hostContext, io.github.praynikita.veil.ui.setup.SetupActivity::class.java).apply {
+            putExtra("requirements", io.github.praynikita.veil.ui.setup.Requirements.REPATCH_SNAPCHAT)
+            if (hostContext !is Activity) addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            hostContext.startActivity(this)
+        }
+    }
+
+    fun dismissWhatsNew() {
+        showWhatsNewDialog = false
+        if (repatchNeeded) {
+            repatchDismissSignature?.let { signature ->
+                context.sharedPreferences.edit().putString("repatch_prompt_dismissed_sig", signature).apply()
+            }
+        }
+    }
 
     LaunchedEffect(Unit) {
         val prefs = context.sharedPreferences
@@ -125,15 +148,42 @@ fun HomeRootSection.AphelionHomeView(
             context.androidContext.packageManager
                 .getPackageInfo(context.androidContext.packageName, 0).versionName
         }.getOrNull() ?: return@LaunchedEffect
-        if (prefs.getString("app_last_seen_version", null) == currentVersion) return@LaunchedEffect
-        val notes = runCatching {
-            context.androidContext.assets.open("changelog.txt").bufferedReader().use { it.readText() }
-        }.getOrNull()
-        prefs.edit().putString("app_last_seen_version", currentVersion).apply()
-        if (!notes.isNullOrBlank()) {
-            whatsNewText = notes.trim()
-            showWhatsNewDialog = true
+        val versionChanged = prefs.getString("app_last_seen_version", null) != currentVersion
+
+        val modulePackage = context.androidContext.packageName
+        val currentSignature = withContext(Dispatchers.IO) {
+            veilApkSignature(context.androidContext.applicationInfo?.sourceDir)
         }
+        val patchState = withContext(Dispatchers.IO) {
+            inspectSnapchatPatch(context.androidContext, modulePackage, currentSignature)
+        }
+        val repatchAvailable = patchState == SnapchatPatchState.OUTDATED || patchState == SnapchatPatchState.NOT_PATCHED
+        val alreadyDismissed = repatchAvailable && currentSignature != null &&
+            prefs.getString("repatch_prompt_dismissed_sig", null) == currentSignature
+        val showRepatch = repatchAvailable && !alreadyDismissed
+
+        if (!versionChanged && !showRepatch) {
+            return@LaunchedEffect
+        }
+
+        val notes = if (versionChanged) {
+            runCatching {
+                context.androidContext.assets.open("changelog.txt").bufferedReader().use { it.readText() }
+            }.getOrNull()?.trim()?.takeIf { it.isNotBlank() }
+        } else null
+        if (versionChanged) prefs.edit().putString("app_last_seen_version", currentVersion).apply()
+
+        val hint = if (showRepatch) when (patchState) {
+            SnapchatPatchState.OUTDATED -> context.translation["manager.sections.home_settings.repatch_outdated_hint"]
+            SnapchatPatchState.NOT_PATCHED -> context.translation["manager.sections.home_settings.repatch_not_patched_hint"]
+            else -> null
+        } else null
+
+        val body = listOfNotNull(notes, hint).joinToString("\n\n")
+        repatchDismissSignature = currentSignature
+        repatchNeeded = showRepatch
+        whatsNewText = body
+        showWhatsNewDialog = body.isNotBlank()
     }
 
     val onShowAnnouncements = {
@@ -199,13 +249,26 @@ fun HomeRootSection.AphelionHomeView(
 
     if (showWhatsNewDialog) {
         AestheticDialog(
-            onDismissRequest = { showWhatsNewDialog = false },
+            onDismissRequest = { dismissWhatsNew() },
             title = context.translation["manager.sections.home_settings.whats_new_title"] ?: "What's New",
             text = whatsNewText.orEmpty(),
-            icon = Icons.Default.Campaign,
-            confirmButtonText = translation["announcements_dialog_close_button"] ?: "Close",
-            onConfirm = { showWhatsNewDialog = false },
-            showCloseButton = false
+            icon = if (repatchNeeded) Icons.Default.Warning else Icons.Default.Campaign,
+            confirmButtonText = if (repatchNeeded) {
+                context.translation["manager.sections.home_settings.repatch_action"] ?: "Repatch Snapchat"
+            } else {
+                translation["announcements_dialog_close_button"] ?: "Close"
+            },
+            onConfirm = {
+                if (repatchNeeded) {
+                    showWhatsNewDialog = false
+                    openSnapchatRepatchSetup()
+                } else {
+                    showWhatsNewDialog = false
+                }
+            },
+            dismissButtonText = if (repatchNeeded) translation["announcements_dialog_close_button"] ?: "Close" else null,
+            onDismiss = if (repatchNeeded) ({ dismissWhatsNew() }) else null,
+            showCloseButton = !repatchNeeded
         )
     }
 
@@ -1041,5 +1104,46 @@ fun HomeRootSection.AphelionHomeView(
 
             Spacer(modifier = Modifier.height(8.dp))
         }
+    }
+}
+
+private enum class SnapchatPatchState {
+    NONE,
+    UP_TO_DATE,
+    OUTDATED,
+    NOT_PATCHED
+}
+
+private fun veilApkSignature(sourceDir: String?): String? = runCatching {
+    val file = java.io.File(sourceDir ?: return@runCatching null)
+    if (!file.isFile) return@runCatching null
+    val crc = java.util.zip.CRC32()
+    file.inputStream().use { input ->
+        val buffer = ByteArray(1 shl 16)
+        while (true) {
+            val read = input.read(buffer)
+            if (read < 0) break
+            crc.update(buffer, 0, read)
+        }
+    }
+    "${file.length()}:${crc.value}"
+}.getOrNull()
+
+private fun inspectSnapchatPatch(context: Context, modulePackage: String, currentSignature: String?): SnapchatPatchState {
+    val appInfo = runCatching {
+        context.packageManager.getPackageInfo("com.snapchat.android", 0).applicationInfo
+    }.getOrNull() ?: return SnapchatPatchState.NONE
+    val apkPath = appInfo.sourceDir ?: return SnapchatPatchState.NOT_PATCHED
+    val entrySignature = runCatching {
+        java.util.zip.ZipFile(apkPath).use { zip ->
+            val entry = zip.getEntry("assets/lspatch/modules/$modulePackage.apk")
+                ?: zip.entries().asSequence().firstOrNull { it.name.startsWith("assets/") && it.name.endsWith("/$modulePackage.apk") }
+            entry?.let { "${it.size}:${it.crc}" }
+        }
+    }.getOrNull() ?: return SnapchatPatchState.NOT_PATCHED
+    return if (currentSignature != null && entrySignature == currentSignature) {
+        SnapchatPatchState.UP_TO_DATE
+    } else {
+        SnapchatPatchState.OUTDATED
     }
 }

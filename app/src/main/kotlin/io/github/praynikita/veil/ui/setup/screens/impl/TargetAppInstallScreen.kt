@@ -271,7 +271,7 @@ open class TargetAppInstallScreen(
             val watchedStartedAt = operationStartedAt
             installWatcher?.cancel()
             installWatcher = coroutineScope.launch {
-                repeat(80) {
+                repeat(500) {
                     if (isTargetInstalledAfter(target, watchedStartedAt)) {
                         installVerified = true
                         pushLog(
