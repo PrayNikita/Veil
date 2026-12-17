@@ -1,6 +1,11 @@
-package io.github.praynikita.veil.ui.setup.screens.impl
+﻿package io.github.praynikita.veil.ui.setup.screens.impl
 
+import android.app.PendingIntent
 import android.content.Intent
+import android.content.pm.PackageInstaller
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
@@ -30,6 +35,7 @@ import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Verified
 import androidx.compose.material3.Icon
@@ -113,8 +119,21 @@ open class TargetAppInstallScreen(
         var progress by remember { mutableFloatStateOf(-1f) }
         var downloadedApkPath by rememberSaveable { mutableStateOf<String?>(null) }
         var patchedApkPath by rememberSaveable { mutableStateOf<String?>(null) }
+        var pickedApkPath by rememberSaveable { mutableStateOf<String?>(null) }
+        var clonedApkPaths by rememberSaveable { mutableStateOf("") }
+        var patchedOutputPaths by rememberSaveable { mutableStateOf("") }
         val downloadedApk = remember(downloadedApkPath) { downloadedApkPath?.let(::File) }
         val patchedApk = remember(patchedApkPath) { patchedApkPath?.let(::File) }
+        val pickedApk = remember(pickedApkPath) {
+            pickedApkPath?.let(::File)?.takeIf { it.exists() && it.length() > 0L }
+        }
+        val clonedApks = remember(clonedApkPaths) {
+            clonedApkPaths.split('|').map(::File).filter { it.exists() && it.length() > 0L }
+        }
+        val sourceApks = remember(pickedApk, clonedApks) { pickedApk?.let { listOf(it) } ?: clonedApks }
+        val patchedOutputs = remember(patchedOutputPaths) {
+            patchedOutputPaths.split('|').map(::File).filter { it.exists() && it.length() > 0L }
+        }
         var isRunning by remember { mutableStateOf(false) }
         var error by remember { mutableStateOf<String?>(null) }
         var operationStartedAt by rememberSaveable { mutableStateOf(0L) }
@@ -193,6 +212,7 @@ open class TargetAppInstallScreen(
             progress = -1f
             downloadedApkPath = null
             patchedApkPath = null
+            patchedOutputPaths = ""
             isRunning = false
             error = null
             operationStartedAt = 0L
@@ -211,9 +231,15 @@ open class TargetAppInstallScreen(
             }
 
             completedTargetKeys = (completed + target.targetApp.key).joinToString(",")
-            listOfNotNull(downloadedApkPath, patchedApkPath)
+            (listOfNotNull(downloadedApkPath, patchedApkPath) + patchedOutputPaths.split('|'))
+                .filter { it.isNotBlank() }
+                .distinct()
                 .map(::File)
                 .forEach { runCatching { it.delete() } }
+            pickedApkPath?.let(::File)?.let { runCatching { it.delete() } }
+            pickedApkPath = null
+            clonedApkPaths = ""
+            patchedOutputPaths = ""
 
             val nextIndex = currentTargetIndex + 1
             if (nextIndex < installTargets.size) {
@@ -271,39 +297,148 @@ open class TargetAppInstallScreen(
             context.androidContext.cacheDir
         ).firstOrNull { it.exists() || it.mkdirs() }
 
-        fun copyBundledTargetApk(target: SetupInstallTarget): File? {
-            val assetPath = when (target.targetApp) {
-                TargetApp.SNAPCHAT -> "snapchat/snapchat.apk"
-                else -> return null
+        suspend fun importPickedApk(uri: Uri, target: SetupInstallTarget): File = withContext(Dispatchers.IO) {
+            val cacheDir = resolveCacheDir()
+                ?: throw IllegalStateException(translation.format("$stringPrefix.no_source_error", "app" to target.displayName))
+            val outputFile = File(cacheDir, "snapchat-picked.apk")
+            context.androidContext.contentResolver.openInputStream(uri)?.use { input ->
+                outputFile.outputStream().use { output -> input.copyTo(output) }
+            } ?: throw IllegalStateException(translation.format("$stringPrefix.no_source_error", "app" to target.displayName))
+            if (outputFile.length() == 0L) {
+                outputFile.delete()
+                throw IllegalStateException(translation.format("$stringPrefix.invalid_apk_error", "app" to target.displayName))
             }
-            val cacheDir = resolveCacheDir() ?: return null
-            val outputFile = File(cacheDir, "snapchat-bundled.apk")
-            if (outputFile.exists() && outputFile.length() > 0L) return outputFile
-            return runCatching {
-                context.androidContext.assets.open(assetPath).use { input ->
-                    outputFile.outputStream().use { output -> input.copyTo(output) }
-                }
-                outputFile
+            val info = runCatching {
+                context.androidContext.packageManager.getPackageArchiveInfo(outputFile.absolutePath, 0)
             }.getOrNull()
+            if (info?.packageName == null || info.packageName !in target.packageNames) {
+                outputFile.delete()
+                throw IllegalStateException(translation.format("$stringPrefix.invalid_apk_error", "app" to target.displayName))
+            }
+            outputFile
         }
 
-        suspend fun downloadTargetApk(target: SetupInstallTarget): File? = withContext(Dispatchers.IO) {
-            copyBundledTargetApk(target)
+        suspend fun cloneInstalledApks(target: SetupInstallTarget): List<File> = withContext(Dispatchers.IO) {
+            val pm = context.androidContext.packageManager
+            val packageInfo = target.packageNames.firstNotNullOfOrNull { packageName ->
+                runCatching { pm.getPackageInfo(packageName, 0) }.getOrNull()
+            } ?: throw IllegalStateException(
+                translation.format("$stringPrefix.clone_not_installed_error", "app" to target.displayName)
+            )
+            val cacheDir = resolveCacheDir()
+                ?: throw IllegalStateException(translation.format("$stringPrefix.no_source_error", "app" to target.displayName))
+            val outDir = File(cacheDir, "snapchat-clone").apply { mkdirs() }
+            val sourcePaths = listOfNotNull(packageInfo.applicationInfo?.sourceDir) +
+                packageInfo.applicationInfo?.splitSourceDirs.orEmpty().toList()
+            if (sourcePaths.isEmpty()) {
+                throw IllegalStateException(
+                    translation.format("$stringPrefix.clone_not_installed_error", "app" to target.displayName)
+                )
+            }
+            sourcePaths.map { sourcePath ->
+                val sourceFile = File(sourcePath)
+                val destination = File(outDir, sourceFile.name)
+                if (!destination.exists() || destination.length() != sourceFile.length()) {
+                    sourceFile.inputStream().use { input ->
+                        destination.outputStream().use { output -> input.copyTo(output) }
+                    }
+                }
+                destination
+            }
         }
 
-        fun installApk(target: SetupInstallTarget, apk: File) {
+        fun installApks(target: SetupInstallTarget, apks: List<File>) {
+            if (apks.isEmpty()) return
             installRequested = true
             startInstallWatcher(target)
-            val uri = FileProvider.getUriForFile(
-                context.androidContext,
-                "${context.androidContext.packageName}.fileprovider",
-                apk
-            )
-            val intent = Intent(Intent.ACTION_VIEW).apply {
-                setDataAndType(uri, "application/vnd.android.package-archive")
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            if (apks.size == 1) {
+                val apk = apks.first()
+                val uri = FileProvider.getUriForFile(
+                    context.androidContext,
+                    "${context.androidContext.packageName}.fileprovider",
+                    apk
+                )
+                val intent = Intent(Intent.ACTION_VIEW).apply {
+                    setDataAndType(uri, "application/vnd.android.package-archive")
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+                context.androidContext.startActivity(intent)
+                return
             }
-            context.androidContext.startActivity(intent)
+            val installer = context.androidContext.packageManager.packageInstaller
+            val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL)
+            params.setSize(apks.sumOf { it.length() })
+            val sessionId = installer.createSession(params)
+            val session = installer.openSession(sessionId)
+            try {
+                apks.forEachIndexed { index, apk ->
+                    session.openWrite("apk-$index", 0, apk.length()).use { out ->
+                        apk.inputStream().use { input -> input.copyTo(out) }
+                        session.fsync(out)
+                    }
+                }
+                val resultIntent = Intent("${context.androidContext.packageName}.INSTALL_RESULT")
+                    .setPackage(context.androidContext.packageName)
+                val pending = PendingIntent.getBroadcast(
+                    context.androidContext,
+                    sessionId,
+                    resultIntent,
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
+                )
+                session.commit(pending.intentSender)
+            } finally {
+                session.close()
+            }
+        }
+
+        fun startCloneInstalled() {
+            val target = currentTarget
+            coroutineScope.launch {
+                isRunning = true
+                error = null
+                val result = runCatching { cloneInstalledApks(target) }
+                result.onSuccess { files ->
+                    pickedApkPath = null
+                    clonedApkPaths = files.joinToString("|") { it.absolutePath }
+                    pushLog(
+                        translation.format(
+                            "$stringPrefix.cloned_apks_log",
+                            "app" to target.displayName,
+                            "count" to files.size.toString()
+                        )
+                    )
+                }.onFailure {
+                    error = it.message ?: it.toString()
+                    pushLog(it.message ?: it.toString())
+                }
+                isRunning = false
+            }
+        }
+
+        val apkPickerLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            if (uri != null) {
+                val target = currentTarget
+                coroutineScope.launch {
+                    isRunning = true
+                    error = null
+                    val result = runCatching { importPickedApk(uri, target) }
+                    result.onSuccess { file ->
+                        pickedApkPath = file.absolutePath
+                        clonedApkPaths = ""
+                        pushLog(
+                            translation.format(
+                                "$stringPrefix.apk_selected_log",
+                                "app" to target.displayName,
+                                "fileName" to file.name
+                            )
+                        )
+                    }.onFailure {
+                        error = it.message ?: it.toString()
+                        pushLog(it.message ?: it.toString())
+                    }
+                    isRunning = false
+                }
+            }
         }
 
         fun markAlreadyInstalled() {
@@ -327,6 +462,7 @@ open class TargetAppInstallScreen(
                 progress = -1f
                 downloadedApkPath = null
                 patchedApkPath = null
+                patchedOutputPaths = ""
                 installVerified = false
                 installRequested = false
                 downloadFinished = false
@@ -369,19 +505,24 @@ open class TargetAppInstallScreen(
                             "app" to target.displayName
                         )
                     )
-                    val downloaded = downloadTargetApk(target)
-                        ?: throw IllegalStateException(
+                    val originApks = pickedApkPath?.let(::File)
+                        ?.takeIf { it.exists() && it.length() > 0L }
+                        ?.let { listOf(it) }
+                        ?: clonedApkPaths.split('|').map(::File).filter { it.exists() && it.length() > 0L }
+                    if (originApks.isEmpty()) {
+                        throw IllegalStateException(
                             translation.format(
-                                "$stringPrefix.download_failed_error",
+                                "$stringPrefix.no_source_error",
                                 "app" to target.displayName
                             )
                         )
-                    downloadedApkPath = downloaded.absolutePath
+                    }
+                    downloadedApkPath = originApks.first().absolutePath
                     pushStatus(
                         translation.format(
                             "$stringPrefix.download_completed_status",
                             "app" to target.displayName,
-                            "fileName" to downloaded.name
+                            "fileName" to originApks.joinToString(", ") { it.name }
                         )
                     )
                     downloadFinished = true
@@ -392,7 +533,7 @@ open class TargetAppInstallScreen(
                                 "app" to target.displayName
                             )
                         )
-                        installApk(target, downloaded)
+                        installApks(target, originApks)
                     } else {
                         pushStatus(
                             translation.format(
@@ -407,7 +548,7 @@ open class TargetAppInstallScreen(
                             printLog = { pushLog("[LSPatch] $it") }
                         )
                         val outputs = withContext(Dispatchers.IO) {
-                            lsPatch.patchSplits(listOf(downloaded))
+                            lsPatch.patchSplits(originApks)
                         }
                         val patched = outputs["base.apk"] ?: outputs.values.firstOrNull()
                             ?: throw IllegalStateException(
@@ -416,7 +557,12 @@ open class TargetAppInstallScreen(
                                     "app" to target.displayName
                                 )
                             )
+                        val orderedOutputs = (
+                            listOfNotNull(outputs["base.apk"]) +
+                                outputs.filterKeys { it != "base.apk" }.values
+                            ).distinctBy { it.absolutePath }
                         patchedApkPath = patched.absolutePath
+                        patchedOutputPaths = orderedOutputs.joinToString("|") { it.absolutePath }
                         pushStatus(
                             translation.format(
                                 "$stringPrefix.patched_ready_status",
@@ -492,6 +638,11 @@ open class TargetAppInstallScreen(
             )
         }
         val installableApk = if (flow == SetupInstallFlow.ROOT) downloadedApk else patchedApk
+        val installableApks = if (flow == SetupInstallFlow.ROOT) {
+            sourceApks
+        } else {
+            patchedOutputs.ifEmpty { listOfNotNull(patchedApk?.takeIf { it.exists() }) }
+        }
         val isDownloading = progress >= 0f
         val isPatching = flow != SetupInstallFlow.ROOT && isRunning && downloadFinished && !isDownloading
 
@@ -677,15 +828,97 @@ open class TargetAppInstallScreen(
                             }
                         } else {
                             if (installableApk == null) {
-                                GradientActionButton(
-                                    label = translation.format(
-                                        "$stringPrefix.start_button",
-                                        "app" to currentTarget.displayName
-                                    ),
-                                    icon = Icons.Filled.Download,
-                                    onClick = { startDownloadAndInstall() },
-                                    enabled = !isRunning
-                                )
+                                if (sourceApks.isEmpty()) {
+                                    GradientActionButton(
+                                        label = translation.format(
+                                            "$stringPrefix.pick_apk_button",
+                                            "app" to currentTarget.displayName
+                                        ),
+                                        icon = Icons.Filled.FolderOpen,
+                                        onClick = {
+                                            runCatching {
+                                                apkPickerLauncher.launch(
+                                                    arrayOf(
+                                                        "application/vnd.android.package-archive",
+                                                        "application/octet-stream",
+                                                        "*/*"
+                                                    )
+                                                )
+                                            }.onFailure {
+                                                error = it.message ?: it.toString()
+                                            }
+                                        },
+                                        enabled = !isRunning
+                                    )
+                                    GradientActionButton(
+                                        label = translation.format(
+                                            "$stringPrefix.clone_installed_button",
+                                            "app" to currentTarget.displayName
+                                        ),
+                                        icon = Icons.Filled.ContentCopy,
+                                        onClick = { startCloneInstalled() },
+                                        enabled = !isRunning && isTargetInstalled(currentTarget)
+                                    )
+                                } else {
+                                    GradientActionButton(
+                                        label = translation.format(
+                                            "$stringPrefix.start_button",
+                                            "app" to currentTarget.displayName
+                                        ),
+                                        icon = Icons.Filled.Download,
+                                        onClick = { startDownloadAndInstall() },
+                                        enabled = !isRunning
+                                    )
+                                    val changeSourceInteraction = remember { MutableInteractionSource() }
+                                    Surface(
+                                        shape = RoundedCornerShape(14.dp),
+                                        color = skin.textPrimary.copy(alpha = 0.04f),
+                                        border = BorderStroke(1.dp, skin.textPrimary.copy(alpha = 0.14f)),
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .scaleOnPress(changeSourceInteraction)
+                                            .clickable(
+                                                interactionSource = changeSourceInteraction,
+                                                indication = null
+                                            ) {
+                                                pickedApkPath?.let(::File)?.let { runCatching { it.delete() } }
+                                                pickedApkPath = null
+                                                clonedApkPaths = ""
+                                                error = null
+                                                runCatching {
+                                                    apkPickerLauncher.launch(
+                                                        arrayOf(
+                                                            "application/vnd.android.package-archive",
+                                                            "application/octet-stream",
+                                                            "*/*"
+                                                        )
+                                                    )
+                                                }.onFailure {
+                                                    error = it.message ?: it.toString()
+                                                }
+                                            }
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Filled.FolderOpen,
+                                                contentDescription = null,
+                                                tint = skin.textPrimary.copy(alpha = 0.9f)
+                                            )
+                                            Text(
+                                                text = translation.format(
+                                                    "$stringPrefix.change_apk_button",
+                                                    "app" to currentTarget.displayName
+                                                ),
+                                                color = skin.textPrimary,
+                                                fontWeight = FontWeight.SemiBold
+                                            )
+                                        }
+                                    }
+                                }
                             }
                             if (installableApk != null) {
                                 GradientActionButton(
@@ -694,7 +927,7 @@ open class TargetAppInstallScreen(
                                         "app" to currentTarget.displayName
                                     ),
                                     icon = Icons.Filled.Verified,
-                                    onClick = { installApk(currentTarget, installableApk) },
+                                    onClick = { installApks(currentTarget, installableApks) },
                                     enabled = true
                                 )
                                 if (flow != SetupInstallFlow.ROOT) {

@@ -20,17 +20,23 @@ class HeadlessPatchActivity : Activity() {
         }
         statusFile.writeText("START\n")
         val targetAsset = intent.getStringExtra("asset") ?: "snapchat/snapchat.apk"
+        val targetApkPath = intent.getStringExtra("apk")
         val outName = intent.getStringExtra("out") ?: "patched-base.apk"
         Thread {
             try {
-                val target = File(cacheDir, "hp-target.apk")
-                log("COPY_ASSET $targetAsset")
-                if (!target.exists() || target.length() == 0L) {
-                    assets.open(targetAsset).use { input ->
-                        target.outputStream().use { output -> input.copyTo(output) }
+                val target = if (!targetApkPath.isNullOrBlank()) {
+                    File(targetApkPath).also { log("SOURCE_APK ${it.absolutePath} exists=${it.exists()} len=${it.length()}") }
+                } else {
+                    File(cacheDir, "hp-target.apk").also { targetFile ->
+                        log("COPY_ASSET $targetAsset")
+                        if (!targetFile.exists() || targetFile.length() == 0L) {
+                            assets.open(targetAsset).use { input ->
+                                targetFile.outputStream().use { output -> input.copyTo(output) }
+                            }
+                        }
+                        log("ASSET_OK ${targetFile.length()}")
                     }
                 }
-                log("ASSET_OK ${target.length()}")
                 val module = packageManager.getPackageInfo(packageName, 0).applicationInfo!!.sourceDir
                 log("MODULE $module")
                 val ls = LSPatch(this, mapOf(packageName to File(module)), obfuscate = false) { log(it.toString()) }

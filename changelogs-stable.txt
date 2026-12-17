@@ -13,6 +13,8 @@
 - New: VeilPulse indicator can be toggled in UI Settings
 - Fix: globe button in Scripts opens Manage Script Repositories instead of crashing
 - i18n: added 61 missing German translations
+- Change: Veil no longer bundles the Snapchat APK - setup patches an APK you pick or copies your installed Snapchat
+- i18n: remaining German strings for logger, profile pictures, install queue and setup completed
 
 ## v1.7.6
 - Reddit: We now support reddit too!
