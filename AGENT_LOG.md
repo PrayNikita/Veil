@@ -156,6 +156,8 @@ Open visual debt (non-blocking):
 - Bug found in test: "Choose a different APK" only cleared the source and returned to the two source buttons instead of opening the picker -> now launches apkPickerLauncher after clearing (build-pickerfix.log BUILD SUCCESSFUL 12m39s; verified on emulator: tapping "Choose a different APK" opens DocumentsUI directly). armv7 build started (build-armv7.log).
 - Release signing prepared: keystore copied to %USERPROFILE%\.android\veil-release.keystore; %USERPROFILE%\.gradle\gradle.properties has PS_RELEASE_STORE_PASSWORD / PS_RELEASE_KEY_ALIAS=veil / PS_RELEASE_KEY_PASSWORD (values in veil-release-KEEP-SAFE.txt). release.yml is workflow_dispatch only and expects PS_BASE_64, PS_RELEASE_KEY_ALIAS, PS_RELEASE_STORE_PASSWORD, PS_RELEASE_KEY_PASSWORD secrets.
 - Emulator notes: windowed start with -no-snapshot-load -no-snapshot-save works; -no-window worked as fallback when OpenGL failed; host was memory-starved (Memory Compression ~9 GB) so stop Gradle daemons before booting and keep the AVD cold-booted.
-- Push still blocked (GitHub credentials expired); commits stay local.
+- armv7 build build-armv7.log BUILD SUCCESSFUL in 57m29s (Rust armv7 from scratch; APK 66 MB); not installed (no armv7 hardware; emulator-5554 is x86_64).
+- Commits: fix/manager-layout -> 3926959f (this batch) on top of 9213f6f2; merged fast-forward into release/1.7.7; local tag v1.7.7 on 3926959f.
+- Push still blocked (GitHub credentials expired; GIT_TERMINAL_PROMPT=0 -> could not read Username for github.com); branches, tag and workflow stay local until a fresh `git push veil fix/manager-layout release/1.7.7 v1.7.7`.
 
 
