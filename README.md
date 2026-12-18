@@ -24,6 +24,13 @@
 
 ---
 
+## What's new in 1.7.7
+
+- **Repatch hint:** if your installed Snapchat still runs an older Veil module, the update dialog now offers to repatch it right away - no manual setup walkthrough needed.
+- **Bring your own Snapchat APK:** nothing is bundled anymore; setup patches an APK you pick or copies your installed Snapchat.
+- **What's New dialog:** shows the highlights after each update.
+- **VeilPulse toggle**, replayable setup and a cleaner Aphelion manager.
+
 ## Overview
 
 Veil is a fork of the Purrfect project, which is itself built on the foundation of SnapEnhance, pushing boundaries with innovative features and a refined user experience. This isn't just another fork; it's a complete reimagining of what's possible.
@@ -220,10 +227,53 @@ Extensibility through custom scripts.
 
 <br>
 
+## Download
+
+[**Latest release**](https://github.com/PrayNikita/Veil/releases/latest)
+
+| File | Use this if |
+| --- | --- |
+| `veil_<version>-armv8Release.apk` | Almost every phone from the last ~8 years (64-bit, arm64-v8a) |
+| `veil_<version>-armv7Release.apk` | Old 32-bit devices only (armeabi-v7a) |
+
+Both APKs are signed with the same release key, so updates install over each other.
+
+<br>
+
+## Screenshots
+
+<div align="center">
+  <img src="https://github.com/PrayNikita/Veil/raw/main/docs/screenshots/manager-home.png" width="30%"/>
+  <img src="https://github.com/PrayNikita/Veil/raw/main/docs/screenshots/repatch-dialog.png" width="30%"/>
+  <img src="https://github.com/PrayNikita/Veil/raw/main/docs/screenshots/repatch-setup.png" width="30%"/>
+</div>
+
+<br>
+
 ## Installation
 
-The guide is no longer needed!  
-Just download and install Veil from [here](https://github.com/PrayNikita/Veil/releases). The app automatically detects your device type and applies the appropriate setup.
+1. Download the APK that matches your device (see above) and install it.
+2. Open Veil - the setup walks you through everything (no root required).
+3. On non-rooted devices Veil patches Snapchat with LSPatch for you: pick your Snapchat APK or copy the installed app, then install the patched result.
+4. Rooted devices can use the Xposed/LSPosed path instead.
+
+**After a Veil update:** open Veil once. If the installed Snapchat still uses an older Veil module, the What's New dialog shows a **Repatch Snapchat** button - tap it, choose **Use installed Snapchat**, patch and install. Your Snapchat login and data stay intact.
+
+> Tip: turn off auto-updates for Snapchat in the Play Store. A Snapchat update replaces the patched app, so you have to repatch it.
+
+<br>
+
+## FAQ
+
+**Do I need root?** No. Veil works on non-rooted devices through LSPatch, and on rooted devices through Xposed/LSPosed.
+
+**Does Veil collect data?** No. Veil does not collect any user information.
+
+**Why does Veil patch Snapchat?** The module has to run inside Snapchat, so setup builds a patched copy of the app signed with Veil's key. Nothing is uploaded anywhere.
+
+**Snapchat says "App not installed"?** Uninstall the old patched Snapchat first, or make sure you are installing with the same signing key as before.
+
+**Is my account at risk?** Veil is an unofficial third-party mod and not affiliated with Snapchat. Using it may violate Snapchat's terms - use at your own risk.
 
 <br>
 
@@ -233,10 +283,11 @@ Just download and install Veil from [here](https://github.com/PrayNikita/Veil/re
 
 ## Community
 
-Questions? Ideas? Found a bug? Our community is active and responsive.
+Questions, ideas, bug reports or feature requests:
 
-**[GitHub Repository](https://github.com/PrayNikita/Veil)** : Releases, announcements, and source
-**[Issues](https://github.com/PrayNikita/Veil/issues)** : Bug reports and feature requests
+- [GitHub Discussions](https://github.com/PrayNikita/Veil/discussions) - help, ideas, show your setup
+- [Issues](https://github.com/PrayNikita/Veil/issues) - bug reports and feature requests
+- [Releases](https://github.com/PrayNikita/Veil/releases) - downloads and changelogs
 
 <br>
 
@@ -316,6 +367,16 @@ Create these exact secrets (from `.github/workflows/release.yml`):
 - Signing requires all four secrets above.
 - Keep keystore and passwords private. Rotate immediately if exposed.
 
+
+## Disclaimer
+
+Veil is an unofficial community project, not affiliated with, endorsed by or connected to Snapchat. It modifies the Snapchat app and may violate Snapchat's Terms of Service. Using it can lead to account restrictions or bans - you use it at your own risk. The authors take no responsibility for any damage, data loss or account action. Only install builds from this repository.
+
+<br>
+
+---
+
+<br>
 
 ## Credits
 
