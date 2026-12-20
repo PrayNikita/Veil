@@ -111,6 +111,10 @@
             android:excludeFromRecents="true"
             android:exported="true"
             android:permission="com.snapchat.android.permission.UPDATE_STICKER_INDEX" />
+        <activity android:name=".bridge.ManagerBiometricPromptActivity"
+            android:theme="@style/BiometricPromptTheme"
+            android:excludeFromRecents="true"
+            android:exported="false" />
         <activity
             android:name=".instagram.InstagramJsonImportActivity"
             android:theme="@style/AppTheme"
