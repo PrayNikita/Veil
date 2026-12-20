@@ -131,7 +131,6 @@ class FeatureManager(
             PreventForcedLogout(),
             ConversationToolbox(),
             SpotlightCommentsUsername(),
-			SpotlightCreatorInfo(),
             OperaStoryCounter(),
             OperaViewerParamsOverride(),
             StealthModeIndicator(),
@@ -168,6 +167,7 @@ class FeatureManager(
             CustomTheming(),
             HideTypingIndicator(),
             FakeSnapScore(),
+            FakeFollowersCount(),
         )
 
         features.values.toList().forEach { feature ->
