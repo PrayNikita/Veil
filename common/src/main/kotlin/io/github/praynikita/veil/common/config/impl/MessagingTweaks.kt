@@ -202,6 +202,7 @@ class MessagingTweaks : ConfigContainer() {
     }
 
     class InstantTranslationConfig : ConfigContainer(hasGlobalState = true) {
+        val enabled = boolean("enabled")
         val sourceLanguage = string("source_language", defaultValue = "auto") {
             inputCheck = { it.isNotBlank() }
         }
