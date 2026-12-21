@@ -69,6 +69,7 @@ import io.github.praynikita.veil.storage.getGroupInfo
 import io.github.praynikita.veil.storage.setAllScopeNotes
 import io.github.praynikita.veil.ui.manager.Routes
 import io.github.praynikita.veil.ui.manager.components.AestheticDialog
+import io.github.praynikita.veil.ui.manager.data.Updater
 import io.github.praynikita.veil.ui.manager.components.FloatingTopBar
 import io.github.praynikita.veil.ui.manager.pages.home.HomeSettings
 import io.github.praynikita.veil.ui.manager.theme.aphelion.AphelionHaptics
@@ -654,6 +655,28 @@ fun HomeSettings.AphelionSettingsContent(nav: NavBackStackEntry) {
                             Row(modifier = Modifier.fillMaxWidth().heightIn(min = 55.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                                 Text(text = translation["auto_update_check"], fontSize = 14.sp, color = skin.textPrimary)
                                 Switch(checked = autoUpdateCheck, onCheckedChange = { if (context.config.root.global.uiSettings.hapticFeedback.get()) hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress); autoUpdateCheck = it; context.config.root.global.updateSettings.autoUpdateCheck.set(it); context.config.writeConfig(); scheduleUpdateCheck() }, colors = veilSwitchColors())
+                            }
+                            var skippedUpdateVersion by remember { mutableStateOf(Updater.skippedVersion(context.sharedPreferences)) }
+                            skippedUpdateVersion?.let { skippedVersion ->
+                                Row(
+                                    modifier = Modifier.fillMaxWidth().heightIn(min = 55.dp).clickable {
+                                        Updater.clearSkippedVersion(context.sharedPreferences)
+                                        skippedUpdateVersion = null
+                                        context.shortToast(translation["update_skip_reset_toast"])
+                                    },
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(text = translation["update_skip_reset_action"], fontSize = 14.sp, color = skin.textPrimary)
+                                        Text(
+                                            text = translation.format("update_skip_reset_subtitle", "version" to skippedVersion),
+                                            fontSize = 12.sp,
+                                            color = skin.textSecondary
+                                        )
+                                    }
+                                    Icon(imageVector = Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null, tint = skin.textPrimary)
+                                }
                             }
                         }
                     }
@@ -1991,6 +2014,30 @@ private fun HomeSettings.AphelionLimitedTargetSettingsScreen() {
                     Row(modifier = Modifier.fillMaxWidth().heightIn(min = 55.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                         Text(text = translation["auto_update_check"] ?: "Auto Update Check", fontSize = 14.sp, color = skin.textPrimary)
                         Switch(checked = autoUpdateCheck, onCheckedChange = { if (context.config.root.global.uiSettings.hapticFeedback.get()) hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress); autoUpdateCheck = it; context.config.root.global.updateSettings.autoUpdateCheck.set(it); context.config.writeConfig(); scheduleUpdateCheck() }, colors = veilSwitchColors())
+                    }
+                }
+                var skippedUpdateVersion by remember { mutableStateOf(Updater.skippedVersion(context.sharedPreferences)) }
+                skippedUpdateVersion?.let { skippedVersion ->
+                    ShiftedRow {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 55.dp).clickable {
+                                Updater.clearSkippedVersion(context.sharedPreferences)
+                                skippedUpdateVersion = null
+                                context.shortToast(translation["update_skip_reset_toast"])
+                            },
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(text = translation["update_skip_reset_action"], fontSize = 14.sp, color = skin.textPrimary)
+                                Text(
+                                    text = translation.format("update_skip_reset_subtitle", "version" to skippedVersion),
+                                    fontSize = 12.sp,
+                                    color = skin.textSecondary
+                                )
+                            }
+                            Icon(imageVector = Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null, tint = skin.textPrimary)
+                        }
                     }
                 }
             }
