@@ -135,8 +135,6 @@ import io.github.praynikita.veil.common.ui.theme.LocalVeilSkin
 import io.github.praynikita.veil.ui.manager.theme.aetherGlass
 import io.github.praynikita.veil.ui.manager.Routes
 import io.github.praynikita.veil.ui.manager.ManagerTheme
-import io.github.praynikita.veil.ui.manager.ManagerAssistantEntry
-import io.github.praynikita.veil.ui.manager.ManagerAssistantTriggerStyle
 import io.github.praynikita.veil.ui.manager.theme.VeilPalette
 import io.github.praynikita.veil.ui.manager.data.UpdateDownloader
 import io.github.praynikita.veil.ui.manager.data.Updater
@@ -439,11 +437,6 @@ class HomeRootSection : Routes.Route() {
     private fun RowScope.HomeActionChips() {
         val isRedditMode = remember { context.activeTargetApp == io.github.praynikita.veil.common.TargetApp.REDDIT }
 
-        ManagerAssistantEntry(
-            context = context,
-            routes = routes,
-            style = ManagerAssistantTriggerStyle.DEFAULT
-        )
         if (!isRedditMode) {
             TopBarActionChip(
                 icon = Icons.Filled.BugReport,

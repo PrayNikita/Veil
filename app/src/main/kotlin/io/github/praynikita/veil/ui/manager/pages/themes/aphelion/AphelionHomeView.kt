@@ -335,13 +335,6 @@ fun HomeRootSection.AphelionHomeView(
         val focusFactor = (scrollState.value.toFloat() / Motion.HEADER_MORPH_THRESHOLD).coerceIn(0f, 1f)
         val shrinkFactor = (1f - focusFactor).coerceIn(0f, 1f)
         val isRedditMode = remember { context.activeTargetApp == io.github.praynikita.veil.common.TargetApp.REDDIT }
-        io.github.praynikita.veil.ui.manager.ManagerAssistantEntry(
-            context = context,
-            routes = routes,
-            style = io.github.praynikita.veil.ui.manager.ManagerAssistantTriggerStyle.APHELION,
-            shrinkFactor = shrinkFactor,
-            modifier = Modifier.width(lerp(36.dp, 66.dp, shrinkFactor))
-        )
         AphelionTopBarActionChip(
             icon = Icons.Filled.BugReport, label = context.translation["manager.routes.home_logs"],
             shrinkFactor = shrinkFactor, haptic = haptic
@@ -430,45 +423,13 @@ fun HomeRootSection.AphelionHomeView(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    val titleTapSource = remember { MutableInteractionSource() }
-                    val titleTapCount = remember { mutableIntStateOf(0) }
-                    val lastTitleTapTime = remember { mutableLongStateOf(0L) }
-                    
                     Text(
                         text = "Veil",
                         color = skin.textPrimary,
                         fontSize = 32.sp,
                         fontWeight = FontWeight.SemiBold,
                         letterSpacing = (-0.5).sp,
-                        fontFamily = displayFont,
-                        modifier = Modifier.clickable(
-                            interactionSource = titleTapSource,
-                            indication = null,
-                            onClick = {
-                                val now = SystemClock.elapsedRealtime()
-                                if (now - lastTitleTapTime.longValue > 1500L) {
-                                    titleTapCount.intValue = 0
-                                }
-                                titleTapCount.intValue += 1
-                                lastTitleTapTime.longValue = now
-                                if (titleTapCount.intValue >= 5) {
-                                    titleTapCount.intValue = 0
-                                    val discovery = io.github.praynikita.veil.ui.manager.chimaera.ChimaeraDiscovery
-                                    discovery.load(context.sharedPreferences)
-                                    
-                                    if (discovery.isWindowActive) {
-                                        discovery.completeStage2(context.sharedPreferences)
-                                        routes.navigation?.isFirstUnlock = true
-                                        routes.navigation?.pendingTransmission = discovery.unlockMessage
-                                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                    } else if (discovery.unlocked) {
-                                        routes.navigation?.isFirstUnlock = false
-                                        routes.navigation?.showCinematic = true
-                                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                    }
-                                }
-                            }
-                        )
+                        fontFamily = displayFont
                     )
                     Text(
                         text = "By PrayNikita",
@@ -497,32 +458,8 @@ fun HomeRootSection.AphelionHomeView(
                     horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    var versionTapCount by remember { mutableIntStateOf(0) }
-                    var lastVersionTapTime by remember { mutableLongStateOf(0L) }
-
                     HeroBadge(
-                        text = translation.format("hero_version_label", "version" to versionName, "channel" to channelLabel),
-                        onClick = {
-                            val now = System.currentTimeMillis()
-                            if (now - lastVersionTapTime > 500) {
-                                versionTapCount = 1
-                            } else {
-                                versionTapCount++
-                            }
-                            lastVersionTapTime = now
-                            if (versionTapCount >= 5) {
-                                versionTapCount = 0
-                                val discovery = io.github.praynikita.veil.ui.manager.chimaera.ChimaeraDiscovery
-                                discovery.load(context.sharedPreferences) // Ensure fresh state
-                                if (discovery.unlocked) {
-                                    routes.navigation?.pendingTransmission = discovery.welcomeBackMessage
-                                } else {
-                                    discovery.triggerStage1(context.sharedPreferences)
-                                    routes.navigation?.pendingTransmission = discovery.transmissionMessage
-                                }
-                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                            }
-                        }
+                        text = translation.format("hero_version_label", "version" to versionName, "channel" to channelLabel)
                     )
                     gitHashShort.takeIf { it.isNotBlank() && it.lowercase() != "unknown" }?.let {
                         HeroBadge(translation.format("hero_build_label", "build" to it))
@@ -844,14 +781,6 @@ fun HomeRootSection.AphelionHomeView(
                                 contentDescription = translation.getOrNull("changelog_button_description") ?: "Open full changelog",
                                 haptic = haptic
                             ) { onShowFullChangelog() }
-
-                            io.github.praynikita.veil.ui.manager.ManagerAssistantEntry(
-                                context = context,
-                                routes = routes,
-                                style = io.github.praynikita.veil.ui.manager.ManagerAssistantTriggerStyle.APHELION,
-                                shrinkFactor = rowShrinkFactor,
-                                modifier = Modifier.width(lerp(36.dp, 66.dp, rowShrinkFactor))
-                            )
 
                             AphelionTopBarActionChip(
                                 icon = Icons.Filled.BugReport, label = context.translation["manager.routes.home_logs"],

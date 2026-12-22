@@ -58,7 +58,6 @@ import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Palette
-import androidx.compose.material.icons.filled.SmartToy
 import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Icon
@@ -101,8 +100,6 @@ import io.github.praynikita.veil.SharedContextHolder
 import io.github.praynikita.veil.common.TargetApp
 import io.github.praynikita.veil.common.ui.AppMaterialTheme
 import io.github.praynikita.veil.common.ui.ThemeMode
-import io.github.praynikita.veil.ui.manager.ManagerAssistantDialog
-import io.github.praynikita.veil.ui.manager.Routes
 import io.github.praynikita.veil.ui.manager.components.AestheticDialog
 import io.github.praynikita.veil.common.ui.theme.LocalVeilSkin
 import io.github.praynikita.veil.common.ui.theme.AphelionSkinProvider
@@ -159,9 +156,6 @@ class SetupActivity : ComponentActivity() {
             else -> emptySet()
         }
         val setupPrefs = setupContext.sharedPreferences
-        val setupRoutes = Routes(setupContext).apply {
-            activityLauncher = ActivityLauncherHelper(this@SetupActivity)
-        }
         fun hasRequirement(requirement: Int) = requirements and requirement == requirement
         val wasInProgress = setupPrefs.getBoolean("setup_in_progress", false)
         val isFirstRunFlow = hasRequirement(Requirements.FIRST_RUN) || wasInProgress
@@ -446,7 +440,6 @@ class SetupActivity : ComponentActivity() {
             AppMaterialTheme(themeMode = if (skin.isDark) ThemeMode.DARK else ThemeMode.LIGHT) {
                 val view = LocalView.current
                 val navBarPadding = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-                var setupAiPrompt by rememberSaveable { mutableStateOf<String?>(null) }
                 SideEffect {
                     val window = (view.context as Activity).window
                     WindowCompat.setDecorFitsSystemWindows(window, false)
@@ -464,7 +457,7 @@ class SetupActivity : ComponentActivity() {
                         .background(Color.Transparent)
                 ) {
                     SetupAuroraBackground()
-                    SetupTopBar(onAskAi = { setupAiPrompt = "hi" })
+                    SetupTopBar()
                     val bottomPadding = 80.dp + navBarPadding
                     Column(
                         modifier = Modifier
@@ -577,14 +570,6 @@ class SetupActivity : ComponentActivity() {
                             enabled = canGoNext,
                             isFinalStep = currentStepIndex >= stepMeta.lastIndex,
                             onClick = { nextScreen() }
-                        )
-                    }
-                    setupAiPrompt?.let { prompt ->
-                        ManagerAssistantDialog(
-                            context = setupContext,
-                            routes = setupRoutes,
-                            initialUserMessage = prompt,
-                            onDismiss = { setupAiPrompt = null }
                         )
                     }
                 }
@@ -760,11 +745,10 @@ private fun SetupAuroraBackground() {
 }
 
 @Composable
-private fun SetupTopBar(onAskAi: () -> Unit) {
+private fun SetupTopBar() {
     val skin = LocalVeilSkin.current
     val topPadding = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
-    val contentColor = if (skin.isDark) Color.White else Color.Black.copy(alpha = 0.85f)
-    
+
     Surface(
         modifier = Modifier
             .fillMaxWidth()
@@ -793,32 +777,6 @@ private fun SetupTopBar(onAskAi: () -> Unit) {
                 fontSize = 18.sp,
                 modifier = Modifier.weight(1f)
             )
-            Surface(
-                shape = RoundedCornerShape(40),
-                color = skin.textPrimary.copy(alpha = 0.08f),
-                border = androidx.compose.foundation.BorderStroke(1.dp, skin.textPrimary.copy(alpha = 0.14f))
-            ) {
-                Row(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(40))
-                        .clickable(onClick = onAskAi)
-                        .padding(horizontal = 12.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.SmartToy,
-                        contentDescription = null,
-                        tint = contentColor
-                    )
-                    Text(
-                        text = "Ask AI",
-                        color = contentColor,
-                        fontWeight = FontWeight.Medium,
-                        fontSize = 13.sp
-                    )
-                }
-            }
         }
     }
 }

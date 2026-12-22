@@ -37,7 +37,6 @@ import androidx.navigation.NavBackStackEntry
 import io.github.praynikita.veil.R
 import io.github.praynikita.veil.common.util.ktx.openLink
 import io.github.praynikita.veil.ui.manager.Routes
-import io.github.praynikita.veil.ui.manager.chimaera.ChimaeraDiscovery
 import io.github.praynikita.veil.ui.manager.components.FloatingTopBar
 import io.github.praynikita.veil.ui.manager.pages.home.HomeAbout
 import io.github.praynikita.veil.common.ui.theme.LocalVeilSkin
