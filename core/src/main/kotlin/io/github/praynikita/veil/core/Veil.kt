@@ -14,7 +14,6 @@ import java.lang.reflect.Method
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import io.github.praynikita.veil.bridge.ConfigStateListener
 import io.github.praynikita.veil.bridge.SyncCallback
 import io.github.praynikita.veil.common.Constants
@@ -57,7 +56,10 @@ class Veil {
         }
     }
     private lateinit var appContext: ModContext
+    @Volatile
     private var isBridgeInitialized = false
+    @Volatile
+    private var pendingActivity: Activity? = null
     private var android9ValdiBindDisabled = false
     private var android9ValdiBindDisableLogged = false
     private val nativeLateInitTriggered = java.util.concurrent.atomic.AtomicBoolean(false)
@@ -79,11 +81,68 @@ class Veil {
         )
     }
 
-    private fun hookMainActivity(methodName: String, stage: HookStage = HookStage.AFTER, block: Activity.(param: HookAdapter) -> Unit) {
-        Activity::class.java.hook(methodName, stage, { isBridgeInitialized }) { param ->
+    private fun hookMainActivity(
+        methodName: String,
+        stage: HookStage = HookStage.AFTER,
+        filter: (HookAdapter) -> Boolean = { true },
+        block: Activity.(param: HookAdapter) -> Unit
+    ) {
+        Activity::class.java.hook(methodName, stage, filter) { param ->
             val activity = param.thisObject() as Activity
             if (!activity.packageName.equals(Constants.SNAPCHAT_PACKAGE_NAME)) return@hook
             block(activity, param)
+        }
+    }
+
+    private fun installActivityHooks() {
+        hookMainActivity("onPostCreate") {
+            if (!isBridgeInitialized) {
+                pendingActivity = this
+                return@hookMainActivity
+            }
+            onMainActivityPostCreate(this)
+        }
+
+        hookMainActivity("onPause") {
+            if (!isBridgeInitialized) return@hookMainActivity
+            appContext.bridgeClient.closeOverlay()
+            appContext.isMainActivityPaused = true
+        }
+
+        hookMainActivity("onNewIntent") { param ->
+            if (!isBridgeInitialized) return@hookMainActivity
+            appContext.actionManager.onNewIntent(param.argNullable(0))
+        }
+
+        hookMainActivity("onResume") {
+            if (!isBridgeInitialized) return@hookMainActivity
+            appContext.mainActivity = this
+            if (appContext.isMainActivityPaused.also {
+                    appContext.isMainActivityPaused = false
+                }) {
+                appContext.reloadConfig()
+                appContext.executeAsync {
+                    syncRemote()
+                }
+            }
+        }
+    }
+
+    private fun onMainActivityPostCreate(activity: Activity) {
+        appContext.mainActivity = activity
+        if (!appContext.mappings.isMappingsLoaded) return
+        appContext.isMainActivityPaused = false
+        onActivityCreate(activity)
+        appContext.actionManager.onNewIntent(activity.intent)
+    }
+
+    private fun resumePendingActivity() {
+        val activity = pendingActivity ?: return
+        pendingActivity = null
+        appContext.runOnUiThread {
+            if (activity.isFinishing || activity.isDestroyed) return@runOnUiThread
+            appContext.log.verbose("Resuming pending activity after deferred init: ${activity.javaClass.name}")
+            onMainActivityPostCreate(activity)
         }
     }
 
@@ -107,71 +166,49 @@ class Veil {
             }
         }
 
-        runBlocking {
-            var throwable: Throwable? = null
-            val canLoad = appContext.bridgeClient.connect { throwable = it }
-            if (canLoad == null) {
-                InAppOverlay.showCrashOverlay(
-                    buildString {
-                        append("Snapchat timed out while trying to connect to Veil\n\n")
-                        append("Make sure you:\n")
-                        append(" - Have installed the latest Veil version (https://github.com/PrayNikita/Veil)\n")
-                        append(" - Disabled battery optimizations\n")
-                        append(" - Excluded Veil and Snapchat in HideMyApplist")
-                    },
-                    throwable
-                )
-                appContext.logCritical("Cannot connect to the Veil app")
-                return@runBlocking
+        installActivityHooks()
+
+        appContext.coroutineScope.launch {
+            connectAndInitialize(this)
+        }
+    }
+
+    private suspend fun connectAndInitialize(scope: CoroutineScope) {
+        var throwable: Throwable? = null
+        val canLoad = appContext.bridgeClient.connect { throwable = it }
+        if (canLoad == null) {
+            InAppOverlay.showCrashOverlay(
+                buildString {
+                    append("Snapchat timed out while trying to connect to Veil\n\n")
+                    append("Make sure you:\n")
+                    append(" - Have installed the latest Veil version (https://github.com/PrayNikita/Veil)\n")
+                    append(" - Disabled battery optimizations\n")
+                    append(" - Excluded Veil and Snapchat in HideMyApplist")
+                },
+                throwable
+            )
+            appContext.logCritical("Cannot connect to the Veil app")
+            return
+        }
+        if (!canLoad) exitProcess(1)
+        runCatching {
+            LSPatchUpdater.onBridgeConnected(appContext)
+        }.onFailure {
+            appContext.log.error("Failed to init LSPatchUpdater", it)
+        }
+        jetpackComposeResourceHook()
+        runCatching {
+            measureTimeMillis {
+                init(scope)
+            }.also {
+                appContext.log.verbose("init took ${it}ms")
             }
-            if (!canLoad) exitProcess(1)
-            runCatching {
-                LSPatchUpdater.onBridgeConnected(appContext)
-            }.onFailure {
-                appContext.log.error("Failed to init LSPatchUpdater", it)
-            }
-            jetpackComposeResourceHook()
-            runCatching {
-                measureTimeMillis {
-                    init(this)
-                }.also {
-                    appContext.log.verbose("init took ${it}ms")
-                }
-
-                hookMainActivity("onPostCreate") {
-                    appContext.mainActivity = this
-                    if (!appContext.mappings.isMappingsLoaded) return@hookMainActivity
-                    appContext.isMainActivityPaused = false
-                    onActivityCreate(this)
-                    appContext.actionManager.onNewIntent(intent)
-                }
-
-                hookMainActivity("onPause") {
-                    appContext.bridgeClient.closeOverlay()
-                    appContext.isMainActivityPaused = true
-                }
-
-                hookMainActivity("onNewIntent") { param ->
-                    appContext.actionManager.onNewIntent(param.argNullable(0))
-                }
-
-                hookMainActivity("onResume") {
-                    appContext.mainActivity = this
-                    if (appContext.isMainActivityPaused.also {
-                        appContext.isMainActivityPaused = false
-                    }) {
-                        appContext.reloadConfig()
-                        appContext.executeAsync {
-                            syncRemote()
-                        }
-                    }
-                }
-            }.onSuccess {
-                isBridgeInitialized = true
-            }.onFailure {
-                appContext.logCritical("Failed to initialize bridge", it)
-                InAppOverlay.showCrashOverlay("Veil failed to initialize. Please check logs for more details.", it)
-            }
+        }.onSuccess {
+            isBridgeInitialized = true
+            resumePendingActivity()
+        }.onFailure {
+            appContext.logCritical("Failed to initialize bridge", it)
+            InAppOverlay.showCrashOverlay("Veil failed to initialize. Please check logs for more details.", it)
         }
     }
 
@@ -446,7 +483,7 @@ class Veil {
 
     private fun initConfigListener() {
         val tasks = linkedSetOf<() -> Unit>()
-        hookMainActivity("onResume") {
+        hookMainActivity("onResume", filter = { isBridgeInitialized }) {
             tasks.forEach { it() }
         }
 
