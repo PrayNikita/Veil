@@ -237,10 +237,19 @@ extern "system" fn init(mut env: JNIEnv, _class: JObject, signature_cache: JStri
     }
 
     async_init!(
-        ("duplex_hook", "noduplex", duplex_hook::init()),
         ("valdi_hook", "novaldi", valdi_hook::init()),
         ("sqlite_hook", "nosqlite", sqlite_hook::init())
     );
+
+    if skip_all || debug_prop("noduplex") || !debug_prop("enablenativeduplex") {
+        info!("init: skipping duplex_hook (disabled by default)");
+    } else {
+        threads.push(std::thread::spawn(move || {
+            if let Err(error) = std::panic::catch_unwind(|| { duplex_hook::init(); }) {
+                error!("duplex_hook init failed: {:?}", error);
+            }
+        }));
+    }
 
     // The native unary_call hook corrupts Snapchat's content-manager dependency
     // injection on newer clients (null deref in ContentManagerDependencyInjection_init).

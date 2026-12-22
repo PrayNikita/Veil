@@ -478,6 +478,17 @@ class Veil {
                 unhook()
                 lateInit()
             }.also { unhook = { it.unhook() } }
+
+            val clientAlreadyLoaded = runCatching {
+                java.io.File("/proc/self/maps").useLines { lines ->
+                    lines.any { it.contains("/libclient.so") }
+                }
+            }.getOrDefault(false)
+            if (clientAlreadyLoaded && nativeLateInitTriggered.compareAndSet(false, true)) {
+                appContext.log.verbose("libclient already loaded, triggering native late init")
+                unhook()
+                lateInit()
+            }
         }
     }
 
