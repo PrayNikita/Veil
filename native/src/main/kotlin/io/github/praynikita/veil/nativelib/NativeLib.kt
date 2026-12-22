@@ -116,7 +116,12 @@ class NativeLib {
             preInit()
             setChecksums(com.google.gson.Gson().toJson(Checksums.checksums))
             return@runCatching {
-                signatureCache = init(signatureCache) ?: run {
+                val loader = runCatching {
+                    val cls = Class.forName("android.app.ActivityThread")
+                    val method = cls.getMethod("currentApplication")
+                    (method.invoke(null) as? Context)?.classLoader
+                }.getOrNull() ?: javaClass.classLoader
+                signatureCache = init(signatureCache, loader) ?: run {
                     Log.e("Veil", "Native initialization failed (Signature mismatch).")
                     throw IllegalStateException("NativeLib init failed. Check logcat for more info")
                 }
@@ -164,7 +169,7 @@ class NativeLib {
     }
 
     private external fun preInit()
-    private external fun init(signatureCache: String?): String?
+    private external fun init(signatureCache: String?, classLoader: ClassLoader): String?
     private external fun loadConfig(config: NativeConfig)
     private external fun lockDatabase(name: String, callback: Runnable)
     external fun setValdiLoader(code: String)

@@ -1,4 +1,4 @@
-#[macro_use]
+﻿#[macro_use]
 extern crate log;
 
 mod common;
@@ -72,7 +72,7 @@ pub extern "system" fn JNI_OnLoad(_vm: JavaVM, _: *mut c_void) -> jint {
             },
             NativeMethod {
                 name: "init".into(),
-                sig: "(Ljava/lang/String;)Ljava/lang/String;".into(),
+                sig: "(Ljava/lang/String;Ljava/lang/ClassLoader;)Ljava/lang/String;".into(),
                 fn_ptr: init as *mut c_void,
             },
             NativeMethod {
@@ -193,7 +193,7 @@ extern "system" fn pre_init(_env: JNIEnv, _class: JObject) {
     }
 }
 
-extern "system" fn init(mut env: JNIEnv, _class: JObject, signature_cache: JString) -> jstring {
+extern "system" fn init(mut env: JNIEnv, _class: JObject, signature_cache: JString, class_loader: JObject) -> jstring {
     debug!("Initializing native lib");
 
     let start_time = std::time::Instant::now();
@@ -210,7 +210,7 @@ extern "system" fn init(mut env: JNIEnv, _class: JObject, signature_cache: JStri
         }
     }
 
-    common::set_native_lib_instance(env.new_global_ref(_class).ok().expect("Failed to create global ref"));
+    common::set_native_lib_instance(env.new_global_ref(&_class).ok().expect("Failed to create global ref"));
 
     let _ = common::CLIENT_MODULE;
 
@@ -241,14 +241,18 @@ extern "system" fn init(mut env: JNIEnv, _class: JObject, signature_cache: JStri
         ("sqlite_hook", "nosqlite", sqlite_hook::init())
     );
 
-    if skip_all || debug_prop("noduplex") || !debug_prop("enablenativeduplex") {
-        info!("init: skipping duplex_hook (disabled by default)");
-    } else {
+    if skip_all || debug_prop("noduplex") {
+        info!("init: skipping duplex_hook (debug prop)");
+    } else if duplex_hook::native_bridge_active() && !debug_prop("enablenativeduplex") {
+        info!("init: skipping duplex_hook (native bridge active)");
+    } else if duplex_hook::cache_message_handler_class(&mut env, &class_loader) {
         threads.push(std::thread::spawn(move || {
             if let Err(error) = std::panic::catch_unwind(|| { duplex_hook::init(); }) {
                 error!("duplex_hook init failed: {:?}", error);
             }
         }));
+    } else {
+        warn!("init: skipping duplex_hook (MessageHandler class not found)");
     }
 
     // The native unary_call hook corrupts Snapchat's content-manager dependency

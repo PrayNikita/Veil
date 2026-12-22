@@ -1,11 +1,16 @@
-use std::ffi::c_void;
+use std::ffi::{c_void, CStr, CString};
+use std::sync::atomic::{AtomicPtr, Ordering};
 
-use jni::{objects::JObject, sys::jboolean, JNIEnv};
+use jni::objects::{JObject, JValue};
+use jni::sys::{jboolean, jobject};
+use jni::JNIEnv;
 
-use crate::{common, dobby_hook, util::get_jni_string};
+use crate::{common, dobby_hook};
 
 #[allow(non_upper_case_globals)]
 static mut is_same_object_original: Option<extern "C" fn(JNIEnv, JObject, JObject) -> jboolean> = None;
+
+static MESSAGE_HANDLER_CLASS: AtomicPtr<c_void> = AtomicPtr::new(std::ptr::null_mut());
 
 fn call_original(env: &JNIEnv, obj1: &JObject, obj2: &JObject) -> jboolean {
     match unsafe { is_same_object_original } {
@@ -21,48 +26,75 @@ fn call_original(env: &JNIEnv, obj1: &JObject, obj2: &JObject) -> jboolean {
     }
 }
 
-fn is_same_object_impl(env: &mut JNIEnv, obj1: &JObject, obj2: &JObject) -> jboolean {
-    if obj1.is_null() || obj2.is_null() {
-        return call_original(env, obj1, obj2);
-    }
-
-    let class = match env.find_class("java/lang/Class") {
-        Ok(class) => class,
-        Err(_) => return call_original(env, obj1, obj2),
-    };
-
-    match env.is_instance_of(obj1, class) {
-        Ok(true) => {}
-        _ => return call_original(env, obj1, obj2),
-    }
-
-    let class_name = env
-        .call_method(obj1, "getName", "()Ljava/lang/String;", &[])
-        .ok()
-        .and_then(|value| value.l().ok())
-        .and_then(|name| get_jni_string(env, name.into()).ok())
-        .unwrap_or_default();
-
-    if class_name.contains("com.snapchat.client.duplex.MessageHandler") {
-        debug!("is_same_object hook: MessageHandler");
-        return 0;
-    }
-
-    call_original(env, obj1, obj2)
-}
-
 fn is_same_object(env: JNIEnv, obj1: JObject, obj2: JObject) -> jboolean {
-    let mut env = env;
-    let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-        is_same_object_impl(&mut env, &obj1, &obj2)
-    }));
-    match result {
-        Ok(value) => value,
-        Err(_) => {
-            error!("native hook 'is_same_object' panicked; falling back to original");
-            call_original(&env, &obj1, &obj2)
+    if obj1.is_null() || obj2.is_null() {
+        return call_original(&env, &obj1, &obj2);
+    }
+
+    let cached = MESSAGE_HANDLER_CLASS.load(Ordering::Acquire);
+    if !cached.is_null() {
+        let message_handler_class = unsafe { JObject::from_raw(cached as jobject) };
+        if call_original(&env, &obj1, &message_handler_class) != 0 {
+            debug!("is_same_object hook: MessageHandler");
+            return 0;
         }
     }
+
+    call_original(&env, &obj1, &obj2)
+}
+
+pub fn cache_message_handler_class(env: &mut JNIEnv, class_loader: &JObject) -> bool {
+    let result = (|| -> Result<(), &'static str> {
+        let name = env
+            .new_string("com.snapchat.client.duplex.MessageHandler")
+            .map_err(|_| "new_string")?;
+        let class = env
+            .call_method(
+                class_loader,
+                "loadClass",
+                "(Ljava/lang/String;)Ljava/lang/Class;",
+                &[JValue::from(&name)],
+            )
+            .map_err(|_| "loadClass")?
+            .l()
+            .map_err(|_| "loadClass_result")?;
+        let global = env.new_global_ref(&class).map_err(|_| "new_global_ref")?;
+        let raw = global.as_raw() as *mut c_void;
+        std::mem::forget(global);
+        MESSAGE_HANDLER_CLASS.store(raw, Ordering::Release);
+        Ok(())
+    })();
+
+    match result {
+        Ok(()) => true,
+        Err(step) => {
+            warn!("duplex_hook: failed to resolve MessageHandler at {}", step);
+            let _ = env.exception_clear();
+            false
+        }
+    }
+}
+
+pub fn native_bridge_active() -> bool {
+    extern "C" {
+        fn __system_property_get(
+            name: *const std::os::raw::c_char,
+            value: *mut std::os::raw::c_char,
+        ) -> std::os::raw::c_int;
+    }
+    let key = match CString::new("ro.dalvik.vm.native.bridge") {
+        Ok(key) => key,
+        Err(_) => return false,
+    };
+    let mut buf = [0 as std::os::raw::c_char; 92];
+    let len = unsafe { __system_property_get(key.as_ptr(), buf.as_mut_ptr()) };
+    if len <= 0 {
+        return false;
+    }
+    let value = unsafe { CStr::from_ptr(buf.as_ptr()) }
+        .to_string_lossy()
+        .to_string();
+    !value.is_empty() && value != "0"
 }
 
 pub fn init() {
