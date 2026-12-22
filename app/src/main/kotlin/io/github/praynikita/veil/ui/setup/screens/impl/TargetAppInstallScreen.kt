@@ -82,8 +82,7 @@ import io.github.praynikita.veil.common.config.MOD_DETECTION_VERSION_CHECK
 import io.github.praynikita.veil.setup.install.ApkInstallResults
 import io.github.praynikita.veil.setup.install.ApkInstallStatusReceiver
 import io.github.praynikita.veil.setup.patch.LSPatch
-import io.github.praynikita.veil.ui.manager.ManagerAssistantDialog
-import io.github.praynikita.veil.ui.manager.Routes
+import io.github.praynikita.veil.ui.manager.data.Updater
 import io.github.praynikita.veil.common.ui.theme.LocalVeilSkin
 import io.github.praynikita.veil.common.ui.util.G2RoundedRectangle
 import io.github.praynikita.veil.ui.manager.theme.WavyCircularProgressIndicator
@@ -147,8 +146,6 @@ open class TargetAppInstallScreen(
         var downloadFinished by rememberSaveable { mutableStateOf(false) }
         var completedTargetKeys by rememberSaveable { mutableStateOf("") }
         var pendingAutoStart by remember { mutableStateOf(false) }
-        var showIssuesDialog by remember { mutableStateOf(false) }
-        val assistantRoutes = remember { Routes(context) }
         val logPulse by rememberInfiniteTransition(label = "installLogPulse").animateFloat(
             initialValue = 0f,
             targetValue = 1f,
@@ -697,16 +694,6 @@ open class TargetAppInstallScreen(
         val isDownloading = progress >= 0f
         val isPatching = flow != SetupInstallFlow.ROOT && isRunning && downloadFinished && !isDownloading
 
-        if (showIssuesDialog) {
-            ManagerAssistantDialog(
-                context = context,
-                routes = assistantRoutes,
-                initialUserMessage = "I am facing an App not installed issue or Package appears to be invalid issue while installing ${currentTarget.displayName}. How do I fix it?",
-                showImprovementLogging = false,
-                onDismiss = { showIssuesDialog = false }
-            )
-        }
-
         SetupCard {
             StepTitle(
                 title = translation.format("$stringPrefix.title", "app" to currentTarget.displayName),
@@ -986,38 +973,6 @@ open class TargetAppInstallScreen(
                                     onClick = { installApks(currentTarget, installableApks) },
                                     enabled = true
                                 )
-                                if (flow != SetupInstallFlow.ROOT) {
-                                    val issuesInteraction = remember { MutableInteractionSource() }
-                                    Surface(
-                                        shape = RoundedCornerShape(14.dp),
-                                        color = skin.textPrimary.copy(alpha = 0.04f),
-                                        border = BorderStroke(1.dp, skin.textPrimary.copy(alpha = 0.14f)),
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .scaleOnPress(issuesInteraction)
-                                            .clickable(
-                                                interactionSource = issuesInteraction,
-                                                indication = null
-                                            ) { showIssuesDialog = true }
-                                    ) {
-                                        Row(
-                                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                                        ) {
-                                            Icon(
-                                                imageVector = Icons.Filled.Info,
-                                                contentDescription = null,
-                                                tint = skin.textPrimary.copy(alpha = 0.9f)
-                                            )
-                                            Text(
-                                                text = translation["setup.patch.issues_title"],
-                                                color = skin.textPrimary,
-                                                fontWeight = FontWeight.SemiBold
-                                            )
-                                        }
-                                    }
-                                }
                                 val manualInteraction = remember { MutableInteractionSource() }
                                 Surface(
                                     shape = RoundedCornerShape(14.dp),

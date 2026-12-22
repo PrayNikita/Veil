@@ -113,10 +113,6 @@ class Navigation(
     private val translation by lazy { context.translation.getCategory("manager.navigation") }
     var openBottomBarCustomization by mutableStateOf(false)
     var globalScrollOffset by mutableIntStateOf(0)
-    var pendingTransmission by mutableStateOf<String?>(null)
-    var isFirstUnlock by mutableStateOf(false)
-    var showCinematic by mutableStateOf(false)
-    var showGame by mutableStateOf(false)
     val themeRevealState = ThemeRevealState()
 
     @Composable

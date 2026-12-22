@@ -135,8 +135,6 @@ import io.github.praynikita.veil.common.ui.theme.LocalVeilSkin
 import io.github.praynikita.veil.ui.manager.theme.aetherGlass
 import io.github.praynikita.veil.ui.manager.Routes
 import io.github.praynikita.veil.ui.manager.ManagerTheme
-import io.github.praynikita.veil.ui.manager.ManagerAssistantEntry
-import io.github.praynikita.veil.ui.manager.ManagerAssistantTriggerStyle
 import io.github.praynikita.veil.ui.manager.theme.VeilPalette
 import io.github.praynikita.veil.ui.manager.data.UpdateDownloader
 import io.github.praynikita.veil.ui.manager.data.Updater
@@ -437,16 +435,15 @@ class HomeRootSection : Routes.Route() {
 
     @Composable
     private fun RowScope.HomeActionChips() {
-        ManagerAssistantEntry(
-            context = context,
-            routes = routes,
-            style = ManagerAssistantTriggerStyle.DEFAULT
-        )
-        TopBarActionChip(
-            icon = Icons.Filled.BugReport,
-            label = context.translation["manager.routes.home_logs"],
-            modifier = Modifier
-        ) { routes.homeLogs.navigate() }
+        val isRedditMode = remember { context.activeTargetApp == io.github.praynikita.veil.common.TargetApp.REDDIT }
+
+        if (!isRedditMode) {
+            TopBarActionChip(
+                icon = Icons.Filled.BugReport,
+                label = context.translation["manager.routes.home_logs"],
+                modifier = Modifier
+            ) { routes.homeLogs.navigate() }
+        }
         TopBarActionChip(
             icon = Icons.Filled.Info,
             label = translation["manager.routes.home_about"],
