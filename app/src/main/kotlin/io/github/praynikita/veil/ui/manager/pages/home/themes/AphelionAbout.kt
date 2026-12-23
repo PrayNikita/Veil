@@ -37,7 +37,6 @@ import androidx.navigation.NavBackStackEntry
 import io.github.praynikita.veil.R
 import io.github.praynikita.veil.common.util.ktx.openLink
 import io.github.praynikita.veil.ui.manager.Routes
-import io.github.praynikita.veil.ui.manager.chimaera.ChimaeraDiscovery
 import io.github.praynikita.veil.ui.manager.components.FloatingTopBar
 import io.github.praynikita.veil.ui.manager.pages.home.HomeAbout
 import io.github.praynikita.veil.common.ui.theme.LocalVeilSkin
@@ -65,16 +64,9 @@ fun HomeAbout.AphelionAboutContent(nav: NavBackStackEntry) {
     val activeSkin = LocalVeilSkin.current
     val skin = remember(managerTheme, activeSkin) { if (managerTheme == "APHELION") activeSkin else io.github.praynikita.veil.common.ui.theme.VeilPalette }
 
-    val isRedditMode = remember(context.activeTargetApp) { context.activeTargetApp == io.github.praynikita.veil.common.TargetApp.REDDIT }
-    val targetAccent = if (isRedditMode) Color(0xFFFF4500) else Color(0xFFFFE100)
-    val targetSuffix = if (isRedditMode) "Reddit" else "Snap"
-    val aboutTagline = remember(isRedditMode) {
-        if (isRedditMode) {
-            (translation["about_tagline"] ?: "").replace("Snapchat", "Reddit")
-        } else {
-            translation["about_tagline"] ?: ""
-        }
-    }
+    val targetAccent = Color(0xFFFFE100)
+    val targetSuffix = "Snap"
+    val aboutTagline = translation["about_tagline"] ?: ""
 
     LaunchedEffect(scrollState.value) {
         routes.navigation?.globalScrollOffset = scrollState.value

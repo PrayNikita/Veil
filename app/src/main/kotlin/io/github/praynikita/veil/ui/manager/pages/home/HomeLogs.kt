@@ -62,7 +62,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import io.github.praynikita.veil.LogLine
 import io.github.praynikita.veil.LogReader
-import io.github.praynikita.veil.common.TargetApp
 import io.github.praynikita.veil.common.logger.LogChannel
 import io.github.praynikita.veil.common.logger.LogLevel
 import io.github.praynikita.veil.common.ui.theme.LocalVeilSkin
@@ -94,18 +93,12 @@ class HomeLogs : Routes.Route() {
     }
 
     internal fun exportLogs() {
-        val targetPrefix = when (context.activeTargetApp) {
-            TargetApp.REDDIT -> "veilreddit"
-            TargetApp.WHATSAPP -> "veilwa"
-            TargetApp.INSTAGRAM -> "veilinsta"
-            TargetApp.SNAPCHAT -> "veilsnap"
-        }
-        activityLauncherHelper.saveFile("$targetPrefix-logs-${System.currentTimeMillis()}.zip", "application/zip") { uri ->
+        activityLauncherHelper.saveFile("veilsnap-logs-${System.currentTimeMillis()}.zip", "application/zip") { uri ->
             context.coroutineScope.launch {
                 context.shortToast(translation["saving_logs_toast"])
                 context.androidContext.contentResolver.openOutputStream(Uri.parse(uri))?.use {
                     runCatching {
-                        context.log.exportLogsToZip(it, context.activeTargetApp)
+                        context.log.exportLogsToZip(it)
                         context.longToast(translation["saved_logs_success_toast"])
                     }.onFailure { error ->
                         context.longToast(translation["saved_logs_failure_toast"])
@@ -509,8 +502,6 @@ class HomeLogs : Routes.Route() {
     }
 
     internal fun shouldHideLog(line: LogLine): Boolean {
-        if (!context.log.isLogForTarget(line, context.activeTargetApp)) return true
-
         val category = getCategoryForLog(line)
         if (category != null && enabledCategories[category] == false) return true
 

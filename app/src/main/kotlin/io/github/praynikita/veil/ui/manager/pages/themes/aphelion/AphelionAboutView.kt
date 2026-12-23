@@ -119,8 +119,8 @@ fun HomeAbout.AphelionAboutScreen(nav: NavBackStackEntry) {
                         Text(
                             text = buildAnnotatedString {
                                 append("Veil")
-                                pushStyle(SpanStyle(color = if (context.activeTargetApp == io.github.praynikita.veil.common.TargetApp.REDDIT) Color(0xFFFF4500) else Color(0xFFFFE100)))
-                                append(if (context.activeTargetApp == io.github.praynikita.veil.common.TargetApp.REDDIT) "Reddit" else "Snap")
+                                pushStyle(SpanStyle(color = Color(0xFFFFE100)))
+                                append("Snap")
                                 pop()
                             },
                             fontSize = 32.sp,
@@ -146,7 +146,7 @@ fun HomeAbout.AphelionAboutScreen(nav: NavBackStackEntry) {
                             )
                         )
                         Text(
-                            text = if (context.activeTargetApp == io.github.praynikita.veil.common.TargetApp.REDDIT) (translation["about_tagline"] ?: "").replace("Snapchat", "Reddit") else translation["about_tagline"] ?: "",
+                            text = translation["about_tagline"] ?: "",
                             fontSize = 14.sp,
                             color = AboutSkinPalette.textSecondary,
                             textAlign = TextAlign.Center,

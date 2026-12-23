@@ -17,9 +17,8 @@ class BypassVideoLengthRestriction :
     private lateinit var fileObserver: FileObserver
 
     override fun init() {
+        val mode = context.config.global.bypassVideoLengthRestriction.getNullable() ?: return
         onNextActivityCreate(defer = true) {
-            val mode = context.config.global.bypassVideoLengthRestriction.getNullable()
-
             if (mode == "single") {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                     val postedStorySnapFolder =

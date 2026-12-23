@@ -70,13 +70,9 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import io.github.praynikita.veil.common.TargetApp
 import io.github.praynikita.veil.common.bridge.wrapper.LocaleWrapper
 import io.github.praynikita.veil.setup.patch.AutoPatchServer
 import io.github.praynikita.veil.setup.patch.LSPatch
-import io.github.praynikita.veil.ui.manager.ManagerAssistantDialog
-import io.github.praynikita.veil.ui.manager.Routes
-import io.github.praynikita.veil.ui.manager.data.Updater
 import io.github.praynikita.veil.common.ui.theme.LocalVeilSkin
 import io.github.praynikita.veil.common.ui.util.G2RoundedRectangle
 import io.github.praynikita.veil.ui.manager.theme.WavyCircularProgressIndicator
@@ -94,7 +90,6 @@ enum class SetupInstallFlow {
 }
 
 open class TargetAppInstallScreen(
-    private val selectedAppsProvider: () -> Set<TargetApp>,
     private val flow: SetupInstallFlow,
     private val allowInstalledTarget: Boolean = false
 ) : SetupScreen() {
@@ -116,7 +111,7 @@ open class TargetAppInstallScreen(
             "setup.patch_app"
         }
         val installTargets = remember {
-            setupInstallTargets(selectedAppsProvider())
+            setupInstallTargets(emptySet())
         }
         var currentTargetIndex by rememberSaveable { mutableIntStateOf(0) }
         val currentTarget = installTargets[currentTargetIndex.coerceIn(0, installTargets.lastIndex)]
@@ -125,7 +120,6 @@ open class TargetAppInstallScreen(
         val clipboard = LocalClipboardManager.current
         var progress by remember { mutableFloatStateOf(-1f) }
         var downloadedApkPath by rememberSaveable { mutableStateOf<String?>(null) }
-        var downloadedReleaseTag by rememberSaveable { mutableStateOf<String?>(null) }
         var patchedApkPath by rememberSaveable { mutableStateOf<String?>(null) }
         val downloadedApk = remember(downloadedApkPath) { downloadedApkPath?.let(::File) }
         val patchedApk = remember(patchedApkPath) { patchedApkPath?.let(::File) }
@@ -138,8 +132,6 @@ open class TargetAppInstallScreen(
         var downloadFinished by rememberSaveable { mutableStateOf(false) }
         var completedTargetKeys by rememberSaveable { mutableStateOf("") }
         var pendingAutoStart by remember { mutableStateOf(false) }
-        var showIssuesDialog by remember { mutableStateOf(false) }
-        val assistantRoutes = remember { Routes(context) }
         val logPulse by rememberInfiniteTransition(label = "installLogPulse").animateFloat(
             initialValue = 0f,
             targetValue = 1f,
@@ -206,7 +198,6 @@ open class TargetAppInstallScreen(
         fun resetTargetState() {
             progress = -1f
             downloadedApkPath = null
-            downloadedReleaseTag = null
             patchedApkPath = null
             isRunning = false
             error = null
@@ -221,18 +212,6 @@ open class TargetAppInstallScreen(
             if (target.targetApp.key in completed) return
 
             SetupPreferences.addCompletedTarget(context.sharedPreferences, target.targetApp)
-            if (installTargets.size == 1) {
-                context.setActiveTargetApp(target.targetApp)
-            }
-
-            if (target.targetApp == TargetApp.REDDIT) {
-                downloadedReleaseTag?.takeIf { it.isNotBlank() }?.let { releaseTag ->
-                    context.sharedPreferences.edit()
-                        .putString(Updater.REDDIT_INSTALLED_RELEASE_TAG_PREF, releaseTag)
-                        .commit()
-                    Updater.clearRedditUpdateCache()
-                }
-            }
 
             completedTargetKeys = (completed + target.targetApp.key).joinToString(",")
             listOfNotNull(downloadedApkPath, patchedApkPath)
@@ -288,7 +267,6 @@ open class TargetAppInstallScreen(
 
         suspend fun pushStatus(message: String) = withContext(Dispatchers.Main) { pushLog(message) }
         suspend fun setProgress(value: Float) = withContext(Dispatchers.Main) { progress = value }
-        suspend fun setDownloadedReleaseTag(value: String?) = withContext(Dispatchers.Main) { downloadedReleaseTag = value }
 
         fun resolveCacheDir(): File? = listOfNotNull(
             context.activity?.externalCacheDir,
@@ -297,10 +275,7 @@ open class TargetAppInstallScreen(
         ).firstOrNull { it.exists() || it.mkdirs() }
 
         fun copyBundledTargetApk(target: SetupInstallTarget): File? {
-            val assetPath = when (target.targetApp) {
-                TargetApp.SNAPCHAT -> "snapchat/snapchat.apk"
-                else -> return null
-            }
+            val assetPath = "snapchat/snapchat.apk"
             val cacheDir = resolveCacheDir() ?: return null
             val outputFile = File(cacheDir, "snapchat-bundled.apk")
             if (outputFile.exists() && outputFile.length() > 0L) return outputFile
@@ -314,10 +289,7 @@ open class TargetAppInstallScreen(
 
         suspend fun downloadTargetFromAutoPatchServer(target: SetupInstallTarget): File? = withContext(Dispatchers.IO) {
             copyBundledTargetApk(target)?.let { return@withContext it }
-            val latestApk = autoPatchServer.fetchLatestApk(target.targetApp) ?: return@withContext null
-            if (target.targetApp == TargetApp.REDDIT) {
-                setDownloadedReleaseTag(latestApk.tagName)
-            }
+            val latestApk = autoPatchServer.fetchLatestSnapchatApk() ?: return@withContext null
             pushStatus(
                 translation.format(
                     "$stringPrefix.download_recommended_status",
@@ -386,7 +358,6 @@ open class TargetAppInstallScreen(
                 error = null
                 progress = -1f
                 downloadedApkPath = null
-                downloadedReleaseTag = null
                 patchedApkPath = null
                 installVerified = false
                 installRequested = false
@@ -468,11 +439,7 @@ open class TargetAppInstallScreen(
                             printLog = { pushLog("[LSPatch] $it") }
                         )
                         val outputs = withContext(Dispatchers.IO) {
-                            if (target.targetApp == TargetApp.REDDIT) {
-                                mapOf("base.apk" to lsPatch.patchBaseApk(downloaded))
-                            } else {
-                                lsPatch.patchSplits(listOf(downloaded))
-                            }
+                            lsPatch.patchSplits(listOf(downloaded))
                         }
                         val patched = outputs["base.apk"] ?: outputs.values.firstOrNull()
                             ?: throw IllegalStateException(
@@ -559,16 +526,6 @@ open class TargetAppInstallScreen(
         val installableApk = if (flow == SetupInstallFlow.ROOT) downloadedApk else patchedApk
         val isDownloading = progress >= 0f
         val isPatching = flow != SetupInstallFlow.ROOT && isRunning && downloadFinished && !isDownloading
-
-        if (showIssuesDialog) {
-            ManagerAssistantDialog(
-                context = context,
-                routes = assistantRoutes,
-                initialUserMessage = "I am facing an App not installed issue or Package appears to be invalid issue while installing ${currentTarget.displayName}. How do I fix it?",
-                showImprovementLogging = false,
-                onDismiss = { showIssuesDialog = false }
-            )
-        }
 
         SetupCard {
             StepTitle(
@@ -754,50 +711,14 @@ open class TargetAppInstallScreen(
                             }
                             if (installableApk != null) {
                                 GradientActionButton(
-                                    label = if (flow == SetupInstallFlow.REPATCH && currentTarget.targetApp == TargetApp.REDDIT) {
-                                        "Update Reddit"
-                                    } else {
-                                        translation.format(
-                                            "$stringPrefix.install_button",
-                                            "app" to currentTarget.displayName
-                                        )
-                                    },
+                                    label = translation.format(
+                                        "$stringPrefix.install_button",
+                                        "app" to currentTarget.displayName
+                                    ),
                                     icon = Icons.Filled.Verified,
                                     onClick = { installApk(currentTarget, installableApk) },
                                     enabled = true
                                 )
-                                if (flow != SetupInstallFlow.ROOT) {
-                                    val issuesInteraction = remember { MutableInteractionSource() }
-                                    Surface(
-                                        shape = RoundedCornerShape(14.dp),
-                                        color = skin.textPrimary.copy(alpha = 0.04f),
-                                        border = BorderStroke(1.dp, skin.textPrimary.copy(alpha = 0.14f)),
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .scaleOnPress(issuesInteraction)
-                                            .clickable(
-                                                interactionSource = issuesInteraction,
-                                                indication = null
-                                            ) { showIssuesDialog = true }
-                                    ) {
-                                        Row(
-                                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                                        ) {
-                                            Icon(
-                                                imageVector = Icons.Filled.Info,
-                                                contentDescription = null,
-                                                tint = skin.textPrimary.copy(alpha = 0.9f)
-                                            )
-                                            Text(
-                                                text = translation["setup.patch.issues_title"],
-                                                color = skin.textPrimary,
-                                                fontWeight = FontWeight.SemiBold
-                                            )
-                                        }
-                                    }
-                                }
                                 val manualInteraction = remember { MutableInteractionSource() }
                                 Surface(
                                     shape = RoundedCornerShape(14.dp),

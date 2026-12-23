@@ -45,10 +45,6 @@ import io.github.praynikita.veil.common.ui.ThemeMode
 import io.github.praynikita.veil.common.ui.ThemePreferences
 import io.github.praynikita.veil.ui.manager.components.AestheticDialog
 import io.github.praynikita.veil.ui.manager.theme.VeilPalette
-import io.github.praynikita.veil.ui.manager.chimaera.ChimaeraDiscovery
-import io.github.praynikita.veil.ui.manager.chimaera.ChimaeraTransmissionToast
-import io.github.praynikita.veil.ui.manager.chimaera.ChimaeraCinematic
-import io.github.praynikita.veil.ui.manager.chimaera.ChimaeraGame
 import io.github.praynikita.veil.common.ui.theme.LocalVeilSkin
 import io.github.praynikita.veil.common.ui.theme.AphelionSkinProvider
 import io.github.praynikita.veil.ui.util.ActivityLauncherHelper
@@ -194,12 +190,8 @@ class MainActivity : ComponentActivity() {
                                     Routes.FRIEND_TRACKER_CONFIG_IMPORT_ROUTE
                                 )
                             }
-                            val isFullscreen = currentRoute in fullscreenRoutes || navigation.showGame || navigation.showCinematic
+                            val isFullscreen = currentRoute in fullscreenRoutes
                             ThankYouDialog()
-
-                            LaunchedEffect(Unit) {
-                                ChimaeraDiscovery.load(managerContext.sharedPreferences)
-                            }
 
                             Scaffold(
                                 modifier = Modifier
@@ -234,45 +226,6 @@ class MainActivity : ComponentActivity() {
                                     }
                                     val statusBarHeight = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
                                     navigation.NavContent(contentPadding, startDestination)
-
-                                    // Transmission Overlay
-                                    navigation.pendingTransmission?.let { message ->
-                                        Box(
-                                            modifier = Modifier
-                                                .fillMaxSize()
-                                                .padding(top = statusBarHeight + 12.dp),
-                                            contentAlignment = Alignment.TopCenter
-                                        ) {
-                                            ChimaeraTransmissionToast(
-                                                message = message,
-                                                onDismiss = {
-                                                    navigation.pendingTransmission = null
-                                                    if (ChimaeraDiscovery.unlocked) {
-                                                        navigation.showCinematic = true
-                                                    }
-                                                }
-                                            )
-                                        }
-                                    }
-
-                                    // Cinematic Overlay
-                                    if (navigation.showCinematic) {
-                                        ChimaeraCinematic(
-                                            isFirstUnlock = navigation.isFirstUnlock,
-                                            onComplete = {
-                                                navigation.showCinematic = false
-                                                navigation.showGame = true
-                                            }
-                                        )
-                                    }
-
-                                    // Game Overlay
-                                    if (navigation.showGame) {
-                                        ChimaeraGame(
-                                            prefs = managerContext.sharedPreferences,
-                                            onExit = { navigation.showGame = false }
-                                        )
-                                    }
 
                                     // Top Fade
                                     Box(

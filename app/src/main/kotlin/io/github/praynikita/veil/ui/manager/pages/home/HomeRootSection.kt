@@ -1,4 +1,4 @@
-package io.github.praynikita.veil.ui.manager.pages.home
+﻿package io.github.praynikita.veil.ui.manager.pages.home
 
 import android.app.Activity
 import android.content.Intent
@@ -124,7 +124,6 @@ import kotlinx.coroutines.withContext
 import io.github.praynikita.veil.R
 import io.github.praynikita.veil.action.EnumQuickActions
 import io.github.praynikita.veil.common.BuildConfig
-import io.github.praynikita.veil.common.Constants
 import io.github.praynikita.veil.common.action.EnumAction
 import io.github.praynikita.veil.common.ui.rememberAsyncMutableState
 import io.github.praynikita.veil.common.ui.rememberAsyncMutableStateList
@@ -135,15 +134,11 @@ import io.github.praynikita.veil.common.ui.theme.LocalVeilSkin
 import io.github.praynikita.veil.ui.manager.theme.aetherGlass
 import io.github.praynikita.veil.ui.manager.Routes
 import io.github.praynikita.veil.ui.manager.ManagerTheme
-import io.github.praynikita.veil.ui.manager.ManagerAssistantEntry
-import io.github.praynikita.veil.ui.manager.ManagerAssistantTriggerStyle
 import io.github.praynikita.veil.ui.manager.theme.VeilPalette
 import io.github.praynikita.veil.ui.manager.data.UpdateDownloader
 import io.github.praynikita.veil.ui.manager.data.Updater
 import io.github.praynikita.veil.ui.manager.data.Updater.Channel
 import io.github.praynikita.veil.ui.manager.components.AestheticDialog
-import io.github.praynikita.veil.ui.setup.Requirements
-import io.github.praynikita.veil.ui.setup.SetupPreferences
 import io.github.praynikita.veil.ui.util.ActivityLauncherHelper
 import io.github.praynikita.veil.ui.util.AlertDialogs
 import io.github.praynikita.veil.ui.util.scaleOnPress
@@ -200,38 +195,6 @@ class HomeRootSection : Routes.Route() {
         }
     }
 
-    internal fun installedInstagramPackages(): List<String> {
-        val packageManager = context.androidContext.packageManager
-        return Constants.INSTAGRAM_PACKAGE_NAMES.filter { packageName ->
-            runCatching {
-                @Suppress("DEPRECATION")
-                packageManager.getPackageInfo(packageName, 0)
-                true
-            }.getOrDefault(false)
-        }
-    }
-
-    internal fun primaryInstagramPackage(): String {
-        return installedInstagramPackages().firstOrNull() ?: Constants.INSTAGRAM_PACKAGE_NAME
-    }
-
-    internal fun launchRedditUpdateSetup() {
-        val installMode = SetupPreferences.lastInstallModeName(context.sharedPreferences)
-        val skippedAutoSetup = SetupPreferences.wasAutoSetupSkipped(context.sharedPreferences)
-        val requirement = if (!skippedAutoSetup && installMode == "NON_ROOT") {
-            Requirements.REDDIT_REPATCH
-        } else {
-            Requirements.UPDATE_REDDIT
-        }
-        val currentContext = context.activity ?: context.androidContext
-        Intent(currentContext, io.github.praynikita.veil.ui.setup.SetupActivity::class.java).apply {
-            putExtra("requirements", requirement)
-            if (currentContext !is Activity) {
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            }
-            currentContext.startActivity(this)
-        }
-    }
 
     internal val heroGradientColors = listOf(
         Color(0xFF5C4B99),
@@ -268,36 +231,6 @@ class HomeRootSection : Routes.Route() {
                 }
             }
         }
-    }
-    internal val redditCards by lazy {
-        mutableMapOf<Pair<String, ImageVector>, Routes.() -> Unit>(
-            ("Force Stop Reddit" to Icons.Default.StopCircle) to {
-                context.forceStopTargetPackage(Constants.REDDIT_PACKAGE_NAME, "Reddit")
-            },
-            ("Open Reddit" to Icons.Default.OpenInNew) to {
-                context.openTargetPackage(Constants.REDDIT_PACKAGE_NAME, "Reddit")
-            }
-        )
-    }
-    internal val whatsAppCards by lazy {
-        mutableMapOf<Pair<String, ImageVector>, Routes.() -> Unit>(
-            ("Force Stop WhatsApp" to Icons.Default.StopCircle) to {
-                context.forceStopTargetPackage(Constants.WHATSAPP_PACKAGE_NAME, "WhatsApp")
-            },
-            ("Open WhatsApp" to Icons.Default.OpenInNew) to {
-                context.openTargetPackage(Constants.WHATSAPP_PACKAGE_NAME, "WhatsApp")
-            }
-        )
-    }
-    internal val instagramCards by lazy {
-        mutableMapOf<Pair<String, ImageVector>, Routes.() -> Unit>(
-            ("Force Stop Instagram" to Icons.Default.StopCircle) to {
-                context.forceStopTargetPackage(primaryInstagramPackage(), "Instagram")
-            },
-            ("Open Instagram" to Icons.Default.OpenInNew) to {
-                context.openTargetPackage(primaryInstagramPackage(), "Instagram")
-            }
-        )
     }
 
     @Composable
@@ -437,20 +370,11 @@ class HomeRootSection : Routes.Route() {
 
     @Composable
     private fun RowScope.HomeActionChips() {
-        val isRedditMode = remember { context.activeTargetApp == io.github.praynikita.veil.common.TargetApp.REDDIT }
-
-        ManagerAssistantEntry(
-            context = context,
-            routes = routes,
-            style = ManagerAssistantTriggerStyle.DEFAULT
-        )
-        if (!isRedditMode) {
-            TopBarActionChip(
-                icon = Icons.Filled.BugReport,
-                label = context.translation["manager.routes.home_logs"],
-                modifier = Modifier
-            ) { routes.homeLogs.navigate() }
-        }
+        TopBarActionChip(
+            icon = Icons.Filled.BugReport,
+            label = context.translation["manager.routes.home_logs"],
+            modifier = Modifier
+        ) { routes.homeLogs.navigate() }
         TopBarActionChip(
             icon = Icons.Filled.Info,
             label = translation["manager.routes.home_about"],

@@ -3,7 +3,6 @@ package io.github.praynikita.veil.setup.patch
 import com.google.gson.JsonParser
 import java.security.SecureRandom
 import java.util.concurrent.TimeUnit
-import io.github.praynikita.veil.common.TargetApp
 import okhttp3.OkHttpClient
 import okhttp3.Request
 
@@ -31,19 +30,14 @@ class AutoPatchServer(
         val downloadUrl: String,
     )
 
-    fun fetchLatestSnapchatApk(): LatestApk? = fetchLatestApk(TargetApp.SNAPCHAT)
-
-    fun fetchLatestRedditApk(): LatestApk? = fetchLatestApk(TargetApp.REDDIT)
-
-    fun fetchLatestApk(targetApp: TargetApp): LatestApk? {
-        targetApp.releaseRepositories().forEach { repository ->
-            fetchLatestApkFromRepository(targetApp, repository)?.let { return it }
+    fun fetchLatestSnapchatApk(): LatestApk? {
+        snapchatReleaseRepositories.forEach { repository ->
+            fetchLatestApkFromRepository(repository)?.let { return it }
         }
         return null
     }
 
     private fun fetchLatestApkFromRepository(
-        targetApp: TargetApp,
         repository: GithubRepository
     ): LatestApk? {
         val request = Request.Builder()
@@ -65,7 +59,9 @@ class AutoPatchServer(
                 name to downloadUrl
             }
 
-            val selected = selectApkAsset(targetApp, apkAssets) ?: return null
+            if (apkAssets.isEmpty()) return null
+
+            val selected = apkAssets[snapchatAssetRandom.nextInt(apkAssets.size)]
 
             return LatestApk(
                 tagName = tagName,
@@ -75,42 +71,13 @@ class AutoPatchServer(
         }
     }
 
-    private fun selectApkAsset(
-        targetApp: TargetApp,
-        apkAssets: List<Pair<String, String>>
-    ): Pair<String, String>? {
-        if (apkAssets.isEmpty()) return null
-
-        return when (targetApp) {
-            TargetApp.SNAPCHAT -> {
-                apkAssets[snapchatAssetRandom.nextInt(apkAssets.size)]
-            }
-
-            TargetApp.REDDIT -> apkAssets.first()
-            TargetApp.WHATSAPP -> null
-            TargetApp.INSTAGRAM -> null
-        }
-    }
-
     private data class GithubRepository(
         val owner: String,
         val name: String
     )
 
-    private fun TargetApp.releaseRepositories(): List<GithubRepository> {
-        return when (this) {
-            TargetApp.SNAPCHAT -> listOf(
-                GithubRepository("particle-box", "download-snap"),
-                GithubRepository("curious-freak", "download-snap")
-            )
-
-            TargetApp.REDDIT -> listOf(
-                GithubRepository("particle-box", "download-reddit"),
-                GithubRepository("curious-freak", "download-reddit")
-            )
-
-            TargetApp.WHATSAPP -> emptyList()
-            TargetApp.INSTAGRAM -> emptyList()
-        }
-    }
+    private val snapchatReleaseRepositories = listOf(
+        GithubRepository("particle-box", "download-snap"),
+        GithubRepository("curious-freak", "download-snap")
+    )
 }

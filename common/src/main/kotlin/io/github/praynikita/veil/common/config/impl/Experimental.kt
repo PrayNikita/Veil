@@ -56,11 +56,11 @@ class Experimental : ConfigContainer() {
     }
 
     class AccountSwitcherConfig : ConfigContainer(hasGlobalState = true) {
-        val autoBackupCurrentAccount = boolean("auto_backup_current_account", defaultValue = true)
+        val autoBackupCurrentAccount = boolean("auto_backup_current_account", defaultValue = false)
     }
 
     class AppLockConfig: ConfigContainer(hasGlobalState = true) {
-        val lockOnResume = boolean("lock_on_resume", defaultValue = true)
+        val lockOnResume = boolean("lock_on_resume", defaultValue = false)
     }
 
     val nativeHooks = container("native_hooks", NativeHooks()) { icon = Icons.Default.Memory; requireRestart() }
