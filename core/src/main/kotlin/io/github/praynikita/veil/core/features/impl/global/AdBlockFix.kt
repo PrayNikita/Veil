@@ -20,6 +20,7 @@ import io.github.praynikita.veil.mapper.impl.OperaPageViewControllerMapper
 import java.util.ArrayList
 import java.util.Collections
 import java.util.concurrent.ConcurrentHashMap
+import kotlin.random.Random
 
 class AdBlockFix : Feature("AdBlockFix") {
     companion object {
@@ -188,12 +189,13 @@ class AdBlockFix : Feature("AdBlockFix") {
 
                         val fingerprint = buildOperaFingerprint(paramMap)
                         val now = SystemClock.elapsedRealtime()
-                        if (fingerprint == lastAutoSkippedOperaFingerprint && now - lastAutoSkippedOperaAt < 1_500L) {
+                        if (fingerprint == lastAutoSkippedOperaFingerprint && now - lastAutoSkippedOperaAt < 3_500L) {
                             return@hook
                         }
                         lastAutoSkippedOperaFingerprint = fingerprint
                         lastAutoSkippedOperaAt = now
 
+                        val delay = 800L + Random.nextLong(0L, 2_001L)
                         runOnUiThread {
                             context.mainActivity?.window?.decorView?.postDelayed({
                                 context.mainActivity?.window?.decorView?.let { decorView ->
@@ -201,7 +203,7 @@ class AdBlockFix : Feature("AdBlockFix") {
                                     val y = decorView.height * 0.5f
                                     decorView.dispatchSyntheticTap(x, y)
                                 }
-                            }, 70L)
+                            }, delay)
                         }
                     }
                 }
