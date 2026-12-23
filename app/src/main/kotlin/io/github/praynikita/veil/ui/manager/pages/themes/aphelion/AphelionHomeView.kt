@@ -98,6 +98,9 @@ fun HomeRootSection.AphelionHomeView(
     val latestUpdate by rememberAsyncMutableState<io.github.praynikita.veil.ui.manager.data.Updater.LatestRelease?>(defaultValue = null) {
         Updater.getLatestRelease(Channel.STABLE)
     }
+    val sharedPrefs = remember { context.sharedPreferences }
+    var skippedUpdateVersion by remember { mutableStateOf(Updater.skippedVersion(sharedPrefs)) }
+    val availableUpdate = latestUpdate?.takeIf { it.versionName != skippedUpdateVersion }
     val downloadState by UpdateDownloader.downloadState.collectAsState()
     val downloadProgress by UpdateDownloader.downloadProgress.collectAsState()
     val isVeilAuraActive by rememberPreferenceBool("debug_test_mode", true)
@@ -529,7 +532,7 @@ fun HomeRootSection.AphelionHomeView(
                     }
                 }
 
-                if (latestUpdate != null) {
+                if (availableUpdate != null) {
                     Surface(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(20.dp),
@@ -560,7 +563,7 @@ fun HomeRootSection.AphelionHomeView(
                                 Text(
                                     text = translation.format(
                                         "update_content",
-                                        "version" to latestUpdate!!.versionName
+                                        "version" to availableUpdate.versionName
                                     ),
                                     color = skin.textPrimary.copy(alpha = 0.82f),
                                     fontSize = 12.sp,
@@ -575,21 +578,41 @@ fun HomeRootSection.AphelionHomeView(
                                 when (currentDownloadState) {
                                     io.github.praynikita.veil.ui.manager.data.UpdateDownloader.DownloadState.IDLE,
                                     io.github.praynikita.veil.ui.manager.data.UpdateDownloader.DownloadState.FAILED -> {
-                                        Button(
-                                            onClick = { onUpdateAction() },
-                                            shape = RoundedCornerShape(50),
-                                            colors = ButtonDefaults.buttonColors(
-                                                containerColor = skin.textPrimary,
-                                                contentColor = skin.cardOverlayColor 
-                                            ),
-                                            border = BorderStroke(1.dp, skin.textPrimary.copy(alpha = 0.12f)),
-                                            contentPadding = PaddingValues(12.dp)
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(2.dp)
                                         ) {
-                                            Icon(
-                                                imageVector = Icons.Default.Download,
-                                                contentDescription = translation["download_icon_description"],
-                                                modifier = Modifier.size(18.dp)
-                                            )
+                                            TextButton(
+                                                onClick = {
+                                                    Updater.skipVersion(sharedPrefs, availableUpdate.versionName)
+                                                    skippedUpdateVersion = availableUpdate.versionName
+                                                    context.shortToast(translation["update_skipped_toast"])
+                                                },
+                                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
+                                            ) {
+                                                Text(
+                                                    text = translation["skip_update_button"],
+                                                    color = skin.textPrimary.copy(alpha = 0.72f),
+                                                    fontSize = 12.sp,
+                                                    fontWeight = FontWeight.Medium
+                                                )
+                                            }
+                                            Button(
+                                                onClick = { onUpdateAction() },
+                                                shape = RoundedCornerShape(50),
+                                                colors = ButtonDefaults.buttonColors(
+                                                    containerColor = skin.textPrimary,
+                                                    contentColor = skin.cardOverlayColor 
+                                                ),
+                                                border = BorderStroke(1.dp, skin.textPrimary.copy(alpha = 0.12f)),
+                                                contentPadding = PaddingValues(12.dp)
+                                            ) {
+                                                Icon(
+                                                    imageVector = Icons.Default.Download,
+                                                    contentDescription = translation["download_icon_description"],
+                                                    modifier = Modifier.size(18.dp)
+                                                )
+                                            }
                                         }
                                     }
 
