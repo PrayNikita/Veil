@@ -144,6 +144,8 @@ data class RandomizedDeviceProfile(
         fun fromJson(json: String): RandomizedDeviceProfile {
             val root = JSONObject(json)
             val deviceInfoJson = root.getJSONObject("deviceInfo")
+            val localeTag = root.getString("localeTag")
+            val countryIso = root.getString("countryIso")
             return RandomizedDeviceProfile(
                 schemaVersion = root.getInt("schemaVersion"),
                 profileId = root.getString("profileId"),
@@ -173,11 +175,13 @@ data class RandomizedDeviceProfile(
                 advertisingId = root.getString("advertisingId"),
                 wifiMacAddress = root.getString("wifiMacAddress"),
                 bluetoothMacAddress = root.getString("bluetoothMacAddress"),
-                ipAddress = root.optString("ipAddress").ifBlank { defaultFallbackIpAddress() },
+                ipAddress = root.optString("ipAddress").ifBlank {
+                    RandomizedDeviceProfileStore.fallbackIpAddress(localeTag, countryIso)
+                },
                 wifiSsid = root.getString("wifiSsid"),
                 wifiRssi = root.getInt("wifiRssi"),
-                localeTag = root.getString("localeTag"),
-                countryIso = root.getString("countryIso"),
+                localeTag = localeTag,
+                countryIso = countryIso,
                 timeZoneId = root.getString("timeZoneId"),
                 timeZoneDisplayName = root.getString("timeZoneDisplayName"),
                 networkType = root.getInt("networkType"),
@@ -228,7 +232,6 @@ data class RandomizedDeviceProfile(
             return jsonObject.keys().asSequence().associateWith { jsonObject.getInt(it) }
         }
 
-        private fun defaultFallbackIpAddress(): String = "23.42.18.101"
     }
 }
 
@@ -237,6 +240,12 @@ object RandomizedDeviceProfileStore {
     private const val schemaVersion = 5
     private const val profileKey = "randomized_device_profile"
     private val random = SecureRandom()
+
+    fun fallbackIpAddress(localeTag: String, countryIso: String): String {
+        val region = regionProfiles.firstOrNull { it.localeTag.equals(localeTag, ignoreCase = true) }
+            ?: regionProfiles.firstOrNull { it.countryIso.equals(countryIso, ignoreCase = true) }
+        return region?.randomPublicIpAddress() ?: randomPublicIpv4()
+    }
 
     fun getOrCreate(context: Context, logger: AbstractLogger, generationToken: String?): RandomizedDeviceProfile {
         val prefs = context.getSharedPreferences(prefsName, Context.MODE_PRIVATE)

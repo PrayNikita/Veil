@@ -74,11 +74,11 @@ class Experimental : ConfigContainer() {
     val voiceNoteAutoPlay = boolean("voice_note_auto_play") { requireRestart() }
     val friendNotes = boolean("friend_notes") { requireRestart() }
     val contextMenuFix = boolean("context_menu_fix") { requireRestart() }
-    val cofExperiments = multiple("cof_experiments", *cofExperimentList.toTypedArray()) { requireRestart(); addNotices(FeatureNotice.UNSTABLE) }
+    val cofExperiments = multiple("cof_experiments", *cofExperimentList.toTypedArray()) { requireRestart(); addNotices(FeatureNotice.UNSTABLE, FeatureNotice.BAN_RISK) }
     val appLock = container("app_lock", AppLockConfig()) { requireRestart(); addNotices(FeatureNotice.UNSTABLE) }
-    val infiniteStoryBoost = boolean("infinite_story_boost")
+    val infiniteStoryBoost = boolean("infinite_story_boost") { addNotices(FeatureNotice.BAN_RISK) }
     val meoPasscodeBypass = boolean("meo_passcode_bypass")
-    val noFriendScoreDelay = boolean("no_friend_score_delay") { requireRestart()}
+    val noFriendScoreDelay = boolean("no_friend_score_delay") { requireRestart(); addNotices(FeatureNotice.BAN_RISK, FeatureNotice.UNSTABLE) }
     val bestFriendPinning = boolean("best_friend_pinning") { requireRestart(); addNotices(FeatureNotice.UNSTABLE) }
     val e2eEncryption = container("e2ee", E2EEConfig()) { requireRestart() }
     val hiddenSnapchatPlusFeatures = boolean("hidden_snapchat_plus_features") {

@@ -1,6 +1,7 @@
 pub mod util;
 pub mod linker_hook;
 pub mod duplex_hook;
+pub mod device_spoof_hook;
 pub mod sqlite_hook;
 pub mod fstat_hook;
 pub mod unary_call_hook;

@@ -181,6 +181,7 @@ class NativeLib {
     private external fun evaluateApiInvocationNative(methodId: String, annotations: String, outDecision: NativeDecision)
     private external fun runEndpointSelfTest(testMode: Boolean): Boolean
     private external fun setChecksums(checksums: String)
+    private external fun setSpoofedSystemPropertiesNative(properties: String)
     external fun setTestMode(testMode: Boolean)
     external fun setInLoginSignup(inLoginSignup: Boolean)
 
@@ -204,5 +205,10 @@ class NativeLib {
     fun isEndpointBlockerHealthy(testMode: Boolean = false): Boolean {
         if (!initialized) return false
         return runEndpointSelfTest(testMode)
+    }
+
+    fun setSpoofedSystemProperties(properties: String) {
+        if (!initialized) return
+        setSpoofedSystemPropertiesNative(properties)
     }
 }

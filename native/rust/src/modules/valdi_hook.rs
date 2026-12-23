@@ -126,23 +126,42 @@ def_hook!(
         let mut tags = valdi_module.get_tags();
         let mut found = false;
 
-        for (tag1, tag2) in tags.iter_mut() {
-            let name = tag1.to_string().unwrap_or_default();
-            if name.ends_with("src/utils/converter.js") {
-                let mut hooked_content = loader_data.as_bytes().to_vec();
-                hooked_content.extend_from_slice(tag2.get_buffer());
-                *tag2 = ModuleTag::new(true, hooked_content);
-                found = true;
-                debug!("Valdi loader prepended to {} in {}", name, path);
+        const TARGET_PATTERNS: &[&str] = &[
+            "src/utils/converter.js",
+            "utils/converter.js",
+            "/converter.js",
+            "converter.js",
+            "src/utils/index.js",
+            "utils/index.js",
+        ];
+
+        let mut target_index: Option<usize> = None;
+        for pattern in TARGET_PATTERNS {
+            if let Some(index) = tags.iter().position(|(tag, _)| {
+                tag.to_string()
+                    .map(|name| name.ends_with(pattern))
+                    .unwrap_or(false)
+            }) {
+                target_index = Some(index);
                 break;
             }
+        }
+
+        if let Some(index) = target_index {
+            let (tag1, tag2) = &mut tags[index];
+            let name = tag1.to_string().unwrap_or_default();
+            let mut hooked_content = loader_data.as_bytes().to_vec();
+            hooked_content.extend_from_slice(tag2.get_buffer());
+            *tag2 = ModuleTag::new(true, hooked_content);
+            found = true;
+            debug!("Valdi loader prepended to {} in {}", name, path);
         }
 
         if !found {
             let mut warned = MISSING_TARGET_WARNED.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
             if warned.insert(path.to_string()) {
                 warn!(
-                    "Valdi loader target src/utils/converter.js not found in {} ({} tags); loader not injected",
+                    "Valdi loader target (converter.js) not found in {} ({} tags); loader not injected",
                     path,
                     tags.len()
                 );

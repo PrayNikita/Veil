@@ -15,7 +15,7 @@ mod secstrings;
 
 use android_logger::Config;
 use log::LevelFilter;
-use modules::{valdi_hook, custom_font_hook, duplex_hook, fstat_hook, linker_hook, sqlite_hook, unary_call_hook};
+use modules::{valdi_hook, custom_font_hook, duplex_hook, device_spoof_hook, fstat_hook, linker_hook, sqlite_hook, unary_call_hook};
 
 use jni::{JNIEnv, JavaVM, NativeMethod};
 use jni::objects::{JObject, JString, JClass, JValue};
@@ -106,6 +106,11 @@ pub extern "system" fn JNI_OnLoad(_vm: JavaVM, _: *mut c_void) -> jint {
                 fn_ptr: evaluateNetworkRequest as *mut c_void,
             },
             NativeMethod {
+                name: "setSpoofedSystemPropertiesNative".into(),
+                sig: "(Ljava/lang/String;)V".into(),
+                fn_ptr: setSpoofedSystemProperties as *mut c_void,
+            },
+            NativeMethod {
                 name: "shouldBlockDuplexClient".into(),
                 sig: "(Ljava/lang/String;)Z".into(),
                 fn_ptr: shouldBlockDuplexClient as *mut c_void,
@@ -191,6 +196,27 @@ extern "system" fn pre_init(_env: JNIEnv, _class: JObject) {
             error!("{} init failed: {:?}", name, error);
         }
     }
+
+    if skip_all || debug_prop("nosystempropspoof") {
+        info!("pre_init: skipping device_spoof_hook (debug prop)");
+    } else if duplex_hook::native_bridge_active() && !debug_prop("enablenativespoof") {
+        info!("pre_init: skipping device_spoof_hook (native bridge active)");
+    } else if let Err(error) = std::panic::catch_unwind(device_spoof_hook::init) {
+        error!("device_spoof_hook init failed: {:?}", error);
+    }
+}
+
+#[allow(non_snake_case)]
+extern "system" fn setSpoofedSystemProperties(mut env: JNIEnv, _class: JClass, properties: JString) {
+    let json: String = match env.get_string(&properties) {
+        Ok(value) => value.into(),
+        Err(error) => {
+            warn!("setSpoofedSystemProperties: failed to read string: {:?}", error);
+            let _ = env.exception_clear();
+            return;
+        }
+    };
+    device_spoof_hook::set_properties(&json);
 }
 
 extern "system" fn init(mut env: JNIEnv, _class: JObject, signature_cache: JString, class_loader: JObject) -> jstring {

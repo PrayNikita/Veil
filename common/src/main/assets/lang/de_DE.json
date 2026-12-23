@@ -1690,7 +1690,7 @@
                     },
                     "better_location": {
                         "name": "Besserer Standort",
-                        "description": "Verbessert den Snapchat-Standort",
+                        "description": "Verbessert den Snapchat-Standort. Hinweis: bleibt unabhängig vom EndpointsBlocker aktiv und kann serverseitig erkannt werden",
                         "properties": {
                             "spoof_location": {
                                 "name": "Standort fälschen",
@@ -1945,7 +1945,7 @@
                         "properties": {
                             "composer_hooks": {
                                 "name": "Composer Hooks",
-                                "description": "Injiziert Code in das Composer Cross-Platform UI Framework",
+                                "description": "Experimentelles Opt-In: injiziert Code in das Composer Cross-Platform UI Framework. Dieser Hook kann nach Snapchat-Updates still brechen und birgt ein Ban-Risiko",
                                 "properties": {
                                     "show_first_created_username": {
                                         "name": "Zuerst erstellten Benutzernamen anzeigen",
