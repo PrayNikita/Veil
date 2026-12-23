@@ -101,18 +101,6 @@ object SetupPreferences {
     }
 
     fun preferredTargetApp(sharedPreferences: SharedPreferences): TargetApp {
-        val completed = completedTargetApps(sharedPreferences)
-        val selected = selectedTargetApps(sharedPreferences)
-        val knownTargets = completed + selected
-        return when {
-            TargetApp.REDDIT in knownTargets && TargetApp.SNAPCHAT !in knownTargets -> TargetApp.REDDIT
-            TargetApp.WHATSAPP in knownTargets && TargetApp.SNAPCHAT !in knownTargets && TargetApp.REDDIT !in knownTargets -> TargetApp.WHATSAPP
-            TargetApp.INSTAGRAM in knownTargets && TargetApp.SNAPCHAT !in knownTargets && TargetApp.REDDIT !in knownTargets && TargetApp.WHATSAPP !in knownTargets -> TargetApp.INSTAGRAM
-            TargetApp.SNAPCHAT in knownTargets -> TargetApp.SNAPCHAT
-            TargetApp.REDDIT in knownTargets -> TargetApp.REDDIT
-            TargetApp.WHATSAPP in knownTargets -> TargetApp.WHATSAPP
-            TargetApp.INSTAGRAM in knownTargets -> TargetApp.INSTAGRAM
-            else -> TargetApp.SNAPCHAT
-        }
+        return TargetApp.SNAPCHAT
     }
 }

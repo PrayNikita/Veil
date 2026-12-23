@@ -145,16 +145,9 @@ class SetupActivity : ComponentActivity() {
             finish()
         }
         val requirements = intent.getIntExtra("requirements", Requirements.FIRST_RUN)
-        val isRedditRepatchFlow = requirements and Requirements.REDDIT_REPATCH == Requirements.REDDIT_REPATCH
         val isSnapchatInstallFlow = requirements and Requirements.INSTALL_SNAPCHAT == Requirements.INSTALL_SNAPCHAT
-        val isRedditInstallFlow = requirements and Requirements.INSTALL_REDDIT == Requirements.INSTALL_REDDIT
-        val isRedditUpdateFlow = requirements and Requirements.UPDATE_REDDIT == Requirements.UPDATE_REDDIT
-        val isTargetInstallFlow = isSnapchatInstallFlow || isRedditInstallFlow || isRedditUpdateFlow
-        val targetInstallApps = when {
-            isSnapchatInstallFlow -> setOf(TargetApp.SNAPCHAT)
-            isRedditInstallFlow || isRedditUpdateFlow -> setOf(TargetApp.REDDIT)
-            else -> emptySet()
-        }
+        val isTargetInstallFlow = isSnapchatInstallFlow
+        val targetInstallApps = setOf(TargetApp.SNAPCHAT)
         val setupPrefs = setupContext.sharedPreferences
         fun hasRequirement(requirement: Int) = requirements and requirement == requirement
         val wasInProgress = setupPrefs.getBoolean("setup_in_progress", false)
@@ -174,7 +167,6 @@ class SetupActivity : ComponentActivity() {
         )
         val selectedAppsChoice = mutableStateOf(
             when {
-                isRedditRepatchFlow -> setOf(TargetApp.REDDIT)
                 isTargetInstallFlow -> targetInstallApps
                 else -> parseSetupTargetApps(
                     persistedSelectedApps,
@@ -218,10 +210,7 @@ class SetupActivity : ComponentActivity() {
             if (isFirstRunFlow || hasRequirement(Requirements.LANGUAGE)) {
                 add(PickLanguageScreen().apply { route = "language" })
                 if (isFirstRunFlow) {
-                    add(IntroShowcaseScreen(
-                        selectedAppsProvider = { selectedAppsChoice.value },
-                        onSelectionChanged = { selectedAppsChoice.value = it }
-                    ).apply { route = "introShowcase" })
+                    add(IntroShowcaseScreen().apply { route = "introShowcase" })
                 }
                 if (isFirstRunFlow) {
                     add(InstallModeScreen(
@@ -250,29 +239,13 @@ class SetupActivity : ComponentActivity() {
                 ).apply { route = "installMode" })
             }
             if (isFirstRunFlow || isTargetInstallFlow) {
-                add(RootInstallSnapchatScreen(
-                    selectedAppsProvider = { selectedAppsChoice.value },
-                    allowInstalledTarget = isRedditUpdateFlow
-                ).apply { route = "rootInstallSnapchat" })
+                add(RootInstallSnapchatScreen().apply { route = "rootInstallSnapchat" })
                 add(PatchSnapchatScreen(
-                    selectedAppsProvider = { selectedAppsChoice.value },
-                    flow = if (isRedditUpdateFlow) {
-                        io.github.praynikita.veil.ui.setup.screens.impl.SetupInstallFlow.REPATCH
-                    } else {
-                        io.github.praynikita.veil.ui.setup.screens.impl.SetupInstallFlow.PATCH
-                    }
+                    flow = io.github.praynikita.veil.ui.setup.screens.impl.SetupInstallFlow.PATCH
                 ).apply { route = "patchSnapchat" })
             }
-            if (isRedditRepatchFlow) {
-                add(PatchSnapchatScreen(
-                    selectedAppsProvider = { setOf(TargetApp.REDDIT) },
-                    flow = io.github.praynikita.veil.ui.setup.screens.impl.SetupInstallFlow.REPATCH
-                ).apply { route = "repatchReddit" })
-            }
             if (isFirstRunFlow || hasRequirement(Requirements.GRANT_PERMISSIONS) || isSnapchatInstallFlow) {
-                add(PermissionsScreen(
-                    selectedAppsProvider = { selectedAppsChoice.value }
-                ).apply { route = "permissions" })
+                add(PermissionsScreen().apply { route = "permissions" })
             }
             if (isFirstRunFlow || hasRequirement(Requirements.SAVE_FOLDER) || isSnapchatInstallFlow) {
                 add(SaveFolderScreen().apply { route = "saveFolder" })
@@ -346,22 +319,16 @@ class SetupActivity : ComponentActivity() {
             }
             val visibleScreens = remember(skipPatch, installMode, selectedApps) {
                 requiredScreens.filterNot { screen ->
-                    if (!isRedditRepatchFlow && skipPatch && (screen is PatchSnapchatScreen || screen is RootInstallSnapchatScreen)) {
+                    if (skipPatch && (screen is PatchSnapchatScreen || screen is RootInstallSnapchatScreen)) {
                         return@filterNot true
                     }
-                    if (!isRedditRepatchFlow && installMode == null && (screen is PatchSnapchatScreen || screen is RootInstallSnapchatScreen)) {
+                    if (installMode == null && (screen is PatchSnapchatScreen || screen is RootInstallSnapchatScreen)) {
                         return@filterNot true
                     }
-                    if (!isRedditRepatchFlow && installMode == InstallMode.ROOT && screen is PatchSnapchatScreen) {
+                    if (installMode == InstallMode.ROOT && screen is PatchSnapchatScreen) {
                         return@filterNot true
                     }
                     if (installMode == InstallMode.NON_ROOT && screen is RootInstallSnapchatScreen) {
-                        return@filterNot true
-                    }
-                    if (selectedApps.isNotEmpty() && TargetApp.SNAPCHAT !in selectedApps && screen is MappingsScreen) {
-                        return@filterNot true
-                    }
-                    if (selectedApps == setOf(TargetApp.REDDIT) && screen is SaveFolderScreen) {
                         return@filterNot true
                     }
                     false
@@ -414,8 +381,6 @@ class SetupActivity : ComponentActivity() {
                         val nextRoute = visibleScreens[currentStepIndex + 1].route
                         currentRoute = nextRoute
                     } else {
-                        val preferredTarget = listOf(TargetApp.SNAPCHAT, TargetApp.REDDIT, TargetApp.WHATSAPP, TargetApp.INSTAGRAM)
-                            .firstOrNull { it in selectedApps }
                         if (isFirstRunFlow || isTargetInstallFlow) {
                             SetupPreferences.saveSetupChoices(
                                 setupPrefs,
@@ -426,9 +391,6 @@ class SetupActivity : ComponentActivity() {
                         }
                         if (isFirstRunFlow || (isTargetInstallFlow && !skipPatch)) {
                             SetupPreferences.addCompletedTargets(setupPrefs, selectedApps)
-                        }
-                        if (isFirstRunFlow || !skipPatch) {
-                            preferredTarget?.let { setupContext.setActiveTargetApp(it) }
                         }
                         clearProgress()
                         endActivity()
@@ -637,7 +599,7 @@ private fun SetupScreen.meta(context: RemoteSideContext): SetupStepMeta {
         is IntroShowcaseScreen -> SetupStepMeta(
             route = route,
             title = "Supported apps",
-            subtitle = "Choose Snapchat, Reddit, or both",
+            subtitle = "Snapchat only",
             icon = Icons.Filled.AutoAwesome
         )
 
