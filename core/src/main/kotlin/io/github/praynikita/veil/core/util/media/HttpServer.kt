@@ -6,9 +6,12 @@ import java.io.BufferedReader
 import java.io.InputStream
 import java.io.InputStreamReader
 import java.io.PrintWriter
+import java.net.InetAddress
+import java.net.InetSocketAddress
 import java.net.ServerSocket
 import java.net.Socket
 import java.net.SocketException
+import java.security.SecureRandom
 import java.util.Locale
 import java.util.StringTokenizer
 import java.util.concurrent.ConcurrentHashMap
@@ -20,6 +23,14 @@ class HttpServer(
     private val timeout: Int = 15000 // Optimized: 15s Middle Ground
 ) {
     private fun newRandomPort() = Random.nextInt(10000, 65535)
+
+    private val secureRandom = SecureRandom()
+
+    private fun newContentKey(): String {
+        val bytes = ByteArray(16)
+        secureRandom.nextBytes(bytes)
+        return bytes.joinToString("") { "%02x".format(it) }
+    }
 
     var port = newRandomPort()
         private set
@@ -62,7 +73,7 @@ class HttpServer(
                             try {
                                 serverSocket = ServerSocket().apply {
                                     reuseAddress = true
-                                    bind(java.net.InetSocketAddress(port))
+                                    bind(InetSocketAddress(InetAddress.getLoopbackAddress(), port))
                                     soTimeout = timeout + 5000
                                 }
                                 break
@@ -118,7 +129,7 @@ class HttpServer(
     }
 
     fun putDownloadableContent(inputStream: InputStream, size: Long): String {
-        val key = System.nanoTime().toString(16)
+        val key = newContentKey()
         cachedData[key] = object : HttpContent() {
             override val contentType: String = "application/octet-stream"
             override val chunked: Boolean = false
@@ -135,7 +146,7 @@ class HttpServer(
     }
 
     fun putContent(httpContent: HttpContent): String {
-        val key = System.nanoTime().toString(16)
+        val key = newContentKey()
         cachedData[key] = httpContent
         return "http://127.0.0.1:$port/$key"
     }
