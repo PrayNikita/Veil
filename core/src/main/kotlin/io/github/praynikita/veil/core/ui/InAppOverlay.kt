@@ -33,13 +33,14 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
-import io.github.praynikita.veil.common.ui.AppMaterialTheme
 import io.github.praynikita.veil.common.ui.createComposeView
+import io.github.praynikita.veil.common.ui.theme.LocalVeilSkin
 import io.github.praynikita.veil.common.util.ktx.copyToClipboard
 import io.github.praynikita.veil.core.event.Event
 import io.github.praynikita.veil.core.ModContext
@@ -93,10 +94,9 @@ class InAppOverlay(
                 val contentView = activity.findViewById<FrameLayout>(android.R.id.content)
                 contentView.children().forEach { it.visibility = View.GONE }
                 val screenView = createComposeView(safeContext) {
-                    AppMaterialTheme(isDarkTheme = true) {
-                        val auroraGradient = Brush.verticalGradient(
-                            listOf(Color(0xFF2E2E69), Color(0xFF1E1E45))
-                        )
+                    VeilOverlayTheme(null) {
+                        val skin = LocalVeilSkin.current
+                        val cardShape = RoundedCornerShape(28.dp)
                         Surface(
                             modifier = Modifier.fillMaxSize(),
                             color = Color.Transparent
@@ -104,40 +104,44 @@ class InAppOverlay(
                             Box(
                                 modifier = Modifier
                                     .fillMaxSize()
-                                    .background(auroraGradient),
+                                    .background(skin.backgroundGradient)
+                                    .padding(24.dp),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Column(
                                     modifier = Modifier
                                         .fillMaxWidth()
+                                        .clip(cardShape)
+                                        .background(skin.cardOverlayColor)
+                                        .border(1.dp, skin.glowPrimary.copy(alpha = 0.35f), cardShape)
                                         .padding(24.dp),
                                     horizontalAlignment = Alignment.CenterHorizontally
                                 ) {
                                     Text(
                                         text = "Veil",
-                                        fontSize = 32.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = Color.White
+                                        style = MaterialTheme.typography.displaySmall,
+                                        color = skin.textPrimary
                                     )
-                                    Spacer(modifier = Modifier.height(40.dp))
+                                    Spacer(modifier = Modifier.height(16.dp))
                                     Text(
                                         text = content,
-                                        fontSize = 18.sp,
-                                        color = Color.White.copy(alpha = 0.9f)
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        color = skin.textSecondary,
+                                        textAlign = TextAlign.Center
                                     )
-                                    Spacer(modifier = Modifier.height(60.dp))
+                                    Spacer(modifier = Modifier.height(32.dp))
                                     Row(
                                         modifier = Modifier.fillMaxWidth(),
                                         horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally)
                                     ) {
                                         throwable?.let {
-                                            Button(
+                                            OutlinedButton(
                                                 onClick = {
                                                     contentView.context.copyToClipboard(it.stackTraceToString())
                                                 },
-                                                colors = ButtonDefaults.buttonColors(
-                                                    containerColor = Color.White.copy(alpha = 0.1f),
-                                                    contentColor = Color.White
+                                                border = BorderStroke(1.dp, skin.textPrimary.copy(alpha = 0.25f)),
+                                                colors = ButtonDefaults.outlinedButtonColors(
+                                                    contentColor = skin.textPrimary
                                                 )
                                             ) {
                                                 Text("Copy error")
@@ -148,8 +152,8 @@ class InAppOverlay(
                                                 exitProcess(1)
                                             },
                                             colors = ButtonDefaults.buttonColors(
-                                                containerColor = MaterialTheme.colorScheme.primary,
-                                                contentColor = MaterialTheme.colorScheme.onPrimary
+                                                containerColor = skin.glowPrimary,
+                                                contentColor = skin.primaryButtonText
                                             )
                                         ) {
                                             Text("Exit App")
@@ -294,6 +298,7 @@ class InAppOverlay(
             ) {
                 val seconds = (elapsedTime / 1000) % 60
                 val minutes = (elapsedTime / 1000) / 60
+                val skin = LocalVeilSkin.current
 
                 val infiniteTransition = rememberInfiniteTransition(label = "pulse")
                 val pulseRatio by infiniteTransition.animateFloat(
@@ -308,7 +313,8 @@ class InAppOverlay(
 
                 Row(
                     modifier = Modifier
-                        .background(Color.Black.copy(alpha = 0.5f), CircleShape)
+                        .background(skin.cardOverlayColor.copy(alpha = 0.92f), CircleShape)
+                        .border(1.dp, skin.glowPrimary.copy(alpha = 0.35f), CircleShape)
                         .padding(horizontal = 12.dp, vertical = 6.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -316,11 +322,11 @@ class InAppOverlay(
                     Box(
                         modifier = Modifier
                             .size(10.dp)
-                            .background(Color.Red.copy(alpha = pulseRatio), CircleShape)
+                            .background(skin.glowPrimary.copy(alpha = pulseRatio), CircleShape)
                     )
                     Text(
                         text = String.format("%02d:%02d", minutes, seconds),
-                        color = Color.White,
+                        color = skin.textPrimary,
                         fontWeight = FontWeight.SemiBold,
                         fontSize = 17.sp
                     )
@@ -408,45 +414,48 @@ class InAppOverlay(
                 exit = fadeOut(animationSpec = tween(durationMillis = 150))
             ) {
                 val uiDesign = context.config.downloader.callRecorder.callRecorderUiDesign.get()
-                val isDark = context.mainActivity?.isDarkTheme() != false
-                
+                val skin = LocalVeilSkin.current
+                val recordingColor = if (uiDesign == "default") skin.primaryButtonText else Color.Red
+
                 val containerColor = when (uiDesign) {
-                    "default" -> if (isDark) Color(0xFF2D2D30) else Color(0xFFEFEFF0)
+                    "default" -> skin.cardOverlayColor
                     "cyber" -> Color(0xFF000000)
                     "frost" -> Color(0xB3FFFFFF)
                     "snapchat" -> Color(0xFFFFFC00)
-                    else -> if (isDark) Color(0xFF2D2D30) else Color(0xFFEFEFF0)
+                    else -> skin.cardOverlayColor
                 }
 
                 val contentColor = when (uiDesign) {
-                    "default" -> if (isDark) Color(0xFFE4E4E4) else Color(0xFF1F1F1F)
+                    "default" -> skin.primaryButtonText
+                    "cyber" -> Color.White
                     "frost" -> Color(0xFF333333)
                     "snapchat" -> Color.Black
-                    else -> Color.White
+                    else -> skin.textPrimary
                 }
 
                 val buttonBackground = when (uiDesign) {
-                    "default" -> if (isDark) Color.White.copy(alpha = 0.12f) else Color.Black.copy(alpha = 0.08f)
+                    "default" -> skin.primaryButtonText.copy(alpha = 0.14f)
                     "cyber" -> Color(0xFF00E5FF).copy(alpha = 0.1f)
                     "frost" -> Color.Black.copy(alpha = 0.1f)
                     "snapchat" -> Color.Black
-                    else -> if (isDark) Color.White.copy(alpha = 0.12f) else Color.Black.copy(alpha = 0.08f)
+                    else -> skin.textPrimary.copy(alpha = 0.10f)
                 }
 
                 val buttonIconColor = when (uiDesign) {
-                    "default" -> if (isDark) Color(0xFFE4E4E4) else Color(0xFF1F1F1F)
+                    "default" -> skin.primaryButtonText
                     "snapchat" -> Color.White
                     "frost" -> Color(0xFF333333)
                     "cyber" -> Color(0xFF00E5FF)
-                    else -> Color.White
+                    else -> skin.textPrimary
                 }
 
                 val auroraGradient = Brush.horizontalGradient(
                     listOf(
-                        Color(0xFF6F28A8),
-                        Color(0xFF0059B7)
+                        skin.glowPrimary,
+                        skin.glowSecondary
                     )
                 )
+                val defaultGlow = skin.glowPrimary.copy(alpha = 0.6f)
 
                 Card(
                     modifier = Modifier
@@ -454,8 +463,16 @@ class InAppOverlay(
                         .shadow(
                             elevation = 16.dp, 
                             shape = CircleShape,
-                            ambientColor = if (uiDesign == "cyber") Color(0xFF00E5FF) else Color.Black,
-                            spotColor = if (uiDesign == "cyber") Color(0xFF00E5FF) else Color.Black
+                            ambientColor = when (uiDesign) {
+                                "cyber" -> Color(0xFF00E5FF)
+                                "default" -> defaultGlow
+                                else -> Color.Black
+                            },
+                            spotColor = when (uiDesign) {
+                                "cyber" -> Color(0xFF00E5FF)
+                                "default" -> defaultGlow
+                                else -> Color.Black
+                            }
                         )
                         .then(when (uiDesign) {
                             "cyber" -> Modifier.background(
@@ -515,12 +532,12 @@ class InAppOverlay(
                                                 modifier = Modifier
                                                     .size(10.dp)
                                                     .scale(pulseScale)
-                                                    .background(Color.Red.copy(alpha = pulseAlpha), CircleShape)
+                                                    .background(recordingColor.copy(alpha = pulseAlpha), CircleShape)
                                             )
                                             Box(
                                                 modifier = Modifier
                                                     .size(10.dp)
-                                                    .background(Color.Red, CircleShape)
+                                                    .background(recordingColor, CircleShape)
                                             )
                                         }
                                     } else {
@@ -550,13 +567,13 @@ class InAppOverlay(
                                                         modifier = Modifier
                                                             .size(6.dp)
                                                             .scale(pulseScale)
-                                                            .background(Color.Red.copy(alpha = pulseAlpha), CircleShape)
+                                                            .background(recordingColor.copy(alpha = pulseAlpha), CircleShape)
                                                     )
                                                     // Solid Inner Core
                                                     Box(
                                                         modifier = Modifier
                                                             .size(6.dp)
-                                                            .background(Color.Red, CircleShape)
+                                                            .background(recordingColor, CircleShape)
                                                     )
                                                 }
                                                 Spacer(modifier = Modifier.width(6.dp))
@@ -810,17 +827,19 @@ class InAppOverlay(
                         alpha = progress
                     }
             ) {
+                val skin = LocalVeilSkin.current
                 val bypassGradient = if (isWorking) Brush.horizontalGradient(
                     listOf(
-                        Color(0xFF6F28A8).copy(alpha = 0.7f),
-                        Color(0xFF0059B7).copy(alpha = 0.7f)
+                        skin.glowPrimary.copy(alpha = 0.9f),
+                        skin.glowSecondary.copy(alpha = 0.9f)
                     )
                 ) else Brush.horizontalGradient(
                     listOf(
-                        Color(0xFF8B1538).copy(alpha = 0.7f),
-                        Color(0xFFB71C1C).copy(alpha = 0.7f)
+                        MaterialTheme.colorScheme.error.copy(alpha = 0.9f),
+                        MaterialTheme.colorScheme.error.copy(alpha = 0.7f)
                     )
                 )
+                val bypassContentColor = if (isWorking) skin.primaryButtonText else Color.White
 
                 Row(
                     modifier = Modifier
@@ -835,7 +854,7 @@ class InAppOverlay(
                     Icon(
                         imageVector = if (isWorking) Icons.Filled.Check else Icons.Filled.Close,
                         contentDescription = null,
-                        tint = Color.White,
+                        tint = bypassContentColor,
                         modifier = Modifier.size(14.dp)
                     )
 
@@ -844,7 +863,7 @@ class InAppOverlay(
                             context.translation["manager.sections.bypass_status.active"]
                         else 
                             context.translation["manager.sections.bypass_status.inactive"],
-                        color = Color.White,
+                        color = bypassContentColor,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold
                     )

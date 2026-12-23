@@ -17,6 +17,7 @@ import io.github.praynikita.veil.core.features.impl.spying.MessageLogger
 import io.github.praynikita.veil.core.features.impl.ui.LocalPinnedMessages
 import io.github.praynikita.veil.core.ui.ViewTagState
 import io.github.praynikita.veil.core.ui.menu.AbstractMenu
+import io.github.praynikita.veil.core.ui.resolveConfiguredSkin
 import io.github.praynikita.veil.core.ui.triggerCloseTouchEvent
 import io.github.praynikita.veil.core.util.hook.HookStage
 import io.github.praynikita.veil.core.util.hook.hook
@@ -48,8 +49,7 @@ class ChatActionMenu : AbstractMenu() {
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
             ).apply {
-                val skinId = this@ChatActionMenu.context.androidContext.getSharedPreferences("prefs", 0).getString("aphelion_skin", "UMBRA") ?: "UMBRA"
-                val skin = io.github.praynikita.veil.common.ui.theme.VeilSkins.fromId(skinId)
+                val skin = resolveConfiguredSkin(this@ChatActionMenu.context.androidContext, this@ChatActionMenu.context)
                 background = createRoundedBackground(skin.cardOverlayColor.value.toInt(), 16F, true)
                 setMargins(chatActionMenuItemMargin, 0, chatActionMenuItemMargin, defaultGap)
             }
@@ -74,8 +74,7 @@ class ChatActionMenu : AbstractMenu() {
         val viewGroup = parent.parent.parent as? ViewGroup ?: return
         if (viewTagState[viewGroup]) return
         
-        val skinId = context.androidContext.getSharedPreferences("prefs", 0).getString("aphelion_skin", "UMBRA") ?: "UMBRA"
-        val skin = io.github.praynikita.veil.common.ui.theme.VeilSkins.fromId(skinId)
+        val skin = resolveConfiguredSkin(context.androidContext, context)
 
         //close the action menu using a touch event
         val closeActionMenu = {

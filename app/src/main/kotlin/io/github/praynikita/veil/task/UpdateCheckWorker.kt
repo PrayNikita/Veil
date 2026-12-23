@@ -30,7 +30,8 @@ class UpdateCheckWorker(
                 else -> Channel.STABLE
             }
             val latestRelease = Updater.getLatestRelease(channel)
-            if (latestRelease != null) {
+            val prefs = appContext.getSharedPreferences("prefs", 0)
+            if (latestRelease != null && !Updater.isVersionSkipped(prefs, latestRelease.versionName)) {
                 showUpdateNotification(latestRelease.versionName)
             }
             Result.success()

@@ -16,30 +16,97 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.TextStyle
+import io.github.praynikita.veil.common.ui.VeilShapes
+import io.github.praynikita.veil.common.ui.VeilTypography
 import io.github.praynikita.veil.common.ui.theme.LocalVeilSkin
 import io.github.praynikita.veil.common.ui.theme.VeilColorSet
 import io.github.praynikita.veil.common.ui.theme.VeilSkins
 import io.github.praynikita.veil.core.ModContext
 import io.github.praynikita.veil.core.util.ktx.isDarkTheme
+import android.content.Context
+
+private val VALID_SKINS = setOf("LUMINA", "AETHER", "LUX", "UMBRA", "AMBER", "NOX", "CYBER")
 
 val LocalModContext = compositionLocalOf<ModContext?> { null }
 
+private data class SkinSettings(
+    val skinId: String,
+    val luminaMode: String,
+    val luminaAccent: String,
+    val aetherMode: String,
+    val aetherAccent: String,
+    val aetherAmoled: Boolean,
+    val cyberwareStyle: String
+)
+
+private fun stringSetting(value: Any?): String? =
+    (value as? String)?.takeIf { it.isNotBlank() && it != "null" }
+
+private fun readSkinSettings(context: Context, modContext: ModContext?): SkinSettings {
+    val prefs = context.getSharedPreferences("prefs", Context.MODE_PRIVATE)
+    val ui = runCatching { modContext?.config?.global?.uiSettings }.getOrNull()
+
+    val skinId = stringSetting(ui?.aphelionSkin?.get())?.takeIf { it in VALID_SKINS }
+        ?: prefs.getString("aphelion_skin", null)?.takeIf { it in VALID_SKINS }
+        ?: "LUMINA"
+    val luminaMode = stringSetting(ui?.luminaMode?.get()) ?: prefs.getString("lumina_mode", null) ?: "AUTO"
+    val luminaAccent = stringSetting(ui?.luminaAccent?.get()) ?: prefs.getString("lumina_accent", null) ?: "SAPPHIRE"
+    val aetherMode = stringSetting(ui?.aetherMode?.get()) ?: prefs.getString("aether_mode", null) ?: "AUTO"
+    val aetherAccent = stringSetting(ui?.aetherAccent?.get()) ?: prefs.getString("aether_accent", null) ?: "MAUVE"
+    val aetherAmoled = (ui?.aetherAmoled?.get() as? Boolean) ?: prefs.getBoolean("aether_amoled", false)
+    val cyberwareStyle = stringSetting(ui?.cyberwareStyle?.get()) ?: prefs.getString("cyberware_style", null) ?: "SYNTHWAVE"
+
+    return SkinSettings(
+        skinId = skinId,
+        luminaMode = luminaMode,
+        luminaAccent = luminaAccent,
+        aetherMode = aetherMode,
+        aetherAccent = aetherAccent,
+        aetherAmoled = aetherAmoled,
+        cyberwareStyle = cyberwareStyle
+    )
+}
+
+/**
+ * Resolves the active Aphelion skin outside of composition (used by View-based injected UI).
+ */
+fun resolveConfiguredSkin(context: Context, modContext: ModContext? = null): VeilColorSet {
+    val settings = readSkinSettings(context, modContext)
+    return VeilSkins.fromId(
+        settings.skinId,
+        context.isDarkTheme(),
+        settings.luminaMode,
+        settings.luminaAccent,
+        settings.aetherMode,
+        settings.aetherAccent,
+        settings.aetherAmoled,
+        settings.cyberwareStyle
+    )
+}
+
 @Composable
 fun resolveActiveSkin(modContext: ModContext?): VeilColorSet {
-    val context = androidx.compose.ui.platform.LocalContext.current
-    val isDark = remember { context.isDarkTheme() }
+    val context = LocalContext.current
+    val isDark = remember(context) { context.isDarkTheme() }
+    val settings = readSkinSettings(context, modContext)
 
-    return remember {
-        if (isDark) {
-            VeilSkins.nox
-        } else {
-            VeilSkins.lux
-        }
+    return remember(settings, isDark) {
+        VeilSkins.fromId(
+            settings.skinId,
+            isDark,
+            settings.luminaMode,
+            settings.luminaAccent,
+            settings.aetherMode,
+            settings.aetherAccent,
+            settings.aetherAmoled,
+            settings.cyberwareStyle
+        )
     }
 }
 
@@ -64,43 +131,45 @@ fun VeilOverlayTheme(
 ) {
     val skin = resolveActiveSkin(modContext)
 
-    val scheme = if (skin.isDark) {
-        darkColorScheme(
-            primary = skin.glowPrimary,
-            secondary = skin.glowSecondary,
-            background = Color.Transparent,
-            surface = skin.cardOverlayColor,
-            onPrimary = skin.primaryButtonText,
-            onSecondary = skin.primaryButtonText,
-            onBackground = skin.textPrimary,
-            onSurface = skin.textPrimary,
-        )
-    } else {
-        lightColorScheme(
-            primary = skin.glowPrimary,
-            secondary = skin.glowSecondary,
-            background = Color.Transparent,
-            surface = skin.cardOverlayColor,
-            onPrimary = skin.primaryButtonText,
-            onSecondary = skin.primaryButtonText,
-            onBackground = skin.textPrimary,
-            onSurface = skin.textPrimary,
-        )
-    }
+    val baseScheme = if (skin.isDark) darkColorScheme() else lightColorScheme()
+    val scheme = baseScheme.copy(
+        primary = skin.glowPrimary,
+        onPrimary = skin.primaryButtonText,
+        primaryContainer = skin.glowPrimary.copy(alpha = 0.18f),
+        onPrimaryContainer = skin.textPrimary,
+        secondary = skin.glowSecondary,
+        onSecondary = skin.primaryButtonText,
+        secondaryContainer = skin.glowSecondary.copy(alpha = 0.18f),
+        onSecondaryContainer = skin.textPrimary,
+        tertiary = skin.glowSecondary,
+        onTertiary = skin.primaryButtonText,
+        background = Color.Transparent,
+        onBackground = skin.textPrimary,
+        surface = skin.cardOverlayColor,
+        onSurface = skin.textPrimary,
+        surfaceVariant = skin.cardOverlayColor,
+        onSurfaceVariant = skin.textSecondary,
+        surfaceContainer = skin.cardOverlayColor,
+        surfaceContainerLow = skin.cardOverlayColor,
+        surfaceContainerHigh = skin.cardOverlayColor,
+        surfaceContainerHighest = skin.cardOverlayColor,
+        surfaceContainerLowest = skin.cardOverlayColor,
+        outline = skin.glassBorder,
+        outlineVariant = skin.glassBorder,
+        error = Color(0xFFE5484D),
+        onError = Color.White
+    )
 
     MaterialTheme(
         colorScheme = scheme,
-        shapes = MaterialTheme.shapes.copy(
-            small = RoundedCornerShape(14.dp),
-            medium = RoundedCornerShape(18.dp),
-            large = RoundedCornerShape(22.dp),
-        ),
+        typography = VeilTypography,
+        shapes = VeilShapes,
         content = {
             CompositionLocalProvider(
                 LocalModContext provides modContext,
                 LocalVeilSkin provides skin,
-                androidx.compose.material3.LocalContentColor provides skin.textPrimary,
-                LocalTextStyle provides LocalTextStyle.current.merge(
+                LocalContentColor provides skin.textPrimary,
+                LocalTextStyle provides VeilTypography.bodyMedium.merge(
                     TextStyle(color = skin.textPrimary)
                 )
             ) {

@@ -3,6 +3,7 @@ package io.github.praynikita.veil
 import android.app.Activity
 import android.content.ContentValues
 import android.os.Bundle
+import android.os.Environment
 import android.provider.MediaStore
 import android.util.Log
 import io.github.praynikita.veil.setup.patch.LSPatch
@@ -19,8 +20,10 @@ class HeadlessPatchActivity : Activity() {
             runCatching { statusFile.appendText(msg + "\n") }
         }
         statusFile.writeText("START\n")
-        val targetAsset = intent.getStringExtra("asset") ?: "snapchat/snapchat.apk"
-        val outName = intent.getStringExtra("out") ?: "patched-base.apk"
+        val targetAsset = intent.getStringExtra("asset")
+            ?.takeIf { it.matches(Regex("[A-Za-z0-9/_-]{1,120}\\.apk")) && !it.contains("..") }
+            ?: "snapchat/snapchat.apk"
+        val outName = sanitizeOutName(intent.getStringExtra("out")) ?: "patched-base.apk"
         Thread {
             try {
                 val target = File(cacheDir, "hp-target.apk")
@@ -43,18 +46,16 @@ class HeadlessPatchActivity : Activity() {
                 if (dest.exists()) dest.delete()
                 patched.copyTo(dest, overwrite = true)
                 log("DONE_LOCAL ${dest.absolutePath} ${dest.length()}")
-                runCatching { dest.setReadable(true, false) }
                 var published = false
                 runCatching {
                     val dl = File(
-                        android.os.Environment.getExternalStoragePublicDirectory(
-                            android.os.Environment.DIRECTORY_DOWNLOADS
+                        Environment.getExternalStoragePublicDirectory(
+                            Environment.DIRECTORY_DOWNLOADS
                         ),
                         outName
                     )
                     dl.parentFile?.mkdirs()
                     dest.copyTo(dl, overwrite = true)
-                    dl.setReadable(true, false)
                     log("DL_DIRECT ${dl.absolutePath} ${dl.length()}")
                     published = true
                 }.onFailure { log("DL_DIRECT_FAIL $it") }
@@ -69,6 +70,13 @@ class HeadlessPatchActivity : Activity() {
                 runOnUiThread { finish() }
             }
         }.start()
+    }
+
+    private fun sanitizeOutName(raw: String?): String? {
+        val name = raw?.trim()?.substringAfterLast('/')?.substringAfterLast('\\') ?: return null
+        if (!name.matches(Regex("[A-Za-z0-9._-]{1,80}"))) return null
+        if (!name.endsWith(".apk", ignoreCase = true) || name.startsWith(".")) return null
+        return name
     }
 
     private fun publishToDownloads(src: File, name: String, log: (String) -> Unit) {

@@ -75,6 +75,7 @@ class MessagingTweaks : ConfigContainer() {
             }
             val aiApiKey = string("ai_api_key", defaultValue = "") {
                 inputCheck = { true }
+                addFlags(ConfigFlag.SENSITIVE)
             }
             val aiSystemPrompt = string("ai_system_prompt", defaultValue = "You are a helpful and friendly assistant responding to messages on Snapchat. Keep responses natural, casual, and conversational. Avoid being overly formal or robotic. Respond as if you're a real person having a normal conversation.") {
                 inputCheck = { it.isNotBlank() }
@@ -160,23 +161,11 @@ class MessagingTweaks : ConfigContainer() {
 
     class AutoOpenSnapsConfig : ConfigContainer(hasGlobalState = true) {
         val allowRunningInBackground = boolean("allow_running_in_background", false)
-        val minDelay = integer("min_delay", defaultValue = 50) {
-            inputCheck = { it.toIntOrNull()?.coerceAtLeast(0) != null }
-        }
-        val maxDelayMs = integer("max_delay_ms", defaultValue = 100) {
-            inputCheck = { it.toIntOrNull()?.coerceAtLeast(0) != null && it.toInt() > minDelay.get() }
-        }
         val queueSize = integer("queue_size", defaultValue = 700) {
             inputCheck = { it.toIntOrNull()?.coerceAtLeast(1) != null }
         }
         val retryAttempts = integer("retry_attempts", defaultValue = 5) {
             inputCheck = { it.toIntOrNull()?.coerceAtLeast(1) != null }
-        }
-        val delayBetweenSnaps = integer("delay_between_snaps", defaultValue = 100) {
-            inputCheck = { it.toIntOrNull()?.coerceAtLeast(0) != null }
-        }
-        val delayBetweenConversations = integer("delay_between_conversations", defaultValue = 500) {
-            inputCheck = { it.toIntOrNull()?.coerceAtLeast(0) != null }
         }
         val retryDelay = integer("retry_delay", defaultValue = 3000) {
             inputCheck = { it.toIntOrNull()?.coerceAtLeast(1000) != null }
@@ -187,7 +176,6 @@ class MessagingTweaks : ConfigContainer() {
         val thermalProtection = boolean("thermal_protection", false)
         
         val onlyOnWifi = boolean("only_on_wifi", false)
-        val safeProcessing = boolean("safe_processing", true)
         val onlyWhenIdle = boolean("only_when_idle", false)
         val sleepWindow = string("sleep_window", defaultValue = "23:00-07:00") {
             addFlags(ConfigFlag.NO_DISABLE_KEY)
@@ -214,7 +202,7 @@ class MessagingTweaks : ConfigContainer() {
     }
 
     class InstantTranslationConfig : ConfigContainer(hasGlobalState = true) {
-        val enabled = boolean("enabled", false)
+        val enabled = boolean("enabled")
         val sourceLanguage = string("source_language", defaultValue = "auto") {
             inputCheck = { it.isNotBlank() }
         }
@@ -226,23 +214,8 @@ class MessagingTweaks : ConfigContainer() {
         val translationPosition = unique("translation_position", "above", "below", "inline") {
             customOptionTranslationPath = "translation_position"
         }.apply { set("below") }
-        val autoTranslate = boolean("auto_translate", defaultValue = true)
         val translateOnTap = boolean("translate_on_tap", defaultValue = false)
         val pauseOnError = boolean("pause_on_error", defaultValue = true)
-        val maxRetries = integer("max_retries", defaultValue = 3) {
-            inputCheck = { it.toIntOrNull()?.coerceIn(1, 10) != null }
-        }
-        val retryDelay = integer("retry_delay", defaultValue = 1000) {
-            inputCheck = { it.toIntOrNull()?.coerceAtLeast(500) != null }
-        }
-
-        val supportedLanguages = multiple("supported_languages",
-            "en", "es", "fr", "de", "it", "pt", "ru", "ja", "ko", "zh", "ar", "hi", "tr", "nl", "pl", "sv", "da", "no", "fi", "cs", "hu", "ro", "bg", "hr", "sk", "sl", "et", "lv", "lt", "mt", "ga", "cy"
-        ) {
-            customOptionTranslationPath = "language_codes"
-        }.apply {
-            set(mutableListOf("en", "es", "fr", "de", "it", "pt", "ru", "ja", "ko", "zh", "ar", "hi", "tr"))
-        }
     }
 
     val bypassScreenshotDetection = boolean("bypass_screenshot_detection") { requireRestart() }
