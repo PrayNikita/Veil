@@ -46,10 +46,11 @@ class Global : ConfigContainer() {
         }
     }
 
-    val betterLocation = container("better_location", BetterLocationConfig())
-    val snapchatPlus = unique("snapchat_plus", "not_subscribed", "basic", "ad_free") { requireRestart() }
+    val betterLocation = container("better_location", BetterLocationConfig()) { addNotices(FeatureNotice.BAN_RISK) }
+    val snapchatPlus = unique("snapchat_plus", "not_subscribed", "basic", "ad_free") { requireRestart(); addNotices(FeatureNotice.BAN_RISK) }
     val snapchatPlusPurchaseDate = string("snapchat_plus_purchase_date", "") {
         requireRestart()
+        addNotices(FeatureNotice.BAN_RISK)
         inputCheck = {
             it.isBlank() || runCatching { LocalDate.parse(it, DateTimeFormatter.ISO_LOCAL_DATE) }.isSuccess
         }
@@ -57,7 +58,7 @@ class Global : ConfigContainer() {
     val mediaUploadQualityConfig = container("media_upload_quality", MediaUploadQualityConfig())
     val performanceMode = container("performance_mode", PerformanceModeConfig()) { requireRestart() }
     val disableConfirmationDialogs = multiple("disable_confirmation_dialogs", "erase_message", "remove_friend", "block_friend", "ignore_friend", "hide_friend", "hide_conversation", "clear_conversation") { requireRestart() }
-    val disableMetrics = boolean("disable_metrics") { requireRestart() }
+    val disableMetrics = boolean("disable_metrics") { requireRestart(); addNotices(FeatureNotice.BAN_RISK) }
     val disableStorySections = multiple("disable_story_sections", "friends", "suggested_stories", "following", "discover") { requireRestart(); requireCleanCache() }
     val blockAds = boolean("block_ads")
     val disableCustomTabs = boolean("disable_custom_tabs") { requireRestart() }

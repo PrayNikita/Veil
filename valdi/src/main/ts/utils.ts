@@ -13,45 +13,92 @@ export function dumpObject(obj: any, indent = 0) {
     }
 }
 
-export function proxyProperty(module: any, functionName: string, handler: any) {
-    if (!module || !module[functionName]) {
+type ProxyHandler = (target: any, thisArg: any, args: any[], newTarget?: any) => any;
+
+const wrappedComponents = new WeakSet<object>();
+
+export function proxyProperty(module: any, functionName: string, handler: ProxyHandler): boolean {
+    if (!module || typeof module[functionName] !== "function") {
         console.warn("Function not found", functionName);
-        return;
+        return false;
     }
-    module[functionName] = new Proxy(module[functionName], {
-        apply: (a, b, c) => handler(a, b, c),
-        construct: (a, b, c) => handler(a, b, c)
-    });
+    try {
+        module[functionName] = new Proxy(module[functionName], {
+            apply: (target, thisArg, args) => handler(target, thisArg, args),
+            construct: (target, args, newTarget) => handler(target, undefined, args, newTarget)
+        });
+        return true;
+    } catch (e) {
+        console.warn("Failed to wrap function", functionName, e);
+        return false;
+    }
 }
 
 export function interceptComponent(moduleName: string, className: string, functions: any) {
-    proxyProperty(require(moduleName), className, (target: any, args: any[], newTarget: any) => {
+    const module = require(moduleName);
+    const componentClass = module?.[className];
+    if (typeof componentClass !== "function") {
+        console.warn("Component not found", className, "in", moduleName);
+        return;
+    }
+    if (wrappedComponents.has(componentClass)) {
+        return;
+    }
+
+    proxyProperty(module, className, (target: any, thisArg: any, args: any[], newTarget?: any) => {
         let initProxy = functions["<init>"]
         let component: any;
+        let constructed = false;
+
+        const construct = (newArgs?: any[]) => {
+            if (constructed) return;
+            constructed = true;
+            const finalArgs = newArgs || args;
+            component = newTarget
+                ? Reflect.construct(target, finalArgs, newTarget)
+                : Reflect.apply(target, thisArg, finalArgs);
+        };
 
         if (initProxy) {
-            initProxy(args, (newArgs: any[]) => {
-                component = Reflect.construct(target, newArgs || args, newTarget);
-            });
+            try {
+                initProxy(args, construct);
+            } catch (e) {
+                console.error("Error in <init> hook for", className, e);
+            }
+            if (!constructed) construct();
         } else {
-            component = Reflect.construct(target, args, newTarget);
+            construct();
         }
 
+        if (component == null) return component;
+
         for (let funcName of Object.keys(functions)) {
-            if (funcName == "<init>" || !component[funcName]) continue
-            proxyProperty(component, funcName, (target: any, thisArg: any, argumentsList: any[]) => {
+            if (funcName == "<init>" || typeof component[funcName] !== "function") continue;
+            proxyProperty(component, funcName, (method: any, methodThisArg: any, argumentsList: any[]) => {
                 let result: any;
+                let called = false;
+                const callOriginal = (newArgs?: any[]) => {
+                    if (called) return;
+                    called = true;
+                    result = Reflect.apply(method, methodThisArg, newArgs || argumentsList);
+                };
                 try {
-                    functions[funcName](component, argumentsList, (newArgs: any[]) => {
-                        result = Reflect.apply(target, thisArg, newArgs || argumentsList);
-                    });
+                    functions[funcName](component, argumentsList, callOriginal);
                 } catch (e) {
                     console.error("Error in", funcName, e);
+                }
+                if (!called) {
+                    try {
+                        callOriginal();
+                    } catch (e) {
+                        console.error("Error in fallback for", funcName, e);
+                    }
                 }
                 return result;
             });
         }
 
         return component;
-    })
+    });
+    wrappedComponents.add(module[className]);
 }

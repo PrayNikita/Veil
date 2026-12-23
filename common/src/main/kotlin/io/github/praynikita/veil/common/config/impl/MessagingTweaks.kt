@@ -219,15 +219,15 @@ class MessagingTweaks : ConfigContainer() {
     }
 
     val bypassScreenshotDetection = boolean("bypass_screenshot_detection") { requireRestart() }
-    val anonymousStoryViewing = boolean("anonymous_story_viewing")
-    val preventStoryRewatchIndicator = boolean("prevent_story_rewatch_indicator") { requireRestart() }
-    val hidePeekAPeek = boolean("hide_peek_a_peek")
-    val hideBitmojiPresence = boolean("hide_bitmoji_presence")
-    val spoofViewingGalleryPresence = boolean("spoof_viewing_gallery_presence")
-    val spoofReplyCameraPresence = boolean("spoof_reply_camera_presence")
-    val hideTypingNotifications = boolean("hide_typing_notifications")
+    val anonymousStoryViewing = boolean("anonymous_story_viewing") { addNotices(FeatureNotice.BAN_RISK) }
+    val preventStoryRewatchIndicator = boolean("prevent_story_rewatch_indicator") { requireRestart(); addNotices(FeatureNotice.BAN_RISK) }
+    val hidePeekAPeek = boolean("hide_peek_a_peek") { addNotices(FeatureNotice.BAN_RISK) }
+    val hideBitmojiPresence = boolean("hide_bitmoji_presence") { addNotices(FeatureNotice.BAN_RISK) }
+    val spoofViewingGalleryPresence = boolean("spoof_viewing_gallery_presence") { addNotices(FeatureNotice.BAN_RISK) }
+    val spoofReplyCameraPresence = boolean("spoof_reply_camera_presence") { addNotices(FeatureNotice.BAN_RISK) }
+    val hideTypingNotifications = boolean("hide_typing_notifications") { addNotices(FeatureNotice.BAN_RISK) }
     val unlimitedSnapViewTime = boolean("unlimited_snap_view_time")
-    val autoMarkAsRead = multiple("auto_mark_as_read", "snap_reply", "conversation_read", "save_snap_in_chat") { requireRestart() }
+    val autoMarkAsRead = multiple("auto_mark_as_read", "snap_reply", "conversation_read", "save_snap_in_chat") { requireRestart(); addNotices(FeatureNotice.BAN_RISK) }
     val markSnapAsSeenButton = boolean("mark_snap_as_seen_button") { requireRestart() }
     val markSnapAsSeenProcessingMode = unique("mark_snap_as_seen_processing_mode", "limit", "complete").apply {
         set("limit")
@@ -256,7 +256,7 @@ class MessagingTweaks : ConfigContainer() {
         "NOTE",
         "EXTERNAL_MEDIA",
         "STICKER"
-    ) { requireRestart(); customOptionTranslationPath = "content_type" }
+    ) { requireRestart(); customOptionTranslationPath = "content_type"; addNotices(FeatureNotice.BAN_RISK) }
     
     class UnsaveableMessagesConfig : ConfigContainer() {
         val chat = boolean("chat", defaultValue = true)
@@ -297,14 +297,14 @@ class MessagingTweaks : ConfigContainer() {
 
     val galleryMediaSendOverride = container("gallery_media_send_override", GalleryMediaSendOverrideConfig()) { requireRestart() }
     val scheduledSendAllowRunningInBackground = boolean("scheduled_send_allow_running_in_background", false)
-    val stripMediaMetadata = multiple("strip_media_metadata", "hide_caption_text", "hide_snap_filters", "hide_extras", "remove_audio_note_duration", "remove_audio_note_transcript_capability") { requireRestart() }
-    val bypassMessageRetentionPolicy = boolean("bypass_message_retention_policy") { addNotices(FeatureNotice.UNSTABLE); requireRestart() }
+    val stripMediaMetadata = multiple("strip_media_metadata", "hide_caption_text", "hide_snap_filters", "hide_extras", "remove_audio_note_duration", "remove_audio_note_transcript_capability") { requireRestart(); addNotices(FeatureNotice.BAN_RISK) }
+    val bypassMessageRetentionPolicy = boolean("bypass_message_retention_policy") { addNotices(FeatureNotice.UNSTABLE, FeatureNotice.BAN_RISK); requireRestart() }
     val bypassMessageActionRestrictions = boolean("bypass_message_action_restrictions") { requireRestart() }
-    val removeGroupsLockedStatus = boolean("remove_groups_locked_status") { requireRestart() }
+    val removeGroupsLockedStatus = boolean("remove_groups_locked_status") { requireRestart(); addNotices(FeatureNotice.BAN_RISK) }
     val doubleTapChatAction = unique("double_tap_chat_action", "like_message", "copy_text", "delete_message", "mark_as_read", "custom_emoji_reaction") { requireRestart() }
     val doubleTapChatActionCustomEmoji = string("double_tap_chat_action_custom_emoji") {
         inputCheck = { it.length == 2 && it.toByteArray(Charsets.UTF_8).size >= 4 } }
-    val autoReply = container("auto_reply", AutoReplyConfig()) { requireRestart() }
+    val autoReply = container("auto_reply", AutoReplyConfig()) { requireRestart(); addNotices(FeatureNotice.BAN_RISK) }
     val autoDeleteSentMessages = container("auto_delete_sent_messages", AutoDeleteSentMessagesConfig()) { requireRestart() }
     
     val autoOpenSnaps = container("auto_open_snaps", AutoOpenSnapsConfig()) { requireRestart(); addNotices(FeatureNotice.BAN_RISK, FeatureNotice.UNSTABLE) }

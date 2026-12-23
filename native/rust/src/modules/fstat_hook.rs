@@ -5,6 +5,32 @@ use nix::libc;
 
 use crate::{config::{self, native_config}, def_hook, dobby_hook_sym};
 
+const ANALYTICS_QUEUES: &[&str] = &[
+    "q0",
+    "q1",
+    "q2",
+    "q3",
+    "q12",
+    "shadow",
+    "gce_best_effort",
+    "tte",
+];
+
+fn is_analytics_queue(link_str: &str) -> bool {
+    const QUEUES_MARKER: &str = "files/blizzardv2/queues";
+    let Some(index) = link_str.find(QUEUES_MARKER) else {
+        return false;
+    };
+    let rest = &link_str[index + QUEUES_MARKER.len()..];
+    let segment = rest.trim_start_matches('/').split('/').next().unwrap_or("");
+    ANALYTICS_QUEUES.iter().any(|queue| {
+        segment == *queue
+            || segment.starts_with(&format!("{}.", queue))
+            || segment.starts_with(&format!("{}-", queue))
+            || segment.starts_with(&format!("{}_", queue))
+    })
+}
+
 def_hook!(
     fstat_hook,
     i32, 
@@ -12,11 +38,10 @@ def_hook!(
         if let Ok(link) = fs::read_link("/proc/self/fd/".to_owned() + &fd.to_string()) {
             let link_str = link.to_string_lossy();
             let config = native_config();
-            if config.disable_metrics && link_str.contains("files/blizzardv2/queues") {
-                if libc::unlink((link_str.to_string() + "\0").as_ptr()) == -1 {
-                    warn!("Failed to unlink {}", link_str);
+            if config.disable_metrics && is_analytics_queue(&link_str) {
+                if libc::ftruncate(fd, 0) == -1 {
+                    warn!("Failed to truncate analytics queue {}", link_str);
                 }
-                return -1;
             }
     
             if config.disable_bitmoji {

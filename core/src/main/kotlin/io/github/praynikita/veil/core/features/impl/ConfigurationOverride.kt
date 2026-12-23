@@ -161,12 +161,6 @@ class ConfigurationOverride : Feature("Configuration Override") {
                 overrideProperty(key, { context.config.global.performanceMode.profile.getNullable() == "max" }, { false })
             }
 
-            overrideProperty("LOAD_LATENCY_TRACKER_ACTIVATOR", { context.config.global.performanceMode.profile.getNullable() != null },
-                { false })
-            overrideProperty("ANALYTICS_ACTIVATOR", { context.config.global.performanceMode.profile.getNullable() != null },
-                { false })
-            overrideProperty("LOCK_SCREEN_ANALYTICS_ACTIVATOR", { context.config.global.performanceMode.profile.getNullable() != null },
-                { false })
             overrideProperty("REDUCE_MY_PROFILE_UI_COMPLEXITY", { context.config.userInterface.mapFriendNameTags.get() },
                 { true })
 
