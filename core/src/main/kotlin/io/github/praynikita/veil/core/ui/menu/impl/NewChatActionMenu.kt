@@ -2,16 +2,17 @@ package io.github.praynikita.veil.core.ui.menu.impl
 
 import android.content.Context
 import android.text.format.Formatter
+import android.view.Gravity
 import android.view.ViewGroup
+import android.widget.FrameLayout
 import android.widget.LinearLayout
-import android.widget.ScrollView
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
@@ -21,7 +22,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.ComposeView
@@ -50,7 +51,6 @@ import io.github.praynikita.veil.core.ui.iterateParent
 import io.github.praynikita.veil.core.ui.menu.AbstractMenu
 import io.github.praynikita.veil.core.ui.triggerCloseTouchEvent
 import io.github.praynikita.veil.core.util.ktx.isDarkTheme
-import io.github.praynikita.veil.core.util.ktx.setObjectField
 import io.github.praynikita.veil.core.util.ktx.vibrateLongPress
 import io.github.praynikita.veil.core.ui.VeilOverlayTheme
 import io.github.praynikita.veil.common.ui.theme.LocalVeilSkin
@@ -242,6 +242,7 @@ class NewChatActionMenu : AbstractMenu() {
 
     fun handle(event: AddViewEvent) {
         if (event.parent is LinearLayout) return
+        context.log.verbose("NewChatActionMenu handle: parent=${event.parent.javaClass.name} parentLp=${event.parent.layoutParams} view=${event.view.javaClass.name} lp=${event.layoutParams}")
         val closeActionMenu = { event.parent.iterateParent {
             it.triggerCloseTouchEvent()
             false
@@ -287,7 +288,13 @@ class NewChatActionMenu : AbstractMenu() {
                 }
 
                 Column(
-                    modifier = Modifier.fillMaxWidth().background(Color.Transparent),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .statusBarsPadding()
+                        .padding(horizontal = 12.dp, vertical = 8.dp)
+                        .clip(RoundedCornerShape(20.dp))
+                        .background(skin.cardOverlayColor)
+                        .padding(vertical = 4.dp),
                 ) {
                     ListButton(icon = Icons.Outlined.Replay, text = context.translation["chat_action_menu.replay_button"] ?: "Replay", modifier = Modifier.clickable {
                         closeActionMenu()
@@ -376,31 +383,28 @@ class NewChatActionMenu : AbstractMenu() {
                 }
             }
         }.apply {
-            layoutParams = LinearLayout.LayoutParams(
+            layoutParams = FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
             )
         }
-        event.view = ScrollView(event.view.context).apply {
-            addView(LinearLayout(context).apply {
-                orientation = LinearLayout.VERTICAL
-                layoutParams = ViewGroup.LayoutParams(
+        val nativeMenuView = event.view
+        event.view = FrameLayout(nativeMenuView.context).apply {
+            addView(
+                nativeMenuView,
+                FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.MATCH_PARENT
                 )
-                addView(composeView)
-                composeView.post {
-                    (event.parent.layoutParams as ViewGroup.MarginLayoutParams).apply {
-                        if (height < composeView.measuredHeight) {
-                            height += composeView.measuredHeight
-                        } else {
-                            setObjectField("a", null) // remove drag callback
-                        }
-                    }
-                    event.parent.requestLayout()
-                }
-                addView(event.view)
-            })
+            )
+            addView(
+                composeView,
+                FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    Gravity.TOP
+                )
+            )
         }
     }
 }
