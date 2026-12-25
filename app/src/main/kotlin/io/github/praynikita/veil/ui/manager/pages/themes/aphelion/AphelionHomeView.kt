@@ -1,5 +1,8 @@
 package io.github.praynikita.veil.ui.manager.pages.themes.aphelion
 
+import android.app.Activity
+import android.content.Context
+import android.content.Intent
 import android.content.SharedPreferences
 import android.os.SystemClock
 import androidx.compose.animation.AnimatedContent
@@ -97,9 +100,6 @@ fun HomeRootSection.AphelionHomeView(
     val latestUpdate by rememberAsyncMutableState<io.github.praynikita.veil.ui.manager.data.Updater.LatestRelease?>(defaultValue = null) {
         Updater.getLatestRelease(Channel.STABLE)
     }
-    val sharedPrefs = remember { context.sharedPreferences }
-    var skippedUpdateVersion by remember { mutableStateOf(Updater.skippedVersion(sharedPrefs)) }
-    val availableUpdate = latestUpdate?.takeIf { it.versionName != skippedUpdateVersion }
     val downloadState by UpdateDownloader.downloadState.collectAsState()
     val downloadProgress by UpdateDownloader.downloadProgress.collectAsState()
     val isVeilAuraActive by rememberPreferenceBool("debug_test_mode", true)
@@ -119,17 +119,85 @@ fun HomeRootSection.AphelionHomeView(
     var announcementsText by rememberSaveable { mutableStateOf<String?>(null) }
     var showFullChangelogDialog by rememberSaveable { mutableStateOf(false) }
     var fullChangelogText by rememberSaveable { mutableStateOf<String?>(null) }
+    var showWhatsNewDialog by rememberSaveable { mutableStateOf(false) }
+    var whatsNewText by rememberSaveable { mutableStateOf<String?>(null) }
+    var repatchNeeded by rememberSaveable { mutableStateOf(false) }
+    var repatchDismissSignature by rememberSaveable { mutableStateOf<String?>(null) }
+
+    fun openSnapchatRepatchSetup() {
+        val hostContext = context.activity ?: context.androidContext
+        Intent(hostContext, io.github.praynikita.veil.ui.setup.SetupActivity::class.java).apply {
+            putExtra("requirements", io.github.praynikita.veil.ui.setup.Requirements.REPATCH_SNAPCHAT)
+            if (hostContext !is Activity) addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            hostContext.startActivity(this)
+        }
+    }
+
+    fun dismissWhatsNew() {
+        showWhatsNewDialog = false
+        if (repatchNeeded) {
+            repatchDismissSignature?.let { signature ->
+                context.sharedPreferences.edit().putString("repatch_prompt_dismissed_sig", signature).apply()
+            }
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        val prefs = context.sharedPreferences
+        val currentVersion = runCatching {
+            context.androidContext.packageManager
+                .getPackageInfo(context.androidContext.packageName, 0).versionName
+        }.getOrNull() ?: return@LaunchedEffect
+        val versionChanged = prefs.getString("app_last_seen_version", null) != currentVersion
+
+        val modulePackage = context.androidContext.packageName
+        val currentSignature = withContext(Dispatchers.IO) {
+            veilApkSignature(context.androidContext.applicationInfo?.sourceDir)
+        }
+        val patchState = withContext(Dispatchers.IO) {
+            inspectSnapchatPatch(context.androidContext, modulePackage, currentSignature)
+        }
+        val repatchAvailable = patchState == SnapchatPatchState.OUTDATED || patchState == SnapchatPatchState.NOT_PATCHED
+        val alreadyDismissed = repatchAvailable && currentSignature != null &&
+            prefs.getString("repatch_prompt_dismissed_sig", null) == currentSignature
+        val showRepatch = repatchAvailable && !alreadyDismissed
+
+        if (!versionChanged && !showRepatch) {
+            return@LaunchedEffect
+        }
+
+        val notes = if (versionChanged) {
+            runCatching {
+                context.androidContext.assets.open("changelog.txt").bufferedReader().use { it.readText() }
+            }.getOrNull()?.trim()?.takeIf { it.isNotBlank() }
+        } else null
+        if (versionChanged) prefs.edit().putString("app_last_seen_version", currentVersion).apply()
+
+        val hint = if (showRepatch) when (patchState) {
+            SnapchatPatchState.OUTDATED -> context.translation["manager.sections.home_settings.repatch_outdated_hint"]
+            SnapchatPatchState.NOT_PATCHED -> context.translation["manager.sections.home_settings.repatch_not_patched_hint"]
+            else -> null
+        } else null
+
+        val body = listOfNotNull(notes, hint).joinToString("\n\n")
+        repatchDismissSignature = currentSignature
+        repatchNeeded = showRepatch
+        whatsNewText = body
+        showWhatsNewDialog = body.isNotBlank()
+    }
 
     val onShowAnnouncements = {
         coroutineScope.launch {
-            announcementsText = fetchTextWithFallback(announcementsUrls)
+            announcementsText = runCatching { fetchTextWithFallback(announcementsUrls) }
+                .getOrElse { translation["announcements_dialog_error"] }
             showAnnouncementsDialog = true
         }
     }
 
     val onShowFullChangelog = {
         coroutineScope.launch {
-            fullChangelogText = fetchTextWithFallback(changelogStableUrls)
+            fullChangelogText = runCatching { fetchTextWithFallback(changelogStableUrls) }
+                .getOrElse { translation["changelog_dialog_error"] }
             showFullChangelogDialog = true
         }
     }
@@ -176,6 +244,31 @@ fun HomeRootSection.AphelionHomeView(
             confirmButtonText = translation["announcements_dialog_close_button"] ?: "Close",
             onConfirm = { showFullChangelogDialog = false },
             showCloseButton = false
+        )
+    }
+
+    if (showWhatsNewDialog) {
+        AestheticDialog(
+            onDismissRequest = { dismissWhatsNew() },
+            title = context.translation["manager.sections.home_settings.whats_new_title"] ?: "What's New",
+            text = whatsNewText.orEmpty(),
+            icon = if (repatchNeeded) Icons.Default.Warning else Icons.Default.Campaign,
+            confirmButtonText = if (repatchNeeded) {
+                context.translation["manager.sections.home_settings.repatch_action"] ?: "Repatch Snapchat"
+            } else {
+                translation["announcements_dialog_close_button"] ?: "Close"
+            },
+            onConfirm = {
+                if (repatchNeeded) {
+                    showWhatsNewDialog = false
+                    openSnapchatRepatchSetup()
+                } else {
+                    showWhatsNewDialog = false
+                }
+            },
+            dismissButtonText = if (repatchNeeded) translation["announcements_dialog_close_button"] ?: "Close" else null,
+            onDismiss = if (repatchNeeded) ({ dismissWhatsNew() }) else null,
+            showCloseButton = !repatchNeeded
         )
     }
 
@@ -327,6 +420,13 @@ fun HomeRootSection.AphelionHomeView(
     fun RowScope.AphelionHomeActionChips(scrollState: ScrollState, haptic: HapticFeedback) {
         val focusFactor = (scrollState.value.toFloat() / Motion.HEADER_MORPH_THRESHOLD).coerceIn(0f, 1f)
         val shrinkFactor = (1f - focusFactor).coerceIn(0f, 1f)
+        io.github.praynikita.veil.ui.manager.ManagerAssistantEntry(
+            context = context,
+            routes = routes,
+            style = io.github.praynikita.veil.ui.manager.ManagerAssistantTriggerStyle.APHELION,
+            shrinkFactor = shrinkFactor,
+            modifier = Modifier.width(lerp(36.dp, 66.dp, shrinkFactor))
+        )
         AphelionTopBarActionChip(
             icon = Icons.Filled.BugReport, label = context.translation["manager.routes.home_logs"],
             shrinkFactor = shrinkFactor, haptic = haptic
@@ -415,13 +515,45 @@ fun HomeRootSection.AphelionHomeView(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    val titleTapSource = remember { MutableInteractionSource() }
+                    val titleTapCount = remember { mutableIntStateOf(0) }
+                    val lastTitleTapTime = remember { mutableLongStateOf(0L) }
+                    
                     Text(
                         text = "Veil",
                         color = skin.textPrimary,
                         fontSize = 32.sp,
                         fontWeight = FontWeight.SemiBold,
                         letterSpacing = (-0.5).sp,
-                        fontFamily = displayFont
+                        fontFamily = displayFont,
+                        modifier = Modifier.clickable(
+                            interactionSource = titleTapSource,
+                            indication = null,
+                            onClick = {
+                                val now = SystemClock.elapsedRealtime()
+                                if (now - lastTitleTapTime.longValue > 1500L) {
+                                    titleTapCount.intValue = 0
+                                }
+                                titleTapCount.intValue += 1
+                                lastTitleTapTime.longValue = now
+                                if (titleTapCount.intValue >= 5) {
+                                    titleTapCount.intValue = 0
+                                    val discovery = io.github.praynikita.veil.ui.manager.chimaera.ChimaeraDiscovery
+                                    discovery.load(context.sharedPreferences)
+                                    
+                                    if (discovery.isWindowActive) {
+                                        discovery.completeStage2(context.sharedPreferences)
+                                        routes.navigation?.isFirstUnlock = true
+                                        routes.navigation?.pendingTransmission = discovery.unlockMessage
+                                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                    } else if (discovery.unlocked) {
+                                        routes.navigation?.isFirstUnlock = false
+                                        routes.navigation?.showCinematic = true
+                                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                    }
+                                }
+                            }
+                        )
                     )
                     Text(
                         text = "By PrayNikita",
@@ -436,7 +568,6 @@ fun HomeRootSection.AphelionHomeView(
                         lineHeight = 20.sp,
                         textAlign = TextAlign.Center
                     )
-                    Spacer(modifier = Modifier.height(4.dp))
                 }
 
                 FlowRow(
@@ -444,15 +575,39 @@ fun HomeRootSection.AphelionHomeView(
                     horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
+                    var versionTapCount by remember { mutableIntStateOf(0) }
+                    var lastVersionTapTime by remember { mutableLongStateOf(0L) }
+
                     HeroBadge(
-                        text = translation.format("hero_version_label", "version" to versionName, "channel" to channelLabel)
+                        text = translation.format("hero_version_label", "version" to versionName, "channel" to channelLabel),
+                        onClick = {
+                            val now = System.currentTimeMillis()
+                            if (now - lastVersionTapTime > 500) {
+                                versionTapCount = 1
+                            } else {
+                                versionTapCount++
+                            }
+                            lastVersionTapTime = now
+                            if (versionTapCount >= 5) {
+                                versionTapCount = 0
+                                val discovery = io.github.praynikita.veil.ui.manager.chimaera.ChimaeraDiscovery
+                                discovery.load(context.sharedPreferences) // Ensure fresh state
+                                if (discovery.unlocked) {
+                                    routes.navigation?.pendingTransmission = discovery.welcomeBackMessage
+                                } else {
+                                    discovery.triggerStage1(context.sharedPreferences)
+                                    routes.navigation?.pendingTransmission = discovery.transmissionMessage
+                                }
+                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                            }
+                        }
                     )
                     gitHashShort.takeIf { it.isNotBlank() && it.lowercase() != "unknown" }?.let {
                         HeroBadge(translation.format("hero_build_label", "build" to it))
                     }
                 }
 
-                if (availableUpdate != null) {
+                if (latestUpdate != null) {
                     Surface(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(20.dp),
@@ -483,7 +638,7 @@ fun HomeRootSection.AphelionHomeView(
                                 Text(
                                     text = translation.format(
                                         "update_content",
-                                        "version" to availableUpdate.versionName
+                                        "version" to latestUpdate!!.versionName
                                     ),
                                     color = skin.textPrimary.copy(alpha = 0.82f),
                                     fontSize = 12.sp,
@@ -498,41 +653,21 @@ fun HomeRootSection.AphelionHomeView(
                                 when (currentDownloadState) {
                                     io.github.praynikita.veil.ui.manager.data.UpdateDownloader.DownloadState.IDLE,
                                     io.github.praynikita.veil.ui.manager.data.UpdateDownloader.DownloadState.FAILED -> {
-                                        Row(
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(2.dp)
+                                        Button(
+                                            onClick = { onUpdateAction() },
+                                            shape = RoundedCornerShape(50),
+                                            colors = ButtonDefaults.buttonColors(
+                                                containerColor = skin.textPrimary,
+                                                contentColor = skin.cardOverlayColor 
+                                            ),
+                                            border = BorderStroke(1.dp, skin.textPrimary.copy(alpha = 0.12f)),
+                                            contentPadding = PaddingValues(12.dp)
                                         ) {
-                                            TextButton(
-                                                onClick = {
-                                                    Updater.skipVersion(sharedPrefs, availableUpdate.versionName)
-                                                    skippedUpdateVersion = availableUpdate.versionName
-                                                    context.shortToast(translation["update_skipped_toast"])
-                                                },
-                                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
-                                            ) {
-                                                Text(
-                                                    text = translation["skip_update_button"],
-                                                    color = skin.textPrimary.copy(alpha = 0.72f),
-                                                    fontSize = 12.sp,
-                                                    fontWeight = FontWeight.Medium
-                                                )
-                                            }
-                                            Button(
-                                                onClick = { onUpdateAction() },
-                                                shape = RoundedCornerShape(50),
-                                                colors = ButtonDefaults.buttonColors(
-                                                    containerColor = skin.textPrimary,
-                                                    contentColor = skin.cardOverlayColor 
-                                                ),
-                                                border = BorderStroke(1.dp, skin.textPrimary.copy(alpha = 0.12f)),
-                                                contentPadding = PaddingValues(12.dp)
-                                            ) {
-                                                Icon(
-                                                    imageVector = Icons.Default.Download,
-                                                    contentDescription = translation["download_icon_description"],
-                                                    modifier = Modifier.size(18.dp)
-                                                )
-                                            }
+                                            Icon(
+                                                imageVector = Icons.Default.Download,
+                                                contentDescription = translation["download_icon_description"],
+                                                modifier = Modifier.size(18.dp)
+                                            )
                                         }
                                     }
 
@@ -767,8 +902,12 @@ fun HomeRootSection.AphelionHomeView(
                         }
 
                         // UNIFIED ACTION CLUSTER: Spans wide when static, clumps when scrolling
+                        BoxWithConstraints(
+                            modifier = Modifier.then(if (focusFactor <= 0.1f) Modifier.weight(1f) else Modifier.wrapContentWidth())
+                        ) {
+                        val showTopBarLabels = maxWidth >= 380.dp
                         Row(
-                            modifier = Modifier.then(if (focusFactor <= 0.1f) Modifier.weight(1f) else Modifier.wrapContentWidth()),
+                            modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = if (focusFactor <= 0.1f) Arrangement.SpaceBetween else Arrangement.spacedBy(8.dp)
                         ) {
@@ -786,15 +925,30 @@ fun HomeRootSection.AphelionHomeView(
                                 haptic = haptic
                             ) { onShowFullChangelog() }
 
+                            io.github.praynikita.veil.ui.manager.ManagerAssistantEntry(
+                                context = context,
+                                routes = routes,
+                                style = io.github.praynikita.veil.ui.manager.ManagerAssistantTriggerStyle.APHELION,
+                                shrinkFactor = rowShrinkFactor,
+                                modifier = Modifier.width(lerp(36.dp, 66.dp, rowShrinkFactor))
+                            )
+
                             AphelionTopBarActionChip(
-                                icon = Icons.Filled.BugReport, label = context.translation["manager.routes.home_logs"],
-                                shrinkFactor = rowShrinkFactor, haptic = haptic
+                                icon = Icons.Filled.BugReport,
+                                label = if (showTopBarLabels) context.translation["manager.routes.home_logs"] else null,
+                                shrinkFactor = rowShrinkFactor,
+                                contentDescription = context.translation["manager.routes.home_logs"],
+                                haptic = haptic
                             ) { routes.homeLogs.navigate() }
 
                             AphelionTopBarActionChip(
-                                icon = Icons.Filled.Settings, label = context.translation["manager.routes.home_settings"],
-                                shrinkFactor = rowShrinkFactor, haptic = haptic
+                                icon = Icons.Filled.Settings,
+                                label = if (showTopBarLabels) context.translation["manager.routes.home_settings"] else null,
+                                shrinkFactor = rowShrinkFactor,
+                                contentDescription = context.translation["manager.routes.home_settings"],
+                                haptic = haptic
                             ) { routes.settings.navigate() }
+                        }
                         }
                     }
                 }
@@ -847,8 +1001,8 @@ fun HomeRootSection.AphelionHomeView(
                                     Icon(Icons.Outlined.Widgets, contentDescription = null, modifier = Modifier.size(22.dp), tint = skin.glowPrimary)
                                 }
                                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                    Text(translation["quick_actions_title"] ?: "Quick Actions", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = skin.textPrimary)
-                                    Text("Pin the tools you use most", fontSize = 12.sp, color = skin.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text(translation["quick_actions_title"] ?: "Quick Actions", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = skin.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text(translation["quick_actions_subtitle"] ?: "Pin the tools you use most", fontSize = 12.sp, color = skin.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 }
                                 Surface(
                                     shape = RoundedCornerShape(14.dp),
@@ -859,12 +1013,16 @@ fun HomeRootSection.AphelionHomeView(
                                         modifier = Modifier
                                             .clip(RoundedCornerShape(14.dp))
                                             .clickable { onShowQuickActionsMenu() }
-                                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                                            .padding(horizontal = 13.dp, vertical = 10.dp),
                                         verticalAlignment = Alignment.CenterVertically,
                                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                                     ) {
-                                        Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp), tint = skin.glowPrimary)
-                                        Text(translation["quick_actions_add_tile_button"] ?: "Add", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = skin.glowPrimary)
+                                        Icon(
+                                            Icons.Default.Add,
+                                            contentDescription = translation["quick_actions_add_tile_button"] ?: "Add",
+                                            modifier = Modifier.size(18.dp),
+                                            tint = skin.glowPrimary
+                                        )
                                     }
                                 }
                             }
@@ -946,5 +1104,46 @@ fun HomeRootSection.AphelionHomeView(
 
             Spacer(modifier = Modifier.height(8.dp))
         }
+    }
+}
+
+private enum class SnapchatPatchState {
+    NONE,
+    UP_TO_DATE,
+    OUTDATED,
+    NOT_PATCHED
+}
+
+private fun veilApkSignature(sourceDir: String?): String? = runCatching {
+    val file = java.io.File(sourceDir ?: return@runCatching null)
+    if (!file.isFile) return@runCatching null
+    val crc = java.util.zip.CRC32()
+    file.inputStream().use { input ->
+        val buffer = ByteArray(1 shl 16)
+        while (true) {
+            val read = input.read(buffer)
+            if (read < 0) break
+            crc.update(buffer, 0, read)
+        }
+    }
+    "${file.length()}:${crc.value}"
+}.getOrNull()
+
+private fun inspectSnapchatPatch(context: Context, modulePackage: String, currentSignature: String?): SnapchatPatchState {
+    val appInfo = runCatching {
+        context.packageManager.getPackageInfo("com.snapchat.android", 0).applicationInfo
+    }.getOrNull() ?: return SnapchatPatchState.NONE
+    val apkPath = appInfo.sourceDir ?: return SnapchatPatchState.NOT_PATCHED
+    val entrySignature = runCatching {
+        java.util.zip.ZipFile(apkPath).use { zip ->
+            val entry = zip.getEntry("assets/lspatch/modules/$modulePackage.apk")
+                ?: zip.entries().asSequence().firstOrNull { it.name.startsWith("assets/") && it.name.endsWith("/$modulePackage.apk") }
+            entry?.let { "${it.size}:${it.crc}" }
+        }
+    }.getOrNull() ?: return SnapchatPatchState.NOT_PATCHED
+    return if (currentSignature != null && entrySignature == currentSignature) {
+        SnapchatPatchState.UP_TO_DATE
+    } else {
+        SnapchatPatchState.OUTDATED
     }
 }

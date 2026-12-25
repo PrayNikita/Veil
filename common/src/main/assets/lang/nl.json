@@ -205,8 +205,8 @@
                 "hero_version_label": "Versie: {version} - {channel}",
                 "hero_build_label": "Build: {build}",
                 "update_ready_label": "Klaar om te installeren",
-                "veil_aura_active_label": "VeilAura Actief!",
-                "veil_aura_inactive_label": "VeilAura Inactief",
+                "veil_aura_active_label": "VeilPulse Actief!",
+                "veil_aura_inactive_label": "VeilPulse Inactief",
                 "open_settings_button": "Instellingen openen",
                 "wiki_button": "Wiki",
                 "github_button": "GitHub",
@@ -310,7 +310,7 @@
                 "reset_button": "Resetten",
                 "done_button": "Gereed",
                 "clear_friend_feed": "Vriendenfeed wissen",
-                "test_mode_label": "VeilAura inschakelen",
+                "test_mode_label": "VeilPulse inschakelen",
                 "veil_aura_disable_title": "Weet je het zeker?",
                 "veil_aura_disable_text": "Dit brengt je account in gevaar en kan bans veroorzaken!",
                 "disable_feature_loading_label": "Functies laden uitschakelen",
@@ -360,8 +360,8 @@
                 "subtitle": "Functies zoeken en beheren"
             },
             "bypass_status": {
-                "active": "VeilAura Actief",
-                "inactive": "VeilAura Inactief"
+                "active": "VeilPulse Actief",
+                "inactive": "VeilPulse Inactief"
             },
             "manage_rule_feature": {
                 "disable_state_option": "Uitgeschakeld",
@@ -3460,7 +3460,7 @@
     "theme_mode_system": "Systeem",
     "theme_mode_light": "Licht",
     "theme_mode_dark": "Donker",
-    "test_mode_label": "VeilAura inschakelen",
+    "test_mode_label": "VeilPulse inschakelen",
     "disable_feature_loading_label": "Functies laden uitschakelen",
     "disable_auto_mapper_label": "Auto Mapper uitschakelen",
     "disable_bypass_indicator_label": "Omzeilingsindicator uitschakelen",

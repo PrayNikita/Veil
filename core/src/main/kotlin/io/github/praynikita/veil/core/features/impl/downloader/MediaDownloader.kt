@@ -80,6 +80,7 @@ import io.github.praynikita.veil.core.wrapper.impl.media.opera.ParamMap
 import io.github.praynikita.veil.core.wrapper.impl.media.toKeyPair
 import io.github.praynikita.veil.core.util.ktx.vibrateLongPress
 import io.github.praynikita.veil.mapper.impl.OperaPageViewControllerMapper
+import java.io.File
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.coroutines.resume
@@ -801,5 +802,102 @@ class MediaDownloader : MessagingRuleFeature("MediaDownloader", MessagingRuleTyp
         val messaging = modCtx.feature(Messaging::class)
         if (messaging.openedConversationUUID == null) return
         modCtx.coroutineScope.launch { downloadMessageId(messaging.lastFocusedMessageId, forceAllowDuplicate, isPreviewMode) }
+    }
+
+    fun replayLastFocusedMessage() {
+        val modCtx = this@MediaDownloader.context
+        val messaging = modCtx.feature(Messaging::class)
+        if (messaging.openedConversationUUID == null) return
+        modCtx.coroutineScope.launch {
+            runCatching { replayMessageId(messaging.lastFocusedMessageId) }
+                .onFailure {
+                    modCtx.log.verbose("Replay failed: $it")
+                    modCtx.shortToast(translations["chat_action_menu.replay_failed"] ?: "Could not replay this Snap")
+                }
+        }
+    }
+
+    private suspend fun replayMessageId(messageId: Long) {
+        val modCtx = this@MediaDownloader.context
+        val mainActivity = modCtx.mainActivity ?: throw Exception("MainActivity not found")
+        val message = modCtx.database.getConversationMessageFromId(messageId) ?: throw Exception("Message not found")
+
+        val decodedAttachments = message.messageContent?.let { content ->
+            MessageDecoder.decode(ProtoReader(content))
+        }.orEmpty()
+        val attachment = decodedAttachments.firstOrNull { it.boltKey != null || it.directUrl != null }
+            ?: throw Exception("No downloadable attachment")
+
+        var dialogInstance: android.app.AlertDialog? = null
+        val viewGroup = withContext(Dispatchers.Main) {
+            val container = android.widget.FrameLayout(modCtx.androidContext).apply {
+                setBackgroundColor(android.graphics.Color.BLACK)
+            }
+            container.addView(
+                ProgressBar(modCtx.androidContext).apply { isIndeterminate = true },
+                android.widget.FrameLayout.LayoutParams(
+                    android.widget.FrameLayout.LayoutParams.WRAP_CONTENT,
+                    android.widget.FrameLayout.LayoutParams.WRAP_CONTENT,
+                    Gravity.CENTER
+                )
+            )
+            dialogInstance = ViewAppearanceHelper.newAlertDialogBuilder(mainActivity).show().apply {
+                window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.BLACK))
+                setContentView(container)
+                window?.setLayout(
+                    modCtx.androidContext.resources.displayMetrics.widthPixels,
+                    modCtx.androidContext.resources.displayMetrics.heightPixels
+                )
+            }
+            container
+        }
+
+        attachment.openStream { attachmentStream, _ ->
+            if (attachmentStream == null) throw Exception("Failed to open media stream")
+            val downloadedMediaList = mutableMapOf<SplitMediaAssetType, ByteArray>()
+            MediaDownloaderHelper.getSplitElements(attachmentStream) { type, inputStream ->
+                downloadedMediaList[type] = inputStream.readBytes()
+            }
+            val originalMedia = downloadedMediaList[SplitMediaAssetType.ORIGINAL]
+                ?: throw Exception("Original media asset missing")
+            val isVideo = FileType.fromByteArray(originalMedia).isVideo
+            val tempFile = File.createTempFile(
+                "veil_replay_${System.currentTimeMillis()}_",
+                if (isVideo) ".mp4" else ".jpg",
+                modCtx.androidContext.cacheDir
+            )
+            tempFile.writeBytes(originalMedia)
+
+            withContext(Dispatchers.Main) {
+                viewGroup.removeAllViews()
+                if (isVideo) {
+                    val videoView = android.widget.VideoView(modCtx.androidContext).apply {
+                        setVideoPath(tempFile.absolutePath)
+                        setOnPreparedListener { mp ->
+                            mp.isLooping = true
+                            start()
+                        }
+                    }
+                    viewGroup.addView(videoView, android.widget.FrameLayout.LayoutParams(
+                        android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
+                        android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
+                        Gravity.CENTER
+                    ))
+                } else {
+                    val imageView = ImageView(modCtx.androidContext).apply {
+                        setImageURI(Uri.fromFile(tempFile))
+                        adjustViewBounds = true
+                    }
+                    viewGroup.addView(imageView, android.widget.FrameLayout.LayoutParams(
+                        android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
+                        android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
+                        Gravity.CENTER
+                    ))
+                }
+                dialogInstance?.setOnDismissListener {
+                    runCatching { tempFile.delete() }
+                }
+            }
+        }
     }
 }

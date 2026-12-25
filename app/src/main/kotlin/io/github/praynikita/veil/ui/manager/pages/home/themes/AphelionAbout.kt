@@ -52,13 +52,13 @@ import androidx.compose.ui.text.withStyle
 fun HomeAbout.AphelionAboutContent(nav: NavBackStackEntry) {
     val avenirNext = io.github.praynikita.veil.common.ui.VeilDisplay
     val scrollState = rememberScrollState()
-    val aboutStory = remember { translation["about_story"]?.trim() ?: "" }
     val horizontalPadding = 24.dp
     val bottomPadding = routes.bottomPadding
     val tapSource = remember { MutableInteractionSource() }
     val tapTimeoutMs = 1500L
     val tapCount = remember { mutableIntStateOf(0) }
     val lastTapTime = remember { mutableLongStateOf(0L) }
+    var showSignalEgg by remember { mutableStateOf(false) }
     val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
     val managerTheme = context.config.root.global.uiSettings.managerTheme.get()
     val activeSkin = LocalVeilSkin.current
@@ -129,7 +129,7 @@ fun HomeAbout.AphelionAboutContent(nav: NavBackStackEntry) {
                                     lastTapTime.longValue = now
                                     if (tapCount.intValue >= 5) {
                                         tapCount.intValue = 0
-                                        routes.retroGame.navigate()
+                                        showSignalEgg = true
                                     }
                                 }
                             )
@@ -143,7 +143,7 @@ fun HomeAbout.AphelionAboutContent(nav: NavBackStackEntry) {
                         )
                         Spacer(modifier = Modifier.height(12.dp))
                         Text(
-                            text = translation["about_lead_developers_title"] ?: "Lead Developers",
+                            text = translation["about_main_developer_title"] ?: "Main Developer",
                             fontSize = 16.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = skin.textPrimary,
@@ -151,67 +151,42 @@ fun HomeAbout.AphelionAboutContent(nav: NavBackStackEntry) {
                         )
                         Row(
                             modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.Center,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            DeveloperCard(name = "PrayNikita", imageRes = R.drawable.pfp_praynikita, avenirNext = avenirNext, modifier = Modifier.width(150.dp))
+                        }
+                        Spacer(modifier = Modifier.height(12.dp))
+                        Text(
+                            text = translation["about_honorable_mentions_title"] ?: "Honorable Mentions",
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = skin.textPrimary
+                        )
+                        Text(
+                            text = translation["about_honorable_mentions_subtitle"] ?: "Developers of the original fork Veil is based on.",
+                            fontSize = 12.sp,
+                            color = skin.textSecondary,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            DeveloperCard(name = "ÎžTÎžRNAL", imageRes = R.drawable.pfp_external, avenirNext = avenirNext, modifier = Modifier.weight(1f))
-                            DeveloperCard(name = "á´‹á´€ÊŸá´€á´…ÉªÉ´", imageRes = R.drawable.pfp_kaladin, avenirNext = avenirNext, modifier = Modifier.weight(1f))
+                            DeveloperCard(name = "ΞTΞRNAL", imageRes = R.drawable.pfp_external, avenirNext = avenirNext, modifier = Modifier.weight(1f))
+                            DeveloperCard(name = "ᴋᴀʟᴀᴅɪɴ", imageRes = R.drawable.pfp_kaladin, avenirNext = avenirNext, modifier = Modifier.weight(1f))
                         }
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            DeveloperCard(name = "ðšœðšŒðš‘ðš›ðš˜ðšðš’ðš—ðšðšŽðš›ðšœðš™ðšŽðš", imageRes = R.drawable.pfp_schrodingerspet, avenirNext = avenirNext, modifier = Modifier.weight(1f))
+                            DeveloperCard(name = "𝚜𝚌𝚑𝚛𝚘𝚍𝚒𝚗𝚐𝚎𝚛𝚜𝚙𝚎𝚝", imageRes = R.drawable.pfp_schrodingerspet, avenirNext = avenirNext, modifier = Modifier.weight(1f))
                             DeveloperCard(name = "<RSR/>", imageRes = R.drawable.pfp_rsr, avenirNext = avenirNext, modifier = Modifier.weight(1f))
                         }
                     }
-                }
-            }
-
-            Surface(
-                modifier = Modifier
-                    .padding(horizontal = horizontalPadding)
-                    .fillMaxWidth(),
-                shape = RoundedCornerShape(26.dp),
-                color = skin.cardOverlayColor,
-                border = BorderStroke(1.dp, skin.textPrimary.copy(alpha = 0.08f)),
-                tonalElevation = 0.dp,
-                shadowElevation = 0.dp
-            ) {
-                Column(
-                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 20.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    VeilMarqueeText(
-                        text = translation["about_story_title"] ?: "About Us",
-                        color = skin.textPrimary,
-                        style = TextStyle(
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.Bold,
-                            textAlign = TextAlign.Center
-                        )
-                    )
-
-                    HorizontalDivider(
-                        modifier = Modifier.fillMaxWidth(0.7f).padding(vertical = 4.dp),
-                        thickness = 1.2.dp,
-                        color = skin.textPrimary.copy(alpha = 0.3f)
-                    )
-
-                    Text(
-                        text = aboutStory,
-                        fontSize = 15.sp,
-                        color = skin.textSecondary,
-                        textAlign = TextAlign.Justify,
-                        style = LocalTextStyle.current.copy(
-                            lineHeight = 22.sp,
-                            textIndent = TextIndent(firstLine = 24.sp),
-                            fontFamily = avenirNext
-                        ),
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
-                    )
                 }
             }
 
@@ -249,6 +224,20 @@ fun HomeAbout.AphelionAboutContent(nav: NavBackStackEntry) {
             scrollOffset = scrollState.value,
             enableMorph = true,
             modifier = Modifier.headerHeightTracker { controlsHeight = it }
+        )
+    }
+
+    if (showSignalEgg) {
+        VeilSignalGame(
+            title = translation["about_easter_egg_title"] ?: "Signal Hunt",
+            hint = translation["about_egg_hint"] ?: "Tap the glowing tile before it fades.",
+            scoreLabel = { translation.format("about_egg_score", "score" to it.toString()) },
+            bestLabel = { translation.format("about_egg_best", "best" to it.toString()) },
+            timeLabel = { translation.format("about_egg_time", "seconds" to it.toString()) },
+            gameOverText = { translation.format("about_egg_game_over", "score" to it.toString()) },
+            retryText = translation["about_egg_retry"] ?: "Again",
+            closeText = translation["common.close"] ?: "Close",
+            onClose = { showSignalEgg = false }
         )
     }
 }

@@ -1,5 +1,19 @@
 {
     "setup": {
+        "showcase": {
+            "welcome_title": "Willkommen bei Veil!",
+            "subtitle": "Der All-in-One-Begleiter für Snapchat.",
+            "supported_apps_title": "Derzeit unterstützte Apps",
+            "supported_apps_hint": "Aktiviere Snapchat, um fortzufahren. Andere Apps sind in diesem Build nicht verfügbar.",
+            "available_features": "Verfügbare Funktionen",
+            "more_features": "& viele mehr!"
+        },
+        "theme": {
+            "choose_skin": "Wähle einen Skin",
+            "subtitle": "Wähle eine abgestimmte visuelle Identität – auf Tiefe, Klarheit und edle Akzente abgestimmt.",
+            "active_badge": "Aktiv",
+            "android12_badge": "Android 12+"
+        },
         "activity": {
             "wrong_apk_title": "Falsche APK installiert",
             "wrong_apk_message": "Dein Gerät verwendet armv8, bitte lade die armv8-APK herunter, nicht armv7.",
@@ -114,7 +128,8 @@
             "notification_access_description": "Benachrichtigt dich sofort, wenn Downloads abgeschlossen sind.",
             "battery_optimization_description": "Hält Hintergrundaufgaben aktiv, ohne dass sie beendet werden.",
             "display_over_other_apps_description": "Ermöglicht schwebende Overlays, während du in Snapchat bist.",
-            "granted_label": "Gewährt"
+            "granted_label": "Gewährt",
+            "notification_access_description_reddit": "Benachrichtigt dich, wenn ein Update verfügbar ist."
         },
         "pick_language": {
             "current_selection": "Aktuelle Auswahl",
@@ -156,6 +171,29 @@
             "no_picker_message": "Einige geklonte/Dual-App-Umgebungen blockieren die Systemordnerauswahl. Du kannst den Systemstandard-Speicherort verwenden oder die App außerhalb des Klon-Modus öffnen, um einen benutzerdefinierten Ordner auszuwählen.",
             "use_default_button": "Standard verwenden",
             "permission_hint": "Veil benötigt Speicherberechtigungen, um Medien von Snapchat herunterzuladen und zu speichern."
+        },
+        "install_queue": {
+            "already_installed_button": "Bereits installiert?",
+            "copy_button": "Kopieren",
+            "logs_copied": "Logs in die Zwischenablage kopiert.",
+            "logs_title": "Logs",
+            "all_completed_status": "{apps} installiert. Du kannst jetzt fortfahren.",
+            "all_success": "{apps} installiert",
+            "completed_next_status": "{current} ist installiert. Als Nächstes: {next}.",
+            "in_queue_status": "{app} ist in der Warteschlange.",
+            "log_line_prefix": "- {line}",
+            "progress_title": "App {current} von {total}{next}"
+        },
+        "patch_app": {
+            "module_apk_not_found_error": "Modul-APK nicht gefunden",
+            "pick_apk_button": "{app}-APK auswählen",
+            "clone_installed_button": "Installiertes {app} verwenden",
+            "change_apk_button": "Andere APK auswählen",
+            "invalid_apk_error": "Diese Datei ist keine gültige {app}-APK.",
+            "apk_selected_log": "{app}-APK ausgewählt: {fileName}",
+            "cloned_apks_log": "{count} APK-Datei(en) aus installiertem {app} kopiert.",
+            "clone_not_installed_error": "{app} ist nicht installiert und kann daher nicht kopiert werden.",
+            "no_source_error": "Wähle zuerst eine {app}-APK aus."
         }
     },
     "scopes": {
@@ -207,8 +245,8 @@
                 "hero_version_label": "Version: {version} - {channel}",
                 "hero_build_label": "Build: {build}",
                 "update_ready_label": "Bereit zur Installation",
-                "veil_aura_active_label": "VeilAura Aktiv!",
-                "veil_aura_inactive_label": "VeilAura Inaktiv",
+                "veil_aura_active_label": "VeilPulse Aktiv!",
+                "veil_aura_inactive_label": "VeilPulse Inaktiv",
                 "open_settings_button": "Einstellungen öffnen",
                 "wiki_button": "Wiki",
                 "github_button": "GitHub",
@@ -241,7 +279,8 @@
                 "announcements_dialog_close_button": "Schließen",
                 "announcements_dialog_loading": "Lade Ankündigungen...",
                 "announcements_dialog_error": "Fehler beim Laden der Ankündigungen",
-                "announcements_dialog_empty": "Keine Ankündigungen verfügbar"
+                "announcements_dialog_empty": "Keine Ankündigungen verfügbar",
+                "quick_actions_subtitle": "Hefte die Werkzeuge an, die du am häufigsten nutzt"
             },
             "home_about": {
                 "about_title": "Veil",
@@ -250,8 +289,15 @@
                 "about_story_title": "Unsere Geschichte",
                 "about_story": "Veil wurde am 2. Oktober 2025 als Fork von SnapEnhance gegründet, mit der Vision, Nutzern das hochwertige Snapchat-Erlebnis zu bieten, das sie verdienen. Diese App sollte eigentlich nur ein kleines Update im SnapEnhance-Repository sein, wurde aber bald zu einer eigenständigen App, in der die Mitwirkenden immer mehr Funktionen hinzufügten. Dann trat der Entwickler <RSR/> dem Team bei und die App wurde bald ein großer Erfolg. Wir erhielten viel Liebe und Unterstützung und erreichten 1K+ Downloads in nur zwei Tagen! Wir danken allen Nutzern und Mitwirkenden; ohne eure Unterstützung hätten wir diesen Punkt nicht erreicht. Wir möchten auch rhunk, dem Hauptentwickler von SnapEnhance, großen Dank aussprechen, denn ohne ihn würde diese App nicht einmal existieren. Wir sind ihm unendlich dankbar. Schließlich möchten wir all unseren Admins danken, insbesondere: CLASSIC GENIUS, Harry, Sujal, Zain & schrodingerspet, die von Anfang an bei uns waren. Wir danken auch allen Testern, insbesondere Leo & Toxic, die kontinuierlich getestet und Fehler gemeldet haben. Wir sind unendlich dankbar für euren Beitrag.",
                 "about_thanks_title": "Mit Liebe, Veil Team",
-                "about_magic_toast": "Tippe 5 Mal auf diesen Bildschirm, um etwas Magie zu sehen 😉!",
-                "github_button": "GitHub"
+                "about_magic_toast": "In diesem Bildschirm steckt ein versteckter Kanal. Tippe fünfmal auf den Titel.",
+                "github_button": "GitHub",
+                "about_easter_egg_title": "Signaljagd",
+                "about_egg_hint": "Tippe das aufleuchtende Feld, bevor es erlischt. Du hast 30 Sekunden.",
+                "about_egg_score": "{score} gefangen",
+                "about_egg_best": "Bestwert {best}",
+                "about_egg_time": "{seconds}s",
+                "about_egg_game_over": "Zeit! Du hast {score} Signale gefangen.",
+                "about_egg_retry": "Nochmal"
             },
             "home_logs": {
                 "no_logs_hint": "Keine Logs verfügbar",
@@ -265,6 +311,18 @@
             },
             "home_settings": {
                 "actions_title": "Aktionen",
+                "veil_pulse_label": "VeilPulse-Anzeige",
+                "onboarding_title": "Einrichtung",
+                "replay_onboarding_action": "Einrichtung erneut anzeigen",
+                "whats_new_title": "Was ist neu",
+                "repatch_action": "Snapchat neu patchen",
+                "repatch_outdated_hint": "Snapchat wurde mit einer älteren Veil-Version gepatcht. Patche Snapchat neu, damit die neue Veil-Version greift.",
+                "repatch_not_patched_hint": "Snapchat ist installiert, aber nicht mit Veil gepatcht. Starte den Patcher, um Veil zu aktivieren.",
+                "skins_title": "Aphelion Skins",
+                "skins_subtitle": "Wähle eine abgestimmte visuelle Identität – auf Tiefe, Klarheit und edle Akzente abgestimmt.",
+                "skin_active_badge": "Aktiv",
+                "skin_android12_badge": "Android 12+",
+                "accent_label": "Akzent: {name}",
                 "message_logger_title": "Nachrichten-Logger",
                 "debug_title": "Debug",
                 "success_toast": "Erledigt!",
@@ -315,14 +373,34 @@
                 "reset_button": "Zurücksetzen",
                 "done_button": "Fertig",
                 "clear_friend_feed": "Freundesliste bereinigen",
-                "test_mode_label": "VeilAura aktivieren",
+                "test_mode_label": "VeilPulse aktivieren",
                 "veil_aura_disable_title": "Bist du sicher?",
                 "veil_aura_disable_text": "Dies gefährdet dein Konto und kann zu Sperren führen!",
                 "disable_feature_loading_label": "Laden von Funktionen deaktivieren",
                 "disable_auto_mapper_label": "Auto-Mapper deaktivieren",
                 "disable_bypass_indicator_label": "Bypass-Indikator deaktivieren",
                 "open_file_failed_toast": "Fehler beim Öffnen der Datei! {message}",
-                "import_failed_toast": "Import fehlgeschlagen: {message}"
+                "import_failed_toast": "Import fehlgeschlagen: {message}",
+                "target_app_title": "Ziel-App",
+                "target_app_snapchat_summary": "Aktuell: Snapchat",
+                "target_app_reddit_summary": "Aktuell: Reddit",
+                "target_app_whatsapp_summary": "Aktuell: WhatsApp",
+                "target_app_instagram_summary": "Aktuell: Instagram",
+                "switch_target_button": "Wechseln",
+                "switch_target_dialog_title": "Ziel-App wechseln",
+                "switch_to_snapchat_button": "Zu Snapchat wechseln",
+                "switch_to_reddit_button": "Zu Reddit wechseln",
+                "switch_to_whatsapp_button": "Zu WhatsApp wechseln",
+                "switch_to_instagram_button": "Zu Instagram wechseln",
+                "ui_theme_title": "UI-Theme",
+                "settings_ui_theme": "Aphelion-Theme-Skins",
+                "instagram_settings_title": "Instagram-Modus",
+                "install_instagram_button": "Instagram installieren",
+                "install_reddit_button": "Reddit verfügbar: Jetzt installieren!",
+                "install_snapchat_button": "Snapchat verfügbar: Jetzt installieren!",
+                "install_whatsapp_button": "WhatsApp installieren",
+                "reddit_settings_title": "Reddit-Modus",
+                "whatsapp_settings_title": "WhatsApp-Modus"
             },
             "retro_flight": {
                 "title": "Retro Flight",
@@ -334,8 +412,8 @@
             "tasks": {
                 "no_tasks": "Keine Aufgaben",
                 "merge_button": "Zusammenführen",
-                "summary_active": "{active} aktiv \u00b7 {recent} kürzlich",
-                "summary_idle": "Inaktiv \u00b7 {recent} kürzlich",
+                "summary_active": "{active} aktiv · {recent} kürzlich",
+                "summary_idle": "Inaktiv · {recent} kürzlich",
                 "running_count": "{count} laufend",
                 "clear_button_description": "Aufgaben löschen",
                 "failed_to_open_file": "Fehler beim Öffnen der Datei",
@@ -345,28 +423,30 @@
                 "delete_files_option": "Auch Dateien löschen",
                 "delete_files_option_hint": "Heruntergeladene Dateien auch vom Gerät entfernen",
                 "remove_selected_tasks_confirm": "{count} Aufgaben entfernen?",
-                "remove_all_tasks_confirm": "Alle Aufgaben entfernen?"
+                "remove_all_tasks_confirm": "Alle Aufgaben entfernen?",
+                "tasks_tagline": "Hintergrundaktionen beobachten und verwalten"
             },
             "features": {
-            "disabled": "Deaktiviert",
-            "export_option": "Exportieren",
-            "import_option": "Importieren",
-            "reset_option": "Zurücksetzen",
-            "config_export_success_toast": "Konfiguration erfolgreich exportiert",
-            "config_import_success_toast": "Konfiguration erfolgreich importiert",
-            "config_import_failure_toast": "Fehler beim Importieren der Konfiguration {error}",
-            "config_export_failure_toast": "Fehler beim Exportieren der Konfiguration {error}",
-            "saved_config_snackbar": "Konfiguration gespeichert",
-            "older_required": "Diese Funktion benötigt Snapchat v{version} oder älter, um korrekt zu funktionieren",
-            "newer_required": "Diese Funktion benötigt Snapchat v{version} oder neuer, um korrekt zu funktionieren",
+                "disabled": "Deaktiviert",
+                "export_option": "Exportieren",
+                "import_option": "Importieren",
+                "reset_option": "Zurücksetzen",
+                "config_export_success_toast": "Konfiguration erfolgreich exportiert",
+                "config_import_success_toast": "Konfiguration erfolgreich importiert",
+                "config_import_failure_toast": "Fehler beim Importieren der Konfiguration {error}",
+                "config_export_failure_toast": "Fehler beim Exportieren der Konfiguration {error}",
+                "saved_config_snackbar": "Konfiguration gespeichert",
+                "older_required": "Diese Funktion benötigt Snapchat v{version} oder älter, um korrekt zu funktionieren",
+                "newer_required": "Diese Funktion benötigt Snapchat v{version} oder neuer, um korrekt zu funktionieren",
                 "search_button": "Suchen",
                 "search_results_count": "{count} Nachrichten",
                 "clear_history": "Suchverlauf löschen",
-                "subtitle": "Funktionen suchen und verwalten"
+                "subtitle": "Funktionen suchen und verwalten",
+                "digits_only_toast": "Nur Zahlen sind erlaubt."
             },
             "bypass_status": {
-                "active": "VeilAura Aktiv",
-                "inactive": "VeilAura Inaktiv"
+                "active": "VeilPulse Aktiv",
+                "inactive": "VeilPulse Inaktiv"
             },
             "manage_rule_feature": {
                 "disable_state_option": "Deaktiviert",
@@ -384,6 +464,7 @@
             },
             "social": {
                 "friends_tab": "Freunde",
+                "preview": "Vorschau",
                 "groups_tab": "Gruppen",
                 "search_button_description": "Suchen",
                 "close_search_button_description": "Suche schließen",
@@ -393,7 +474,21 @@
                 "groups_empty_title": "Noch keine Gruppen synchronisiert",
                 "streaks_expiration_short": "{hours}h",
                 "social_tagline": "Verwalte Bereiche, Streaks und Vorschauen",
-                "social_empty_hint": "Tippe auf den + Button, um Freunde oder Gruppen zu synchronisieren."
+                "social_empty_hint": "Tippe auf den + Button, um Freunde oder Gruppen zu synchronisieren.",
+                "messaging_preview": {
+                    "actions_title": "Unterhaltungsaktionen",
+                    "bridge_connection_error": "Verbindung zur Bridge fehlgeschlagen. Stelle sicher, dass Snapchat im Hintergrund läuft",
+                    "bridge_init_failed": "Messaging-Bridge konnte nicht initialisiert werden. Stelle sicher, dass Snapchat im Hintergrund läuft",
+                    "choose_message_types_subtitle": "Nachrichtentypen auswählen",
+                    "message_fetch_failed": "Nachrichten konnten nicht geladen werden",
+                    "no_message_hint": "Keine Nachricht",
+                    "processed_messages_text": "{count} verarbeitet",
+                    "processed_messages_toast": "{count} Nachrichten verarbeitet",
+                    "sender_friend": "Freund",
+                    "sender_unknown": "Unbekannt",
+                    "sender_you": "Du",
+                    "subtitle": "Halten zum Auswählen"
+                }
             },
             "manage_scope": {
                 "manage_scope_title": "Verwalten",
@@ -543,6 +638,22 @@
                 "no_files_settings_hint": "Keine Dateien gefunden. Stelle sicher, dass du die erforderlichen Dateien im Bereich 'Datei-Importe' importiert hast",
                 "settings_select_file_hint": "Wähle eine importierte Datei",
                 "settings_select_file_subtitle": "Wähle eine Datei aus deiner Liste der importierten Dateien"
+            },
+            "randomize_device_profile": {
+                "copied": "Randomisiertes Profil kopiert",
+                "done": "Randomisiertes Geräteprofil erstellt",
+                "empty": "Noch kein Profil vorhanden. Aktiviere die Funktion zuerst in Snapchat.",
+                "phase": {
+                    "allocating": "Randomisierter Geräte-Fingerabdruck wird erzeugt",
+                    "finalizing": "All-in-One-Profil wird abgeschlossen, manuelle Overrides deaktiviert",
+                    "network": "Netzwerk-, Locale- und Telefoniewerte werden vorbereitet"
+                },
+                "refresh_requested": "Neues randomisiertes Profil angefordert. Starte Snapchat neu, um es anzuwenden.",
+                "title": "Randomisiertes Geräteprofil wird erzeugt",
+                "view_title": "Aktuelles randomisiertes Profil"
+            },
+            "action_confirm": {
+                "title": "Bestätigen"
             }
         },
         "scripting": {
@@ -899,9 +1010,9 @@
     },
     "features": {
         "notices": {
-            "unstable": "\u26a0 Instabil",
-            "ban_risk": "\u26a0 Diese Funktion kann zu Sperren führen",
-            "internal_behavior": "\u26a0 Dies kann das interne Verhalten von Snapchat beeinträchtigen"
+            "unstable": "⚠ Instabil",
+            "ban_risk": "⚠ Diese Funktion kann zu Sperren führen",
+            "internal_behavior": "⚠ Dies kann das interne Verhalten von Snapchat beeinträchtigen"
         },
         "properties": {
             "downloader": {
@@ -1133,7 +1244,7 @@
                     },
                     "stealth_mode_indicator": {
                         "name": "Geistermodus-Indikator",
-                        "description": "Fügt ein \ud83d\udc7b Emoji neben Konversationen im Geistermodus hinzu"
+                        "description": "Fügt ein 👻 Emoji neben Konversationen im Geistermodus hinzu"
                     },
                     "edit_text_override": {
                         "name": "Textfeld-Override",
@@ -2120,7 +2231,7 @@
                         "properties": {
                             "encrypted_message_indicator": {
                                 "name": "Verschlüsselte Nachricht-Indikator",
-                                "description": "Fügt ein \ud83d\udd12 Emoji neben verschlüsselten Nachrichten hinzu"
+                                "description": "Fügt ein 🔒 Emoji neben verschlüsselten Nachrichten hinzu"
                             },
                             "force_message_encryption": {
                                 "name": "Nachrichtenverschlüsselung erzwingen",
@@ -2197,6 +2308,70 @@
                         "description": "Löscht automatisch zwischengespeicherte Ereignisse, die älter als die angegebene Zeit sind"
                     }
                 }
+            },
+            "instagram": {
+                "properties": {
+                    "distraction_free": {
+                        "extreme_message": "Nach der Aktivierung kannst du den ablenkungsfreien Modus erst nach einer Neuinstallation der App wieder deaktivieren. Fortfahren?",
+                        "extreme_title": "Extremen Modus aktivieren?",
+                        "core_master_description": "Alle Ablenkungsfrei-Schalter zusammen aktivieren oder deaktivieren.",
+                        "core_master_title": "Alle aktivieren/deaktivieren"
+                    },
+                    "downloader": {
+                        "download_folder_reset_toast": "Download-Ordner auf Standard zurückgesetzt",
+                        "core_master_description": "Alle Downloader-Funktionen zusammen aktivieren oder deaktivieren.",
+                        "core_master_title": "Alle aktivieren/deaktivieren",
+                        "reel_download_both": "Beides",
+                        "reel_download_like_long_press": "Wie Langdruck",
+                        "reel_download_menu": "Kontextmenü",
+                        "reel_download_mode_description": "Wähle, ob Reel-Videos über das Kontextmenü, das Langdrücken des Like-Buttons oder beides heruntergeladen werden.",
+                        "reel_download_mode_title": "Reel-Download-Auslöser"
+                    },
+                    "hidden_ui_elements": {
+                        "resource_id_label": "Ressourcen-ID",
+                        "selector_label": "Exakter Selektor"
+                    },
+                    "misc": {
+                        "custom_emoji_font": {
+                            "failed_toast": "Import der Emoji-Schriftart fehlgeschlagen",
+                            "import": "TTF/OTF-Emoji-Schriftart importieren",
+                            "imported_toast": "Eigene Emoji-Schriftart importiert.",
+                            "reset": "Emoji-Schriftart zurücksetzen",
+                            "reset_toast": "Eigene Emoji-Schriftart zurückgesetzt.",
+                            "name": "Benutzerdefinierte Emoji-Schrift"
+                        },
+                        "core_master_description": "Alle Sonstiges-Funktionen zusammen aktivieren oder deaktivieren.",
+                        "core_master_title": "Alle aktivieren/deaktivieren"
+                    },
+                    "ads_and_links": {
+                        "core_master_description": "Werbung blockieren, Analyse blockieren und Tracking-Links deaktivieren – alles zusammen.",
+                        "core_master_title": "Alle aktivieren/deaktivieren"
+                    },
+                    "developer": {
+                        "exportDevConfig": {
+                            "name": "Dev-Konfiguration exportieren"
+                        },
+                        "importDevConfig": {
+                            "name": "Dev-Konfiguration importieren"
+                        },
+                        "openInstagramDevOptions": {
+                            "name": "Instagram-Entwickleroptionen öffnen"
+                        },
+                        "tools_title": "Konfiguration"
+                    },
+                    "privacy": {
+                        "core_master_description": "Alle Ghost-Mode-Einstellungen zusammen aktivieren oder deaktivieren.",
+                        "core_master_title": "Alle aktivieren/deaktivieren",
+                        "mark_seen_control_description": "Wähle die manuelle Gesehen-Steuerung für Direktnachrichten.",
+                        "mark_seen_control_title": "DM-Gesehen-Steuerung",
+                        "mark_seen_eye": "Augensymbol",
+                        "mark_seen_gallery_hold": "Galerie-Symbol gedrückt halten"
+                    },
+                    "quick_toggle": {
+                        "core_master_description": "Alle Schnellschalter zusammen aktivieren oder deaktivieren.",
+                        "core_master_title": "Alle aktivieren/deaktivieren"
+                    }
+                }
             }
         },
         "options": {
@@ -2227,20 +2402,20 @@
                 "null": "Echten Akkustand verwenden"
             },
             "friend_feed_menu_buttons": {
-                "auto_download": "\u2b07\ufe0f Automatischer Download",
-                "auto_save": "\ud83d\udcac Nachrichten autom. speichern",
-                "unsaveable_messages": "\u2b07\ufe0f Nicht speicherbare Nachrichten",
-                "auto_open_snaps": "\ud83d\udcf7 Snaps autom. öffnen",
-                "stealth": "\ud83d\udc7b Geistermodus",
-                "auto_reply": "\ud83d\udce8 Auto-Reply",
-                "auto_delete_sent_messages": "\ud83d\uddd1\ufe0f Gesendete Nachrichten autom. löschen",
-                "mark_snaps_as_seen": "\ud83d\udc40 Snaps als gesehen markieren",
-                "mark_stories_as_seen_locally": "\ud83d\udc40 Storys lokal als gesehen markieren",
-                "conversation_info": "\ud83d\udc64 Konversations-Info",
-                "e2e_encryption": "\ud83d\udd12 E2E-Verschlüsselung verwenden",
-                "message_logger": "\ud83d\udcdd Nachrichten-Logger",
-                "auto_read": "\u2705 Autom. lesen",
-                "hide_typing_indicator": "\ud83d\ude48 Tipp-Indikator verbergen"
+                "auto_download": "⬇️ Automatischer Download",
+                "auto_save": "💬 Nachrichten autom. speichern",
+                "unsaveable_messages": "⬇️ Nicht speicherbare Nachrichten",
+                "auto_open_snaps": "📷 Snaps autom. öffnen",
+                "stealth": "👻 Geistermodus",
+                "auto_reply": "📨 Auto-Reply",
+                "auto_delete_sent_messages": "🗑️ Gesendete Nachrichten autom. löschen",
+                "mark_snaps_as_seen": "👀 Snaps als gesehen markieren",
+                "mark_stories_as_seen_locally": "👀 Storys lokal als gesehen markieren",
+                "conversation_info": "👤 Konversations-Info",
+                "e2e_encryption": "🔒 E2E-Verschlüsselung verwenden",
+                "message_logger": "📝 Nachrichten-Logger",
+                "auto_read": "✅ Autom. lesen",
+                "hide_typing_indicator": "🙈 Tipp-Indikator verbergen"
             },
             "schedule_scheduled_for": "Geplant für {name} in {time}",
             "schedule_sending_in": "Senden in {time}",
@@ -2343,16 +2518,16 @@
             "custom_android_id": {
                 "null": "Echte Android-ID verwenden"
             },
-	            "add_friend_source_spoof": {
-	                "added_by_username": "Über Nutzername",
-	                "added_by_mention": "Über Erwähnung",
-	                "added_by_group_chat": "Über Gruppenchat",
-	                "added_by_qr_code": "Über QR-Code",
-	                "added_by_community": "Über Community",
-	                "added_by_quick_add": "Über Quick Add (Hohes Bannrisiko)",
-	                "added_by_spotlight": "Über Spotlight",
-	                "null": "Quelle nicht fälschen"
-	            },
+            "add_friend_source_spoof": {
+                "added_by_username": "Über Nutzername",
+                "added_by_mention": "Über Erwähnung",
+                "added_by_group_chat": "Über Gruppenchat",
+                "added_by_qr_code": "Über QR-Code",
+                "added_by_community": "Über Community",
+                "added_by_quick_add": "Über Quick Add (Hohes Bannrisiko)",
+                "added_by_spotlight": "Über Spotlight",
+                "null": "Quelle nicht fälschen"
+            },
             "custom_streaks_expiration_format": {
                 "null": "Systemstandard"
             },
@@ -2459,8 +2634,8 @@
             },
             "spotlight_comments_username_icon": {
                 "user": "Benutzername-Icon",
-                "\ud83d\udc64": "Benutzername-Icon",
-                "[\ud83d\udc64]": "Benutzername-Icon",
+                "👤": "Benutzername-Icon",
+                "[👤]": "Benutzername-Icon",
                 "default": "Benutzername-Icon",
                 "no_icon": "Kein Icon"
             },
@@ -2543,11 +2718,11 @@
                 "phone_calls": "Telefonanrufe"
             },
             "message_indicators": {
-                "encryption_indicator": "Fügt ein \ud83d\udd12 Icon neben Nachrichten hinzu, die nur an dich gesendet wurden",
+                "encryption_indicator": "Fügt ein 🔒 Icon neben Nachrichten hinzu, die nur an dich gesendet wurden",
                 "platform_indicator": "Fügt das Plattform-Icon hinzu, von dem ein Medium gesendet wurde (z.B. Android, iOS, Web)",
-                "location_indicator": "Fügt ein \ud83d\udccd Icon zu Snaps hinzu, wenn sie mit aktiviertem Standort gesendet wurden",
+                "location_indicator": "Fügt ein 📍 Icon zu Snaps hinzu, wenn sie mit aktiviertem Standort gesendet wurden",
                 "ovf_editor_indicator": "Zeigt an, ob ein Snap mit dem OVF-Editor gesendet wurde",
-                "director_mode_indicator": "Fügt ein \u270f\ufe0f Icon zu Snaps hinzu, wenn sie mit dem Director-Modus gesendet wurden, der verwendet werden kann, um Galeriebilder als Snaps zu senden"
+                "director_mode_indicator": "Fügt ein ✏️ Icon zu Snaps hinzu, wenn sie mit dem Director-Modus gesendet wurden, der verwendet werden kann, um Galeriebilder als Snaps zu senden"
             },
             "auto_mark_as_read": {
                 "conversation_read": "Konversation als gelesen markieren beim Senden einer Nachricht",
@@ -2769,9 +2944,12 @@
         "download_button": "Herunterladen",
         "delete_logged_message_button": "Geloggte Nachricht löschen",
         "show_chat_edit_history": "Chat-Bearbeitungsverlauf anzeigen",
-        "convert_message": "Nachricht konvertieren"
+        "convert_message": "Nachricht konvertieren",
+        "replay_button": "Wiederholen",
+        "replay_failed": "Snap konnte nicht wiedergegeben werden",
+        "pin_local_message": "Nachricht lokal anpinnen",
+        "unpin_local_message": "Lokale Anpinnung lösen"
     },
-
     "chat_wallpaper_downloader": {
         "download_button": "Chat-Hintergrund herunterladen"
     },
@@ -2950,7 +3128,10 @@
         "import": "Importieren",
         "send": "Senden",
         "restore_original": "Original wiederherstellen",
-        "convert_external_media": "Externe Medien konvertieren"
+        "convert_external_media": "Externe Medien konvertieren",
+        "copy": "Kopieren",
+        "set": "Festlegen",
+        "view_media": "Medien ansehen"
     },
     "tracker_events": {
         "conversation_enter": "Konversation betreten",
@@ -2993,7 +3174,10 @@
         "button": "Profilbild herunterladen",
         "title": "Profilbild-Downloader",
         "avatar_option": "Avatar",
-        "background_option": "Hintergrund"
+        "background_option": "Hintergrund",
+        "download_hint": "Zum Herunterladen tippen",
+        "empty_state": "Keine Profilbilder verfügbar. Bitte warte, bis das Profil geladen ist.",
+        "subtitle": "Wähle, welches Profilbild gespeichert werden soll"
     },
     "call_start_confirmation": {
         "dialog_title": "Anruf starten",
@@ -3112,7 +3296,7 @@
         "queue_cleared": "Warteschlange gelöscht und Statistiken zurückgesetzt",
         "queue_cleared_title": "Warteschlange gelöscht",
         "queue_cleared_reset": "Warteschlange gelöscht & zurückgesetzt",
-        "queue_cleared_feedback": "{count} Snaps in Warteschlange gelöscht \u2022 {processed} verarbeitete zurückgesetzt",
+        "queue_cleared_feedback": "{count} Snaps in Warteschlange gelöscht • {processed} verarbeitete zurückgesetzt",
         "queue_cleared_feedback_simple": "{processed} verarbeitete zurückgesetzt",
         "unknown_sender": "Unbekannt",
         "unknown_user": "Unbekannter Benutzer",
@@ -3141,7 +3325,14 @@
         "export_logs_as": "Exportieren als {type}",
         "export_logs_success": "Logs exportiert!",
         "export_logs_failure": "Fehler beim Exportieren der Logs. Überprüfe logcat für weitere Details.",
-        "deleted_logs_count": "{count} Logs gelöscht"
+        "deleted_logs_count": "{count} Logs gelöscht",
+        "auto_open_schedule": {
+            "end": "Ende",
+            "start": "Start",
+            "title": "Auto-Open-Zeitplan"
+        },
+        "processed_count": "Geöffnet",
+        "queue_size": "Warteschlange"
     },
     "script_imported": "Skript {name} importiert!",
     "script_import_failed": "Fehler beim Importieren des Skripts. {error}. Überprüfe Logs für weitere Details",
@@ -3466,7 +3657,7 @@
     "theme_mode_system": "System",
     "theme_mode_light": "Hell",
     "theme_mode_dark": "Dunkel",
-    "test_mode_label": "VeilAura aktivieren",
+    "test_mode_label": "VeilPulse aktivieren",
     "disable_feature_loading_label": "Laden von Funktionen deaktivieren",
     "disable_auto_mapper_label": "Auto-Mapper deaktivieren",
     "disable_bypass_indicator_label": "Bypass-Indikator deaktivieren",
@@ -3517,11 +3708,33 @@
         "not_available": "N/A",
         "added": "Hinzugefügt",
         "no_friends_found": "Keine Freunde gefunden",
-        "exporting_memories": "Exportiere Memories... ({failed} fehlgeschlagen)"
+        "exporting_memories": "Exportiere Memories... ({failed} fehlgeschlagen)",
+        "delete": "Löschen",
+        "edit": "Bearbeiten",
+        "message": "Nachricht",
+        "type_message": "Nachricht eingeben..."
     },
     "clear_friend_feed": "Freundesliste bereinigen",
     "task_media_conversion_title": "Medienkonvertierung",
     "task_call_recording_title": "Anrufaufzeichnung {author}",
+    "tasks_no_tasks": "Keine Aufgaben",
+    "tasks_no_active_tasks": "Keine aktiven Aufgaben",
+    "tasks_no_scheduled_tasks": "Keine geplanten Snaps",
+    "tasks_tab_active": "Aktiv",
+    "tasks_tab_scheduled": "Geplant",
+    "tasks_clear_button_description": "Aufgaben leeren",
+    "tasks_delete_button": "Löschen",
+    "tasks_merge_button": "Zusammenführen",
+    "tasks_summary_active": "{active} aktiv · {recent} kürzlich",
+    "tasks_summary_idle": "Inaktiv · {recent} kürzlich",
+    "tasks_running_count": "{count} laufend",
+    "tasks_tagline": "Hintergrundaktionen überwachen und verwalten",
+    "tasks_failed_to_open_file": "Datei konnte nicht geöffnet werden",
+    "tasks_merge_files_toast": "Führe {count} Dateien zusammen",
+    "tasks_remove_selected_tasks_title": "Möchtest du die ausgewählten Aufgaben wirklich entfernen?",
+    "tasks_remove_all_tasks_title": "Möchtest du wirklich alle Aufgaben entfernen?",
+    "tasks_remove_selected_tasks_confirm": "{count} ausgewählte Aufgaben entfernen?",
+    "tasks_remove_all_tasks_confirm": "Dies stoppt alle laufenden Aufgaben und leert den Verlauf.",
     "select_date": "Datum auswählen",
     "schedule_scheduled_for": "Geplant für {name} in {time}",
     "schedule_sending_in": "Senden in {time}",
@@ -3534,6 +3747,7 @@
     "version": "Version {version}",
     "delete_button": "Löschen",
     "logger_history": {
+        "pinned_conversations": "Angepinnte Unterhaltungen",
         "download_started": "Download gestartet!",
         "downloaded_to": "Heruntergeladen nach {path}",
         "failed_to_download": "Download fehlgeschlagen {message}",
@@ -3642,5 +3856,76 @@
         "deepseek": "DeepSeek",
         "openai": "OpenAI",
         "openrouter": "OpenRouter"
-    }
+    },
+    "about_main_developer_title": "Hauptentwickler",
+    "about_honorable_mentions_title": "Honorable Mentions",
+    "about_honorable_mentions_subtitle": "Die Entwickler des ursprünglichen Forks, auf dem Veil aufbaut.",
+    "completed_icon_description": "Abgeschlossen",
+    "download_icon_description": "Herunterladen",
+    "empty_rule_name": "Unbenannte Regel",
+    "include_saved_locations": "Gespeicherte Orte einbeziehen",
+    "refresh_button_description": "Aktualisieren",
+    "add_event_button": "Ereignis hinzufügen",
+    "add_icon_description": "Hinzufügen",
+    "adding": "Wird hinzugefügt…",
+    "batch_progress_toast": "Herunterladen {current}/{total}",
+    "choose_editor_title": "Editor auswählen",
+    "clear_all_feed": "Alle löschen",
+    "clear_group_feed": "Gruppen-Feed leeren ({count})",
+    "convert_message_dialog": {
+        "subtitle": "Wähle, wie diese Nachricht lokal umgewandelt werden soll."
+    },
+    "delete_button_description": "Löschen",
+    "delete_icon_description": "Löschen",
+    "delete_script_button": "Skript löschen",
+    "deleted_logs_toast": "Logs gelöscht",
+    "deleted_script": "Skript gelöscht",
+    "deleting_logs_dialog_text": "Möchtest du diese Logs wirklich löschen?",
+    "disable_cant_login_button_label": "„Anmeldung nicht möglich“-Button deaktivieren",
+    "download_failed": "Download fehlgeschlagen: {message}",
+    "downloaded_to_path": "Heruntergeladen nach {path}",
+    "edit_icon_description": "Bearbeiten",
+    "export_button_description": "Exportieren",
+    "export_logs_failed_toast": "Logs konnten nicht exportiert werden",
+    "exported_logs_toast": "Logs exportiert",
+    "filter_button_description": "Filtern",
+    "filter_logs_done_button": "Fertig",
+    "filter_logs_title": "Log-Kategorien filtern",
+    "import_button_description": "Importieren",
+    "imported_button": "Importiert",
+    "local_pinned_messages": {
+        "pinned_toast": "Nachricht lokal angepinnt",
+        "unpinned_toast": "Lokal angepinnte Nachricht entfernt"
+    },
+    "mark_chat_as_read": "📖 Chat als gelesen markieren",
+    "mark_chat_as_read_toast": "Chat als gelesen markiert!",
+    "message_logger_continue_button": "Weiter",
+    "message_logger_conversation_id": "Unterhaltungs-ID: {id}",
+    "message_logger_empty_chat_toast": "Der ausgewählte Chat hat keine Nachrichten zum Exportieren",
+    "message_logger_export_failed_toast": "Export fehlgeschlagen: {message}",
+    "message_logger_export_format_db": ".db",
+    "message_logger_export_format_html": "HTML",
+    "message_logger_export_format_txt": "TXT",
+    "message_logger_export_full_database": "Vollständige Datenbank exportieren",
+    "message_logger_export_individual_chat": "Einzelnen Chat exportieren",
+    "message_logger_export_text": "Wähle, was exportiert werden soll.",
+    "message_logger_export_title": "Message Logger exportieren",
+    "message_logger_message_count": "{count} Nachrichten",
+    "message_logger_missing_attachment_placeholder": "Anhang nicht verfügbar",
+    "message_logger_missing_conversation_toast": "Unterhaltungs-ID fehlt",
+    "message_logger_no_chats_found": "Keine Chats gefunden",
+    "message_logger_no_messages_export_text": "In diesem Chat wurden keine Nachrichten gefunden.",
+    "message_logger_select_chat_text": "Suche nach Benutzername, Anzeigename oder Chatname.",
+    "message_logger_select_chat_title": "Einzelnen Chat exportieren",
+    "message_logger_select_export_format_text": "Wähle, wie der ausgewählte Chat exportiert werden soll.",
+    "message_logger_select_export_format_title": "Exportformat auswählen",
+    "no_rules_available": "Keine Regeln verfügbar",
+    "notification_empty": "Keine Anruf-Metadaten erfasst",
+    "open_in_external_editor": "Im externen Editor öffnen",
+    "original_username": "Ursprünglicher Benutzername",
+    "repo_added_successfully": "Repository hinzugefügt",
+    "save_button_description": "Speichern",
+    "snap_item": "Snap {index} von {total}",
+    "update_available": "Update verfügbar",
+    "update_script_button": "Skript aktualisieren"
 }

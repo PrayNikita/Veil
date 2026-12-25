@@ -205,8 +205,8 @@
                 "hero_version_label": "Versión: {version} - {channel}",
                 "hero_build_label": "Compilación: {build}",
                 "update_ready_label": "Listo para instalar",
-                "veil_aura_active_label": "¡VeilAura Activo!",
-                "veil_aura_inactive_label": "VeilAura Inactivo",
+                "veil_aura_active_label": "¡VeilPulse Activo!",
+                "veil_aura_inactive_label": "VeilPulse Inactivo",
                 "open_settings_button": "Abrir Ajustes",
                 "wiki_button": "Wiki",
                 "github_button": "GitHub",
@@ -310,7 +310,7 @@
                 "reset_button": "Restablecer",
                 "done_button": "Hecho",
                 "clear_friend_feed": "Borrar Feed de Amigos",
-                "test_mode_label": "Habilitar VeilAura",
+                "test_mode_label": "Habilitar VeilPulse",
                 "veil_aura_disable_title": "¿Estás seguro?",
                 "veil_aura_disable_text": "¡Hacer esto pondrá tu cuenta en riesgo y causará baneos!",
                 "disable_feature_loading_label": "Deshabilitar Carga de Funciones",
@@ -360,8 +360,8 @@
                 "subtitle": "Buscar y gestionar funciones"
             },
             "bypass_status": {
-                "active": "VeilAura Activo",
-                "inactive": "VeilAura Inactivo"
+                "active": "VeilPulse Activo",
+                "inactive": "VeilPulse Inactivo"
             },
             "manage_rule_feature": {
                 "disable_state_option": "Deshabilitado",
@@ -3460,7 +3460,7 @@
     "theme_mode_system": "Sistema",
     "theme_mode_light": "Claro",
     "theme_mode_dark": "Oscuro",
-    "test_mode_label": "Habilitar VeilAura",
+    "test_mode_label": "Habilitar VeilPulse",
     "disable_feature_loading_label": "Deshabilitar Carga de Funciones",
     "disable_auto_mapper_label": "Deshabilitar Mapeador Automático",
     "disable_bypass_indicator_label": "Deshabilitar Indicador de Bypass",

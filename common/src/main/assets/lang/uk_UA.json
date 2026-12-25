@@ -205,8 +205,8 @@
                 "hero_version_label": "Версія: {version} - {channel}",
                 "hero_build_label": "Збірка: {build}",
                 "update_ready_label": "Готово до встановлення",
-                "veil_aura_active_label": "VeilAura активна!",
-                "veil_aura_inactive_label": "VeilAura неактивна",
+                "veil_aura_active_label": "VeilPulse активна!",
+                "veil_aura_inactive_label": "VeilPulse неактивна",
                 "open_settings_button": "Відкрити налаштування",
                 "wiki_button": "Wiki",
                 "github_button": "GitHub",
@@ -310,7 +310,7 @@
                 "reset_button": "Скинути",
                 "done_button": "Готово",
                 "clear_friend_feed": "Очистити стрічку друзів",
-                "test_mode_label": "Увімкнути VeilAura",
+                "test_mode_label": "Увімкнути VeilPulse",
                 "veil_aura_disable_title": "Ви впевнені?",
                 "veil_aura_disable_text": "Це поставить ваш акаунт під загрозу та може призвести до блокування!",
                 "disable_feature_loading_label": "Вимкнути завантаження функцій",
@@ -360,8 +360,8 @@
                 "subtitle": "Пошук і керування функціями"
             },
             "bypass_status": {
-                "active": "VeilAura активна",
-                "inactive": "VeilAura неактивна"
+                "active": "VeilPulse активна",
+                "inactive": "VeilPulse неактивна"
             },
             "manage_rule_feature": {
                 "disable_state_option": "Вимкнено",
@@ -3461,7 +3461,7 @@
     "theme_mode_system": "Системна",
     "theme_mode_light": "Світла",
     "theme_mode_dark": "Темна",
-    "test_mode_label": "Увімкнути VeilAura",
+    "test_mode_label": "Увімкнути VeilPulse",
     "disable_feature_loading_label": "Вимкнути завантаження функцій",
     "disable_auto_mapper_label": "Вимкнути авто-маппер",
     "disable_bypass_indicator_label": "Вимкнути індикатор обходу",

@@ -245,9 +245,9 @@ fun HomeSettings.AphelionSettingsContent(nav: NavBackStackEntry) {
                         exit = fadeOut(tween(200))
                     ) {
                         GlassCard {
-                            RowTitle(title = "Aphelion Skins")
+                            RowTitle(title = translation["skins_title"] ?: "Aphelion Skins")
                             Text(
-                                text = "Choose a tailored visual identity, refined for depth, clarity, and premium accents.",
+                                text = translation["skins_subtitle"] ?: "Choose a tailored visual identity, refined for depth, clarity, and premium accents.",
                                 fontSize = 12.sp,
                                 color = skin.textSecondary,
                                 modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp),
@@ -256,6 +256,8 @@ fun HomeSettings.AphelionSettingsContent(nav: NavBackStackEntry) {
                             Spacer(Modifier.height(10.dp))
                             AphelionSkinPicker(
                                 currentSkinId = currentSkinId,
+                                activeLabel = translation["skin_active_badge"] ?: "Active",
+                                unavailableLabel = translation["skin_android12_badge"] ?: "Android 12+",
                                 onSkinSelected = { newSkinId ->
                                     currentSkinId = newSkinId
                                     context.config.root.global.uiSettings.aphelionSkin.set(newSkinId)
@@ -386,7 +388,7 @@ fun HomeSettings.AphelionSettingsContent(nav: NavBackStackEntry) {
                                             context.config.root.global.uiSettings.aetherAccent.get()
                                         }
                                         Text(
-                                            text = "Accent: $activeAccentName",
+                                            text = translation.format("accent_label", "name" to activeAccentName),
                                             fontSize = 13.sp,
                                             fontWeight = FontWeight.Bold,
                                             color = if (skin.isDark) skin.glowPrimary.copy(alpha = 0.85f) else skin.textPrimary,
@@ -533,7 +535,7 @@ fun HomeSettings.AphelionSettingsContent(nav: NavBackStackEntry) {
 
                                         // Centered Dynamic Accent Label
                                         Text(
-                                            text = "Accent: $currentAccent",
+                                            text = translation.format("accent_label", "name" to currentAccent),
                                             fontSize = 13.sp,
                                             fontWeight = FontWeight.Bold,
                                             color = if (skin.isDark) skin.glowPrimary.copy(alpha = 0.85f) else skin.textPrimary,
@@ -629,6 +631,19 @@ fun HomeSettings.AphelionSettingsContent(nav: NavBackStackEntry) {
                                 var useSystemToasts by remember { mutableStateOf(context.config.root.global.uiSettings.useSystemToasts.getNullable() ?: false) }
                                 Switch(checked = useSystemToasts, onCheckedChange = { if (context.config.root.global.uiSettings.hapticFeedback.get()) hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress); useSystemToasts = it; context.config.root.global.uiSettings.useSystemToasts.set(it); context.config.writeConfig() }, colors = veilSwitchColors())
                             }
+                            Row(modifier = Modifier.fillMaxWidth().heightIn(min = 55.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                                Text(text = translation["veil_pulse_label"] ?: "VeilPulse indicator", fontSize = 14.sp, color = skin.textPrimary)
+                                var veilPulseEnabled by remember { mutableStateOf(context.sharedPreferences.getBoolean("debug_test_mode", true)) }
+                                Switch(
+                                    checked = veilPulseEnabled,
+                                    onCheckedChange = {
+                                        if (context.config.root.global.uiSettings.hapticFeedback.get()) hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
+                                        veilPulseEnabled = it
+                                        context.sharedPreferences.edit().putBoolean("debug_test_mode", it).apply()
+                                    },
+                                    colors = veilSwitchColors()
+                                )
+                            }
                         }
                     }
 
@@ -672,14 +687,32 @@ fun HomeSettings.AphelionSettingsContent(nav: NavBackStackEntry) {
 
                     // RESET SETUP
                     GlassCard {
-                        RowTitle(title = translation["reset_setup_title"])
-                        Row(
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 55.dp).clickable { showResetSetupDialog = true }.padding(horizontal = 14.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
+                        RowTitle(title = translation["onboarding_title"] ?: "Setup")
+                        Column(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
-                            Text(text = translation["reset_setup_action"], fontSize = 16.sp, fontWeight = FontWeight.Medium, lineHeight = 20.sp, color = skin.textPrimary)
-                            Icon(imageVector = Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null, tint = skin.textPrimary)
+                            Row(
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 55.dp).clickable {
+                                    val intent = Intent(context.androidContext, io.github.praynikita.veil.ui.setup.SetupActivity::class.java)
+                                    intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                                    context.androidContext.startActivity(intent)
+                                    routes.navController.popBackStack()
+                                },
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(text = translation["replay_onboarding_action"] ?: "Show setup again", fontSize = 16.sp, fontWeight = FontWeight.Medium, lineHeight = 20.sp, color = skin.textPrimary)
+                                Icon(imageVector = Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null, tint = skin.textPrimary)
+                            }
+                            Row(
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 55.dp).clickable { showResetSetupDialog = true }.padding(horizontal = 14.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(text = translation["reset_setup_action"], fontSize = 16.sp, fontWeight = FontWeight.Medium, lineHeight = 20.sp, color = skin.textPrimary)
+                                Icon(imageVector = Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null, tint = skin.textPrimary)
+                            }
                         }
                     }
 
@@ -1414,6 +1447,19 @@ fun HomeSettings.AphelionSettingsContent(nav: NavBackStackEntry) {
                             }
                         }
                 }
+            }
+            item {
+                val versionLabel = runCatching {
+                    context.androidContext.packageManager
+                        .getPackageInfo(context.androidContext.packageName, 0).versionName
+                }.getOrNull() ?: ""
+                Text(
+                    text = "Veil $versionLabel · Snapchat",
+                    fontSize = 12.sp,
+                    color = skin.textSecondary.copy(alpha = 0.7f),
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 18.dp)
+                )
             }
         }
 

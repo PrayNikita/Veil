@@ -1,9 +1,21 @@
 ## v1.7.7
+- Change: Reddit support paused for now - Veil is Snapchat-only again
 - UI: refreshed Aphelion manager chrome - flatter hero, hairline cards, consistent empty states
 - UI: scripts tab shows one clean empty state with a violet folder action
 - Fix: setup header chips no longer clip long titles
+- Change: "VeilAura" indicator is now called "VeilPulse"
+- i18n: skin picker, showcase and logger strings are now translatable
 - A11y: 48dp touch targets, two-line navigation labels, screen-reader labels for icon-only controls
 - Build: verifyTranslations Gradle task reports missing locale keys
+- New: What's New dialog shows the highlights after an update
+- New: Settings footer shows the Veil version and active target app
+- New: "Show setup again" replays the intro setup without resetting your config
+- New: VeilPulse indicator can be toggled in UI Settings
+- Fix: globe button in Scripts opens Manage Script Repositories instead of crashing
+- i18n: added 61 missing German translations
+- Change: Veil no longer bundles the Snapchat APK - setup patches an APK you pick or copies your installed Snapchat
+- i18n: remaining German strings for logger, profile pictures, install queue and setup completed
+- New: update dialog prompts to repatch Snapchat when the installed patched app still runs an older Veil version
 
 ## v1.7.6
 - Reddit: We now support reddit too!

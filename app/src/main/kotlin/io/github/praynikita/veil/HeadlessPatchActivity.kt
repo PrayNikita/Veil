@@ -3,7 +3,6 @@ package io.github.praynikita.veil
 import android.app.Activity
 import android.content.ContentValues
 import android.os.Bundle
-import android.os.Environment
 import android.provider.MediaStore
 import android.util.Log
 import io.github.praynikita.veil.setup.patch.LSPatch
@@ -20,20 +19,24 @@ class HeadlessPatchActivity : Activity() {
             runCatching { statusFile.appendText(msg + "\n") }
         }
         statusFile.writeText("START\n")
-        val targetAsset = intent.getStringExtra("asset")
-            ?.takeIf { it.matches(Regex("[A-Za-z0-9/_-]{1,120}\\.apk")) && !it.contains("..") }
-            ?: "snapchat/snapchat.apk"
-        val outName = sanitizeOutName(intent.getStringExtra("out")) ?: "patched-base.apk"
+        val targetAsset = intent.getStringExtra("asset") ?: "snapchat/snapchat.apk"
+        val targetApkPath = intent.getStringExtra("apk")
+        val outName = intent.getStringExtra("out") ?: "patched-base.apk"
         Thread {
             try {
-                val target = File(cacheDir, "hp-target.apk")
-                log("COPY_ASSET $targetAsset")
-                if (!target.exists() || target.length() == 0L) {
-                    assets.open(targetAsset).use { input ->
-                        target.outputStream().use { output -> input.copyTo(output) }
+                val target = if (!targetApkPath.isNullOrBlank()) {
+                    File(targetApkPath).also { log("SOURCE_APK ${it.absolutePath} exists=${it.exists()} len=${it.length()}") }
+                } else {
+                    File(cacheDir, "hp-target.apk").also { targetFile ->
+                        log("COPY_ASSET $targetAsset")
+                        if (!targetFile.exists() || targetFile.length() == 0L) {
+                            assets.open(targetAsset).use { input ->
+                                targetFile.outputStream().use { output -> input.copyTo(output) }
+                            }
+                        }
+                        log("ASSET_OK ${targetFile.length()}")
                     }
                 }
-                log("ASSET_OK ${target.length()}")
                 val module = packageManager.getPackageInfo(packageName, 0).applicationInfo!!.sourceDir
                 log("MODULE $module")
                 val ls = LSPatch(this, mapOf(packageName to File(module)), obfuscate = false) { log(it.toString()) }
@@ -46,16 +49,18 @@ class HeadlessPatchActivity : Activity() {
                 if (dest.exists()) dest.delete()
                 patched.copyTo(dest, overwrite = true)
                 log("DONE_LOCAL ${dest.absolutePath} ${dest.length()}")
+                runCatching { dest.setReadable(true, false) }
                 var published = false
                 runCatching {
                     val dl = File(
-                        Environment.getExternalStoragePublicDirectory(
-                            Environment.DIRECTORY_DOWNLOADS
+                        android.os.Environment.getExternalStoragePublicDirectory(
+                            android.os.Environment.DIRECTORY_DOWNLOADS
                         ),
                         outName
                     )
                     dl.parentFile?.mkdirs()
                     dest.copyTo(dl, overwrite = true)
+                    dl.setReadable(true, false)
                     log("DL_DIRECT ${dl.absolutePath} ${dl.length()}")
                     published = true
                 }.onFailure { log("DL_DIRECT_FAIL $it") }
@@ -70,13 +75,6 @@ class HeadlessPatchActivity : Activity() {
                 runOnUiThread { finish() }
             }
         }.start()
-    }
-
-    private fun sanitizeOutName(raw: String?): String? {
-        val name = raw?.trim()?.substringAfterLast('/')?.substringAfterLast('\\') ?: return null
-        if (!name.matches(Regex("[A-Za-z0-9._-]{1,80}"))) return null
-        if (!name.endsWith(".apk", ignoreCase = true) || name.startsWith(".")) return null
-        return name
     }
 
     private fun publishToDownloads(src: File, name: String, log: (String) -> Unit) {

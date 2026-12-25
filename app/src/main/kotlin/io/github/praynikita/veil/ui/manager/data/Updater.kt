@@ -1,6 +1,5 @@
 ﻿package io.github.praynikita.veil.ui.manager.data
 
-import android.content.SharedPreferences
 import com.google.gson.JsonParser
 import io.github.praynikita.veil.common.BuildConfig
 import io.github.praynikita.veil.common.logger.AbstractLogger
@@ -9,25 +8,8 @@ import okhttp3.Request
 
 
 object Updater {
-    const val SKIPPED_UPDATE_VERSION_PREF = "skipped_update_version"
-
-    fun skippedVersion(prefs: SharedPreferences): String? {
-        return prefs.getString(SKIPPED_UPDATE_VERSION_PREF, null)?.takeIf { it.isNotBlank() }
-    }
-
-    fun isVersionSkipped(prefs: SharedPreferences, versionName: String): Boolean {
-        return skippedVersion(prefs) == versionName
-    }
-
-    fun skipVersion(prefs: SharedPreferences, versionName: String) {
-        prefs.edit().putString(SKIPPED_UPDATE_VERSION_PREF, versionName).apply()
-    }
-
-    fun clearSkippedVersion(prefs: SharedPreferences) {
-        prefs.edit().remove(SKIPPED_UPDATE_VERSION_PREF).apply()
-    }
-
     enum class Channel { STABLE, PRERELEASE }
+    enum class UpdateTarget { VEIL }
 
     data class LatestRelease(
         val versionName: String,
@@ -35,6 +17,7 @@ object Updater {
         val workflowId: Long?,
         val assetDownloads: Map<String, String> = emptyMap(),
         val repositoryFullName: String = DEFAULT_VEIL_REPOSITORY,
+        val target: UpdateTarget = UpdateTarget.VEIL,
     )
 
     private data class GithubRepository(
@@ -49,6 +32,7 @@ object Updater {
         GithubRepository("PrayNikita", "Veil"),
     )
     private val okHttpClient by lazy { OkHttpClient() }
+
     private fun normalizeVersionTag(version: String): String {
         return version.trim().removePrefix("v").removePrefix("V")
     }
@@ -178,4 +162,5 @@ object Updater {
             }
         }
     }
+
 }

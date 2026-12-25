@@ -205,8 +205,8 @@
                 "hero_version_label": "Verzió: {version} - {channel}",
                 "hero_build_label": "Build: {build}",
                 "update_ready_label": "Telepítésre kész",
-                "veil_aura_active_label": "VeilAura Aktív!",
-                "veil_aura_inactive_label": "VeilAura Inaktív",
+                "veil_aura_active_label": "VeilPulse Aktív!",
+                "veil_aura_inactive_label": "VeilPulse Inaktív",
                 "open_settings_button": "Beállítások megnyitása",
                 "wiki_button": "Wiki",
                 "github_button": "GitHub",
@@ -310,7 +310,7 @@
                 "reset_button": "Visszaállítás",
                 "done_button": "Kész",
                 "clear_friend_feed": "Barátlista törlése",
-                "test_mode_label": "VeilAura engedélyezése",
+                "test_mode_label": "VeilPulse engedélyezése",
                 "veil_aura_disable_title": "Biztos vagy benne?",
                 "veil_aura_disable_text": "Ez kockázatnak teszi ki a fiókodat és kitiltást okozhat!",
                 "disable_feature_loading_label": "Funkcióbetöltés letiltása",
@@ -360,8 +360,8 @@
                 "subtitle": "Funkciók keresése és kezelése"
             },
             "bypass_status": {
-                "active": "VeilAura Aktív",
-                "inactive": "VeilAura Inaktív"
+                "active": "VeilPulse Aktív",
+                "inactive": "VeilPulse Inaktív"
             },
             "manage_rule_feature": {
                 "disable_state_option": "Letiltva",
@@ -3460,7 +3460,7 @@
     "theme_mode_system": "Rendszer",
     "theme_mode_light": "Világos",
     "theme_mode_dark": "Sötét",
-    "test_mode_label": "VeilAura engedélyezése",
+    "test_mode_label": "VeilPulse engedélyezése",
     "disable_feature_loading_label": "Funkcióbetöltés letiltása",
     "disable_auto_mapper_label": "Auto Mapper letiltása",
     "disable_bypass_indicator_label": "Megkerülés jelző letiltása",

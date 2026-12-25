@@ -92,23 +92,9 @@ class HomeAbout : Routes.Route() {
         modifier: Modifier = Modifier
     ) {
         val tapSource = remember { MutableInteractionSource() }
-        val tapTimeoutMs = 1500L
-        val tapCount = remember { mutableIntStateOf(0) }
-        val lastTapTime = remember { mutableLongStateOf(0L) }
 
         Surface(
-            onClick = {
-                val now = SystemClock.elapsedRealtime()
-                if (now - lastTapTime.longValue > tapTimeoutMs) {
-                    tapCount.intValue = 0
-                }
-                tapCount.intValue += 1
-                lastTapTime.longValue = now
-                if (tapCount.intValue >= 5) {
-                    tapCount.intValue = 0
-                    routes.retroGame.navigate()
-                }
-            },
+            onClick = { },
             modifier = modifier.scaleOnPress(tapSource),
             interactionSource = tapSource,
             shape = RoundedCornerShape(22.dp),
