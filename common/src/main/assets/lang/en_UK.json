@@ -222,6 +222,8 @@
                 "debug_build_summary_content": "Version {versionName} ({versionCode})",
                 "debug_build_summary_date": "Build date: {date} ({days} days ago)",
                 "quick_actions_title": "Quick Actions",
+
+                "quick_actions_subtitle": "Pin the tools you use most",
                 "quick_actions_empty_title": "No quick tiles yet",
                 "quick_actions_empty_subtitle": "Design your dream grid with the actions you use the most.",
                 "quick_actions_add_tile_button": "Add tile",
@@ -246,9 +248,9 @@
                 "about_tagline": "An Xposed Module meant to enhance your Snapchat experience!",
                 "about_lead_developers_title": "Lead Developers",
                 "about_story_title": "Our Story",
-                "about_story": "Veil was founded on 2nd of October, 2025, as a fork of SnapEnhance by ΞTΞRNAL with a vision to provide users the quality Snapchat experience they deserve. This app was just meant to be a minor update in the SnapEnhance repository, but it soon became a separate app wherein the contributors kept adding features. Then the developer <RSR/> joined the team, and this app soon became a huge success. We received much love and support and gained 1K+ downloads in just two days! We thank all users and contributors; without your support, we wouldn't have reached this place. We would also like to convey our huge thanks to rhunk, the lead developer of SnapEnhance, as without him, this app wouldn't even exist. We are immensely grateful to him. Lastly, we would like to thank all our admins, notably: CLASSIC GENIUS, Harry, Sujal, Zain & 𝚜𝚌𝚑𝚛𝚘𝚍𝚒𝚗𝚐𝚎𝚛𝚜𝚙𝚎𝚝, who were right there with us from the very beginning. We would also like to thank all testers, notably Leo & Toxic, who tested and reported bugs continuously. We are immensely grateful for your contribution.",
+                "about_story": "Veil was founded on 2nd of October, 2025, as a fork of SnapEnhance by ÎžTÎžRNAL with a vision to provide users the quality Snapchat experience they deserve. This app was just meant to be a minor update in the SnapEnhance repository, but it soon became a separate app wherein the contributors kept adding features. Then the developer <RSR/> joined the team, and this app soon became a huge success. We received much love and support and gained 1K+ downloads in just two days! We thank all users and contributors; without your support, we wouldn't have reached this place. We would also like to convey our huge thanks to rhunk, the lead developer of SnapEnhance, as without him, this app wouldn't even exist. We are immensely grateful to him. Lastly, we would like to thank all our admins, notably: CLASSIC GENIUS, Harry, Sujal, Zain & ðšœðšŒðš‘ðš›ðš˜ðšðš’ðš—ðšðšŽðš›ðšœðš™ðšŽðš, who were right there with us from the very beginning. We would also like to thank all testers, notably Leo & Toxic, who tested and reported bugs continuously. We are immensely grateful for your contribution.",
                 "about_thanks_title": "With love, Veil Team",
-                "about_magic_toast": "Tap 5 times in this screen to see some magic 😉!",
+                "about_magic_toast": "Tap 5 times in this screen to see some magic ðŸ˜‰!",
                 "github_button": "GitHub"
             },
             "home_logs": {
@@ -262,6 +264,10 @@
                 "read_logs_failed_toast": "Failed to read logs!"
             },
             "home_settings": {
+                "whats_new_title": "What's New",
+                "repatch_action": "Repatch Snapchat",
+                "repatch_outdated_hint": "Snapchat was patched with an older Veil version. Repatch Snapchat so the new Veil version takes effect.",
+                "repatch_not_patched_hint": "Snapchat is installed but not patched with Veil. Run the patcher to enable Veil.",
                 "actions_title": "Actions",
                 "message_logger_title": "Message Logger",
                 "debug_title": "Debug",
@@ -296,7 +302,12 @@
                 "ui_settings_title": "UI Settings",
                 "haptic_feedback_label": "Haptic Feedback",
                 "use_system_toasts_label": "Use System Toasts",
-                "updates_title": "Updates",
+                "updates_title": "Updates",
+                "skip_update_button": "Skip this update",
+                "update_skipped_toast": "Update skipped",
+                "update_skip_reset_action": "Unskip skipped update",
+                "update_skip_reset_subtitle": "Skipped version: {version}",
+                "update_skip_reset_toast": "Skipped update will be offered again",
                 "auto_update_check": "Auto Update Check",
                 "update_check_frequency_daily": "Daily",
                 "update_check_frequency_weekly": "Weekly",
@@ -349,8 +360,8 @@
             "tasks": {
                 "no_tasks": "No tasks",
                 "merge_button": "Merge",
-                "summary_active": "{active} active · {recent} recent",
-                "summary_idle": "Idle · {recent} recent",
+                "summary_active": "{active} active Â· {recent} recent",
+                "summary_idle": "Idle Â· {recent} recent",
                 "running_count": "{count} running",
                 "clear_button_description": "Clear tasks",
                 "failed_to_open_file": "Failed to open file",
@@ -942,9 +953,9 @@
     },
     "features": {
         "notices": {
-            "unstable": "⚠ Unstable",
-            "ban_risk": "⚠ This feature may cause bans",
-            "internal_behavior": "⚠ This may break Snapchat internal behaviour",
+            "unstable": "âš  Unstable",
+            "ban_risk": "âš  This feature may cause bans",
+            "internal_behavior": "âš  This may break Snapchat internal behaviour",
             "randomize_device_profile_override": "Controlled by Randomized Device Profile"
         },
         "properties": {
@@ -1189,7 +1200,7 @@
                     },
                     "stealth_mode_indicator": {
                         "name": "Stealth Mode Indicator",
-                        "description": "Adds a 👻 emoji next to conversations in stealth mode"
+                        "description": "Adds a ðŸ‘» emoji next to conversations in stealth mode"
                     },
                     "edit_text_override": {
                         "name": "Edit Text Override",
@@ -2232,7 +2243,7 @@
                         "properties": {
                             "encrypted_message_indicator": {
                                 "name": "Encrypted Message Indicator",
-                                "description": "Adds a 🔒 emoji next to encrypted messages"
+                                "description": "Adds a ðŸ”’ emoji next to encrypted messages"
                             },
                             "force_message_encryption": {
                                 "name": "Force Message Encryption",
@@ -2344,22 +2355,22 @@
                 "null": "Use real battery level"
             },
             "friend_feed_menu_buttons": {
-                "auto_download": "⬇️ Auto Download",
-                "auto_save": "💬 Auto Save Messages",
-                "unsaveable_messages": "⬇️ Unsaveable Messages",
-                "auto_open_snaps": "📷 Auto Open Snaps",
-                "stealth": "👻 Full Stealth Mode",
-                "snap_stealth": "📷 Snap Stealth Mode",
-                "chat_stealth": "💬 Chat Stealth Mode",
-                "auto_reply": "📨 Auto Reply",
-                "auto_delete_sent_messages": "🗑️ Auto Delete Sent Messages",
-                "mark_snaps_as_seen": "👀 Mark Snaps as seen",
-                "mark_stories_as_seen_locally": "👀 Mark Stories as seen locally",
-                "conversation_info": "👤 Conversation Info",
-                "e2e_encryption": "🔒 Use E2E Encryption",
-                "message_logger": "📝 Message Logger",
-                "auto_read": "✅ Auto Read",
-                "hide_typing_indicator": "🙈 Hide Typing Indicator"
+                "auto_download": "â¬‡ï¸ Auto Download",
+                "auto_save": "ðŸ’¬ Auto Save Messages",
+                "unsaveable_messages": "â¬‡ï¸ Unsaveable Messages",
+                "auto_open_snaps": "ðŸ“· Auto Open Snaps",
+                "stealth": "ðŸ‘» Full Stealth Mode",
+                "snap_stealth": "ðŸ“· Snap Stealth Mode",
+                "chat_stealth": "ðŸ’¬ Chat Stealth Mode",
+                "auto_reply": "ðŸ“¨ Auto Reply",
+                "auto_delete_sent_messages": "ðŸ—‘ï¸ Auto Delete Sent Messages",
+                "mark_snaps_as_seen": "ðŸ‘€ Mark Snaps as seen",
+                "mark_stories_as_seen_locally": "ðŸ‘€ Mark Stories as seen locally",
+                "conversation_info": "ðŸ‘¤ Conversation Info",
+                "e2e_encryption": "ðŸ”’ Use E2E Encryption",
+                "message_logger": "ðŸ“ Message Logger",
+                "auto_read": "âœ… Auto Read",
+                "hide_typing_indicator": "ðŸ™ˆ Hide Typing Indicator"
             },
             "schedule_scheduled_for": "Scheduled for {name} in {time}",
             "schedule_sending_in": "Sending in {time}",
@@ -2590,8 +2601,8 @@
             },
             "spotlight_comments_username_icon": {
                 "user": "Username Icon",
-                "👤": "Username Icon",
-                "[👤]": "Username Icon",
+                "ðŸ‘¤": "Username Icon",
+                "[ðŸ‘¤]": "Username Icon",
                 "default": "Username Icon",
                 "no_icon": "No icon"
             },
@@ -2674,14 +2685,14 @@
                 "phone_calls": "Phone Calls"
             },
             "message_indicators": {
-                "encryption_indicator": "Adds a 🔒 icon next to messages that have been sent only to you",
+                "encryption_indicator": "Adds a ðŸ”’ icon next to messages that have been sent only to you",
                 "platform_indicator": "Adds the platform icon from which a media was sent (e.g. Android, iOS, Web)",
-                "location_indicator": "Adds a 📍 icon to snaps when they have been sent with location enabled",
+                "location_indicator": "Adds a ðŸ“ icon to snaps when they have been sent with location enabled",
                 "ovf_editor_indicator": "Indicates if a snap has been sent using OVF Editor",
-                "director_mode_indicator": "Adds a ✏️ icon to snaps when they have been sent using Director Mode, which can be used to send gallery images as snaps",
-                "memories_indicator": "Adds a 📖 icon to snaps that were re-sent from Memories instead of being captured with the live camera",
-                "skip_own_indicators": "Hides indicator icons on your own sent snaps (Self-Snaps) 👤",
-                "disable_indicators_in_groups": "Disables all indicator icons in group conversations to reduce UI clutter 👥"
+                "director_mode_indicator": "Adds a âœï¸ icon to snaps when they have been sent using Director Mode, which can be used to send gallery images as snaps",
+                "memories_indicator": "Adds a ðŸ“– icon to snaps that were re-sent from Memories instead of being captured with the live camera",
+                "skip_own_indicators": "Hides indicator icons on your own sent snaps (Self-Snaps) ðŸ‘¤",
+                "disable_indicators_in_groups": "Disables all indicator icons in group conversations to reduce UI clutter ðŸ‘¥"
             },
             "auto_mark_as_read": {
                 "conversation_read": "Mark conversation as read when sending a message",
@@ -3251,7 +3262,7 @@
         "queue_cleared": "Queue cleared and statistics reset",
         "queue_cleared_title": "Queue cleared",
         "queue_cleared_reset": "Queue Cleared & Reset",
-        "queue_cleared_feedback": "Cleared {count} queued snaps • Reset {processed} processed count",
+        "queue_cleared_feedback": "Cleared {count} queued snaps â€¢ Reset {processed} processed count",
         "queue_cleared_feedback_simple": "Reset {processed} processed count",
         "unknown_sender": "Unknown",
         "unknown_user": "Unknown User",
@@ -3386,7 +3397,7 @@
         "username": "Username",
         "user_id": "User ID",
         "posted_on": "Posted",
-        "loading_username": "Loading…",
+        "loading_username": "Loadingâ€¦",
         "username_copied": "Username copied",
         "user_id_copied": "User ID copied",
         "friend_status": "Friend status",
@@ -3608,7 +3619,12 @@
     },
     "ui_settings_title": "UI Settings",
     "haptic_feedback_label": "Haptic Feedback",
-    "updates_title": "Updates",
+    "updates_title": "Updates",
+                "skip_update_button": "Skip this update",
+                "update_skipped_toast": "Update skipped",
+                "update_skip_reset_action": "Unskip skipped update",
+                "update_skip_reset_subtitle": "Skipped version: {version}",
+                "update_skip_reset_toast": "Skipped update will be offered again",
     "auto_update_check": "Auto Update Check",
     "update_check_frequency_daily": "Daily",
     "update_check_frequency_weekly": "Weekly",

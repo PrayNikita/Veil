@@ -1,6 +1,7 @@
 ﻿package io.github.praynikita.veil.ui.manager.data
 
 import com.google.gson.JsonParser
+import android.content.SharedPreferences
 import io.github.praynikita.veil.common.BuildConfig
 import io.github.praynikita.veil.common.logger.AbstractLogger
 import okhttp3.OkHttpClient
@@ -152,6 +153,22 @@ object Updater {
     }.getOrNull()
 
     private val cache = mutableMapOf<Channel, LatestRelease?>()
+
+    private const val SKIPPED_VERSION_PREF = "skipped_update_version"
+
+    fun skippedVersion(sharedPreferences: SharedPreferences): String? =
+        sharedPreferences.getString(SKIPPED_VERSION_PREF, null)?.takeIf { it.isNotBlank() }
+
+    fun isVersionSkipped(sharedPreferences: SharedPreferences, versionName: String): Boolean =
+        skippedVersion(sharedPreferences) == versionName
+
+    fun skipVersion(sharedPreferences: SharedPreferences, versionName: String) {
+        sharedPreferences.edit().putString(SKIPPED_VERSION_PREF, versionName).apply()
+    }
+
+    fun clearSkippedVersion(sharedPreferences: SharedPreferences) {
+        sharedPreferences.edit().remove(SKIPPED_VERSION_PREF).apply()
+    }
 
     fun getLatestRelease(channel: Channel): LatestRelease? {
         return cache.getOrPut(channel) {
