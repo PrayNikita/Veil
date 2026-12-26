@@ -786,21 +786,33 @@ class Navigation(
                             route.routeInfo.id == Routes.CONFIG_EXPORT_SUMMARY_ROUTE ||
                             route.routeInfo.id == Routes.FRIEND_TRACKER_CONFIG_EXPORT_ROUTE ||
                             route.routeInfo.id == Routes.FRIEND_TRACKER_CONFIG_IMPORT_ROUTE
-                    val animatedRoutes = setOf("friend_tracker_catalog", "manage_friend_tracker_repos", "manage_script_repos", "manage_repos")
+                    val animatedRoutes = setOf<String>()
                     val isAnimatedRoute = animatedRoutes.contains(route.routeInfo.id)
                     composable(
                         route.routeInfo.id,
-                        enterTransition = { if (isSummaryScreen) slideInHorizontally { it } else if (isAnimatedRoute) slideInHorizontally { it } else fadeIn(tween(100)) },   
-                        exitTransition = { if (isSummaryScreen) slideOutHorizontally { -it } else if (isAnimatedRoute) slideOutHorizontally { -it } else fadeOut(tween(100)) },
-                        popEnterTransition = { if (isSummaryScreen) slideInHorizontally { -it } else if (isAnimatedRoute) slideInHorizontally { -it } else fadeIn(tween(100)) },
-                        popExitTransition = { if (isSummaryScreen) slideOutHorizontally { it } else if (isAnimatedRoute) slideOutHorizontally { it } else fadeOut(tween(100)) }
+                        enterTransition = { if (isSummaryScreen) slideInHorizontally { it } else fadeIn(tween(100)) },
+                        exitTransition = { if (isSummaryScreen) slideOutHorizontally { -it } else fadeOut(tween(100)) },
+                        popEnterTransition = { if (isSummaryScreen) slideInHorizontally { -it } else fadeIn(tween(100)) },
+                        popExitTransition = { if (isSummaryScreen) slideOutHorizontally { it } else fadeOut(tween(100)) }
                     ) { route.content.invoke(it) }
                     route.customComposables.invoke(this)
                 } else {
                     navigation("main_" + route.routeInfo.id, route.routeInfo.id) {
-                        composable("main_" + route.routeInfo.id) { route.content.invoke(it) }
+                        composable(
+                            "main_" + route.routeInfo.id,
+                            enterTransition = { fadeIn(tween(100)) },
+                            exitTransition = { fadeOut(tween(100)) },
+                            popEnterTransition = { fadeIn(tween(100)) },
+                            popExitTransition = { fadeOut(tween(100)) }
+                        ) { route.content.invoke(it) }
                         children.forEach { child ->
-                            composable(child.routeInfo.id) { child.content.invoke(it) }
+                            composable(
+                                child.routeInfo.id,
+                                enterTransition = { fadeIn(tween(100)) },
+                                exitTransition = { fadeOut(tween(100)) },
+                                popEnterTransition = { fadeIn(tween(100)) },
+                                popExitTransition = { fadeOut(tween(100)) }
+                            ) { child.content.invoke(it) }
                         }
                         route.customComposables.invoke(this)
                     }
