@@ -97,8 +97,10 @@ fun HomeRootSection.AphelionHomeView(
 
     // State logic restoration
     val displayFont = io.github.praynikita.veil.common.ui.VeilDisplay
-    val latestUpdate by rememberAsyncMutableState<io.github.praynikita.veil.ui.manager.data.Updater.LatestRelease?>(defaultValue = null) {
-        Updater.getLatestRelease(Channel.STABLE)
+    val betaTestingEnabled = context.config.root.global.updateSettings.betaTesting.getNullable() ?: false
+    val updateChannel = if (betaTestingEnabled) Channel.PRERELEASE else Channel.STABLE
+    val latestUpdate by rememberAsyncMutableState<io.github.praynikita.veil.ui.manager.data.Updater.LatestRelease?>(defaultValue = null, keys = arrayOf(updateChannel)) {
+        Updater.getLatestRelease(updateChannel)
     }
     val downloadState by UpdateDownloader.downloadState.collectAsState()
     val downloadProgress by UpdateDownloader.downloadProgress.collectAsState()
@@ -112,7 +114,7 @@ fun HomeRootSection.AphelionHomeView(
         context.database.getQuickTiles()
     }
 
-    val channelLabel = "STABLE"
+    val channelLabel = translation[if (betaTestingEnabled) "channel_label_prerelease" else "channel_label_stable"]
 
     var showQuickActionsMenu by rememberSaveable { mutableStateOf(false) }
     var showAnnouncementsDialog by rememberSaveable { mutableStateOf(false) }
@@ -194,9 +196,10 @@ fun HomeRootSection.AphelionHomeView(
         }
     }
 
+    val changelogUrls = if (betaTestingEnabled) changelogPrereleaseUrls else changelogStableUrls
     val onShowFullChangelog = {
         coroutineScope.launch {
-            fullChangelogText = runCatching { fetchTextWithFallback(changelogStableUrls) }
+            fullChangelogText = runCatching { fetchTextWithFallback(changelogUrls) }
                 .getOrElse { translation["changelog_dialog_error"] }
             showFullChangelogDialog = true
         }

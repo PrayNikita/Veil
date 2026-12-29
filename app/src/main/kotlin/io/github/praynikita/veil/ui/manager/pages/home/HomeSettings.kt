@@ -84,6 +84,7 @@ class HomeSettings : Routes.Route() {
         val workManager = WorkManager.getInstance(context.androidContext)
         val updateSettings = context.config.root.global.updateSettings
         val autoUpdateCheck = updateSettings.autoUpdateCheck.get()
+        val updateChannel = if (updateSettings.betaTesting.get()) "prerelease" else "stable"
 
         if (autoUpdateCheck) {
             val constraints = Constraints.Builder()
@@ -95,7 +96,7 @@ class HomeSettings : Routes.Route() {
                 .putString("channel_description", translation["update_notification_channel_description"])
                 .putString("notification_title", translation["update_notification_title"])
                 .putString("notification_text", translation["update_notification_text"])
-                .putString("update_channel", "stable")
+                .putString("update_channel", updateChannel)
                 .build()
 
             val workRequest = PeriodicWorkRequestBuilder<UpdateCheckWorker>(1, TimeUnit.DAYS)

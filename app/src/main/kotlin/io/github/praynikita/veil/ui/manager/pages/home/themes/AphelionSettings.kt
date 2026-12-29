@@ -659,6 +659,14 @@ fun HomeSettings.AphelionSettingsContent(nav: NavBackStackEntry) {
                                 Text(text = translation["auto_update_check"], fontSize = 14.sp, color = skin.textPrimary)
                                 Switch(checked = autoUpdateCheck, onCheckedChange = { if (context.config.root.global.uiSettings.hapticFeedback.get()) hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress); autoUpdateCheck = it; context.config.root.global.updateSettings.autoUpdateCheck.set(it); context.config.writeConfig(); scheduleUpdateCheck() }, colors = veilSwitchColors())
                             }
+                            var betaTesting by remember { mutableStateOf(context.config.root.global.updateSettings.betaTesting.getNullable() ?: false) }
+                            Row(modifier = Modifier.fillMaxWidth().heightIn(min = 55.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                                Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+                                    Text(text = translation["beta_testing_label"], fontSize = 14.sp, color = skin.textPrimary)
+                                    Text(text = translation["beta_testing_description"], fontSize = 12.sp, color = skin.textSecondary)
+                                }
+                                Switch(checked = betaTesting, onCheckedChange = { if (context.config.root.global.uiSettings.hapticFeedback.get()) hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress); betaTesting = it; context.config.root.global.updateSettings.betaTesting.set(it); context.config.writeConfig(); scheduleUpdateCheck() }, colors = veilSwitchColors())
+                            }
                         }
                     }
 

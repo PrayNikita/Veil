@@ -77,6 +77,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import io.github.praynikita.veil.common.TargetApp
 import io.github.praynikita.veil.common.bridge.wrapper.LocaleWrapper
+import io.github.praynikita.veil.common.config.MOD_DETECTION_VERSION_CHECK
+import io.github.praynikita.veil.setup.install.ApkInstallResults
+import io.github.praynikita.veil.setup.install.ApkInstallStatusReceiver
 import io.github.praynikita.veil.setup.patch.LSPatch
 import io.github.praynikita.veil.ui.manager.ManagerAssistantDialog
 import io.github.praynikita.veil.ui.manager.Routes
@@ -676,6 +679,11 @@ open class TargetAppInstallScreen(
             )
             if (flow != SetupInstallFlow.ROOT) {
                 JingmatrixBadge(accent, translation)
+                if (currentTarget.targetApp == TargetApp.SNAPCHAT) {
+                    MOD_DETECTION_VERSION_CHECK.maxVersion?.first?.let { requiredVersion ->
+                        RequiredVersionHint(version = requiredVersion, translation = translation)
+                    }
+                }
             }
             val innerShape = if (skin.id == "AETHER") G2RoundedRectangle(24.dp) else RoundedCornerShape(24.dp)
             Surface(
@@ -1036,6 +1044,48 @@ private fun JingmatrixBadge(
                 color = skin.textPrimary,
                 fontWeight = FontWeight.SemiBold
             )
+        }
+    }
+}
+
+@Composable
+private fun RequiredVersionHint(
+    version: String,
+    translation: LocaleWrapper
+) {
+    val skin = LocalVeilSkin.current
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(18.dp),
+        color = skin.glowPrimary.copy(alpha = 0.08f),
+        border = BorderStroke(1.dp, skin.glowPrimary.copy(alpha = 0.35f))
+    ) {
+        Row(
+            modifier = Modifier
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Filled.Info,
+                contentDescription = null,
+                tint = skin.glowPrimary
+            )
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    text = translation["setup.patch_app.required_version_title"],
+                    color = skin.textPrimary,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Text(
+                    text = translation.format(
+                        "setup.patch_app.required_version_description",
+                        "version" to version
+                    ),
+                    color = skin.textSecondary,
+                    fontSize = 13.sp
+                )
+            }
         }
     }
 }
