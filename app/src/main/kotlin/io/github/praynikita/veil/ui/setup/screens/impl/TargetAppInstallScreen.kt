@@ -73,6 +73,7 @@ import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import io.github.praynikita.veil.common.TargetApp
@@ -350,47 +351,85 @@ open class TargetAppInstallScreen(
             }
         }
 
+        fun reportInstallFailure(target: SetupInstallTarget, message: String) {
+            installRequested = false
+            installWatcher?.cancel()
+            error = message
+            pushLog(
+                translation.format(
+                    "$stringPrefix.failed_status",
+                    "app" to target.displayName,
+                    "message" to message
+                )
+            )
+        }
+
         fun installApks(target: SetupInstallTarget, apks: List<File>) {
             if (apks.isEmpty()) return
             installRequested = true
             startInstallWatcher(target)
             if (apks.size == 1) {
-                val apk = apks.first()
-                val uri = FileProvider.getUriForFile(
-                    context.androidContext,
-                    "${context.androidContext.packageName}.fileprovider",
-                    apk
-                )
-                val intent = Intent(Intent.ACTION_VIEW).apply {
-                    setDataAndType(uri, "application/vnd.android.package-archive")
-                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                val dispatch = runCatching {
+                    val apk = apks.first()
+                    val uri = FileProvider.getUriForFile(
+                        context.androidContext,
+                        "${context.androidContext.packageName}.fileprovider",
+                        apk
+                    )
+                    val intent = Intent(Intent.ACTION_VIEW).apply {
+                        setDataAndType(uri, "application/vnd.android.package-archive")
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    }
+                    context.androidContext.startActivity(intent)
                 }
-                context.androidContext.startActivity(intent)
+                dispatch.onFailure { throwable ->
+                    reportInstallFailure(target, throwable.message ?: throwable.toString())
+                }
                 return
             }
-            val installer = context.androidContext.packageManager.packageInstaller
-            val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL)
-            params.setSize(apks.sumOf { it.length() })
-            val sessionId = installer.createSession(params)
-            val session = installer.openSession(sessionId)
-            try {
-                apks.forEachIndexed { index, apk ->
-                    session.openWrite("apk-$index", 0, apk.length()).use { out ->
-                        apk.inputStream().use { input -> input.copyTo(out) }
-                        session.fsync(out)
+            coroutineScope.launch {
+                val dispatch = withContext(Dispatchers.IO) {
+                    runCatching {
+                        val installer = context.androidContext.packageManager.packageInstaller
+                        val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL)
+                        params.setSize(apks.sumOf { it.length() })
+                        val sessionId = installer.createSession(params)
+                        try {
+                            val session = installer.openSession(sessionId)
+                            try {
+                                apks.forEachIndexed { index, apk ->
+                                    session.openWrite("apk-$index-${apk.name}", 0, apk.length()).use { out ->
+                                        apk.inputStream().use { input -> input.copyTo(out) }
+                                        session.fsync(out)
+                                    }
+                                }
+                                val resultIntent = Intent(
+                                    context.androidContext,
+                                    ApkInstallStatusReceiver::class.java
+                                ).apply {
+                                    action = ApkInstallResults.ACTION_INSTALL_STATUS
+                                    putExtra(PackageInstaller.EXTRA_SESSION_ID, sessionId)
+                                    putExtra(PackageInstaller.EXTRA_PACKAGE_NAME, target.packageName)
+                                }
+                                val pending = PendingIntent.getBroadcast(
+                                    context.androidContext,
+                                    sessionId,
+                                    resultIntent,
+                                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
+                                )
+                                session.commit(pending.intentSender)
+                            } finally {
+                                session.close()
+                            }
+                        } catch (throwable: Throwable) {
+                            runCatching { installer.abandonSession(sessionId) }
+                            throw throwable
+                        }
                     }
                 }
-                val resultIntent = Intent("${context.androidContext.packageName}.INSTALL_RESULT")
-                    .setPackage(context.androidContext.packageName)
-                val pending = PendingIntent.getBroadcast(
-                    context.androidContext,
-                    sessionId,
-                    resultIntent,
-                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
-                )
-                session.commit(pending.intentSender)
-            } finally {
-                session.close()
+                dispatch.onFailure { throwable ->
+                    reportInstallFailure(target, throwable.message ?: throwable.toString())
+                }
             }
         }
 
@@ -628,6 +667,15 @@ open class TargetAppInstallScreen(
                 pendingAutoStart = false
                 delay(800)
                 startDownloadAndInstall(clearLogs = false)
+            }
+        }
+
+        LaunchedEffect(Unit) {
+            ApkInstallResults.failures.collect { failure ->
+                val target = installTargets.firstOrNull { installTarget ->
+                    installTarget.packageNames.any { it == failure.packageName }
+                } ?: currentTarget
+                reportInstallFailure(target, failure.message)
             }
         }
 

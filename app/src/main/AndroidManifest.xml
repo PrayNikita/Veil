@@ -175,6 +175,9 @@
                 <action android:name="io.github.praynikita.veil.INSTAGRAM_LOG" />
             </intent-filter>
         </receiver>
+        <receiver
+            android:name=".setup.install.ApkInstallStatusReceiver"
+            android:exported="false" />
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="io.github.praynikita.veil.fileprovider"
