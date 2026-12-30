@@ -15,8 +15,11 @@ import io.github.praynikita.veil.core.util.ktx.getStyledAttributes
 import io.github.praynikita.veil.core.util.ktx.vibrateLongPress
 
 class SettingsGearInjector : AbstractMenu() {
-    private val hovaHeaderAddFriendIconId by lazy {
-        this@SettingsGearInjector.context.resources.getIdentifier("hova_header_add_friend_icon", "id", "com.snapchat.android")
+    private val headerAddFriendIconIds by lazy {
+        listOf("hova_header_add_friend_icon", "neon_add_friend_button_container")
+            .map { this@SettingsGearInjector.context.resources.getIdentifier(it, "id", "com.snapchat.android") }
+            .filter { it != 0 }
+            .toSet()
     }
 
     private val gearIconId = View.generateViewId()
@@ -30,8 +33,8 @@ class SettingsGearInjector : AbstractMenu() {
         }
 
         this@SettingsGearInjector.context.event.subscribe(AddViewEvent::class) { event ->
-            if (event.view.id == hovaHeaderAddFriendIconId) {
-                this@SettingsGearInjector.context.log.info("AddViewEvent triggered for hova_header_add_friend_icon", logTag)
+            if (event.view.id in headerAddFriendIconIds) {
+                this@SettingsGearInjector.context.log.info("AddViewEvent triggered for header add friend icon", logTag)
                 val parent = event.parent as? FrameLayout ?: return@subscribe
                 if (parent.findViewById<View>(gearIconId) != null) {
                     this@SettingsGearInjector.context.log.info("Gear icon already exists, skipping.", logTag)

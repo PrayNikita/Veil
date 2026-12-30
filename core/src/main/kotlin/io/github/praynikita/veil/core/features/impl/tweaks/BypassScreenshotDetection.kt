@@ -35,15 +35,44 @@ class BypassScreenshotDetection : Feature("BypassScreenshotDetection") {
         }
 
         installHook("snapchat.contentObserver") {
-            findClass("LRjh").hook("onChange", HookStage.BEFORE) { param ->
-                param.setResult(null)
-            }
+            findClass("Rjh").declaredMethods
+                .filter { it.name == "onChange" }
+                .forEach { method ->
+                    method.hook(HookStage.BEFORE) { param ->
+                        param.setResult(null)
+                    }
+                }
+        }
+
+        installHook("snapchat.screenCaptureRegistration") {
+            findClass("C30").declaredMethods
+                .filter { it.name == "c" && it.parameterTypes.size == 3 }
+                .forEach { method ->
+                    method.hook(HookStage.BEFORE) { param ->
+                        param.setResult(null)
+                        AbstractLogger.directDebug("BypassScreenshotDetection blocked C30.c")
+                    }
+                }
+        }
+
+        installHook("snapchat.screenCaptureBridge") {
+            findClass("z30").declaredMethods
+                .filter { it.name == "a" && it.parameterTypes.size == 3 }
+                .forEach { method ->
+                    method.hook(HookStage.BEFORE) { param ->
+                        param.setResult(null)
+                    }
+                }
         }
 
         installHook("snapchat.screenCaptureCallback") {
-            findClass("LA30").hook("onScreenCaptured", HookStage.BEFORE) { param ->
-                param.setResult(null)
-            }
+            findClass("A30").declaredMethods
+                .filter { it.name == "onScreenCaptured" }
+                .forEach { method ->
+                    method.hook(HookStage.BEFORE) { param ->
+                        param.setResult(null)
+                    }
+                }
         }
     }
 

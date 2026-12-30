@@ -259,13 +259,13 @@ class MessagingTweaks : ConfigContainer() {
     ) { requireRestart(); customOptionTranslationPath = "content_type"; addNotices(FeatureNotice.BAN_RISK) }
     
     class UnsaveableMessagesConfig : ConfigContainer() {
-        val chat = boolean("chat", defaultValue = true)
+        val chat = boolean("chat", defaultValue = true) { addFlags(ConfigFlag.HIDDEN) }
         val snap = boolean("snap")
-        val externalMedia = boolean("external_media")
-        val sticker = boolean("sticker")
-        val share = boolean("share")
+        val externalMedia = boolean("external_media") { addFlags(ConfigFlag.HIDDEN) }
+        val sticker = boolean("sticker") { addFlags(ConfigFlag.HIDDEN) }
+        val share = boolean("share") { addFlags(ConfigFlag.HIDDEN) }
         val note = boolean("note")
-        val storyReply = boolean("story_reply")
+        val storyReply = boolean("story_reply") { addFlags(ConfigFlag.HIDDEN) }
     }
 
     val unsaveableMessages = container("unsaveable_messages", UnsaveableMessagesConfig()) { requireRestart() }

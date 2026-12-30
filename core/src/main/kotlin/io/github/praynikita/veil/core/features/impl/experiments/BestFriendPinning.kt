@@ -35,8 +35,10 @@ class BestFriendPinning: BridgeFileFeature("Best Friend Pinning", InternalFileHa
                 UUID(it.getFixed64(1, 1) ?: return@subscribe, it.getFixed64(1, 2)?: return@subscribe).toString()
             }
 
+            val isPin = event.uri.endsWith("/PinBestFriend")
+
             clear()
-            put(userId)
+            if (isPin) put(userId)
 
             updatePinnedBestFriendStatus()
 
@@ -44,7 +46,8 @@ class BestFriendPinning: BridgeFileFeature("Best Friend Pinning", InternalFileHa
 
             context.inAppOverlay.showStatusToast(
                 icon = Icons.Default.FavoriteBorder,
-                "Pinned $username as best friend! Please restart the app to apply changes.",
+                if (isPin) "Pinned $username as best friend! Please restart the app to apply changes."
+                else "Unpinned $username as best friend! Please restart the app to apply changes.",
                 durationMs = 5000
             )
 
