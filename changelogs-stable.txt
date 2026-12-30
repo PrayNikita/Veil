@@ -1,3 +1,8 @@
+## v1.7.9
+- Change: Removed the Chimaera game and AI assistant from the manager
+- Fix: Added ban-risk notices to risky features in the manager
+- Fix: Clearer warning descriptions for better location and composer hooks
+
 ## v1.7.8
 - New: Beta testing option in Manager → Settings → Updates; enable it to receive pre-release updates from GitHub
 - New: Update checks and the home screen use GitHub pre-releases while Beta testing is enabled

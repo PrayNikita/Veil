@@ -1,7 +1,5 @@
-What's new in 1.7.8
+What's new in 1.7.9
 
-- Beta testing: opt in from Manager → Settings → Updates to receive pre-release builds from GitHub
-- Update checks and the home screen switch to the pre-release channel when Beta testing is enabled
-- The patch and repatch screens now show the required Snapchat version
-- Auto Patcher no longer resets after pressing Install on Android 16
-- English and German translations for the new update options
+- Removed the Chimaera game and AI assistant from the manager
+- Added ban-risk notices to risky features
+- Clearer warning descriptions for better location and composer hooks
