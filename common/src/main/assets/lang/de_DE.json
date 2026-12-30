@@ -185,6 +185,8 @@
             "progress_title": "App {current} von {total}{next}"
         },
         "patch_app": {
+            "required_version_title": "Benötigte Snapchat-Version",
+            "required_version_description": "Verwende Snapchat {version}. Andere Versionen funktionieren möglicherweise nicht.",
             "module_apk_not_found_error": "Modul-APK nicht gefunden",
             "pick_apk_button": "{app}-APK auswählen",
             "clone_installed_button": "Installiertes {app} verwenden",
@@ -336,6 +338,8 @@
                 "use_system_toasts_label": "System-Toasts verwenden",
                 "updates_title": "Updates",
                 "auto_update_check": "Automatische Update-Prüfung",
+                "beta_testing_label": "Beta-Tests",
+                "beta_testing_description": "Pre-Release-Updates von GitHub erhalten",
                 "update_check_frequency_daily": "Täglich",
                 "update_check_frequency_weekly": "Wöchentlich",
                 "update_check_frequency_monthly": "Monatlich",

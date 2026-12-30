@@ -78,6 +78,7 @@ class Global : ConfigContainer() {
 
     inner class UpdateSettings : ConfigContainer() {
         val autoUpdateCheck = boolean("auto_update_check", true)
+        val betaTesting = boolean("beta_testing", false)
     }
 
     inner class UISettings : ConfigContainer() {
