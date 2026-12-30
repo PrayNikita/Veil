@@ -1,3 +1,11 @@
+## v1.7.8
+- New: Beta testing option in Manager → Settings → Updates; enable it to receive pre-release updates from GitHub
+- New: Update checks and the home screen use GitHub pre-releases while Beta testing is enabled
+- New: Home screen shows the active update channel and links to the matching changelog
+- New: Patch and repatch screens show the required Snapchat version (14.23.0.54 / 313722)
+- Fix: Auto Patcher no longer resets after pressing Install on Android 16 - install confirmation now launches through an explicit receiver (issue #12)
+- i18n: added English and German strings for the new update options
+
 ## v1.7.7
 - Change: Reddit support paused for now - Veil is Snapchat-only again
 - UI: refreshed Aphelion manager chrome - flatter hero, hairline cards, consistent empty states
