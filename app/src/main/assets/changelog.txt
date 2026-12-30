@@ -1,10 +1,7 @@
-What's new in 1.7.7
+What's new in 1.7.8
 
-- Snapchat-only again: Reddit support is paused for now
-- VeilAura is now VeilPulse, and you can toggle the indicator in Settings
-- Skin picker, setup showcase and logger strings are translatable
-- Refreshed Aphelion manager chrome - flatter hero, hairline cards
-- Setup header chips no longer clip long titles
-- Replay onboarding from Settings without resetting your config
-- Bring your own Snapchat APK or copy the installed app - nothing is bundled anymore
-- Repatch hint: when the installed Snapchat still runs an older Veil version, the update dialog offers to repatch it right away
+- Beta testing: opt in from Manager → Settings → Updates to receive pre-release builds from GitHub
+- Update checks and the home screen switch to the pre-release channel when Beta testing is enabled
+- The patch and repatch screens now show the required Snapchat version
+- Auto Patcher no longer resets after pressing Install on Android 16
+- English and German translations for the new update options
