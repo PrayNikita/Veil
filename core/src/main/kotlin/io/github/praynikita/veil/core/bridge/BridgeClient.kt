@@ -294,6 +294,14 @@ class BridgeClient(
             if (isRecoverableBinderFailure(throwable)) {
                 clearConnectedService()
                 if (!isHandlingServiceConnection) {
+                    if (Looper.myLooper() == Looper.getMainLooper()) {
+                        context.coroutineScope.launch(Dispatchers.IO) {
+                            runCatching { tryReconnect() }.onFailure {
+                                Log.e("BridgeClient", "async reconnect failed", it)
+                            }
+                        }
+                        throw throwable
+                    }
                     tryReconnect()
                     return@getOrElse runCatching {
                         block()

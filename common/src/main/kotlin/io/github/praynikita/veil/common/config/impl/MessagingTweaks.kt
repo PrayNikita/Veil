@@ -75,6 +75,7 @@ class MessagingTweaks : ConfigContainer() {
             }
             val aiApiKey = string("ai_api_key", defaultValue = "") {
                 inputCheck = { true }
+                addFlags(ConfigFlag.SENSITIVE)
             }
             val aiSystemPrompt = string("ai_system_prompt", defaultValue = "You are a helpful and friendly assistant responding to messages on Snapchat. Keep responses natural, casual, and conversational. Avoid being overly formal or robotic. Respond as if you're a real person having a normal conversation.") {
                 inputCheck = { it.isNotBlank() }
@@ -160,23 +161,11 @@ class MessagingTweaks : ConfigContainer() {
 
     class AutoOpenSnapsConfig : ConfigContainer(hasGlobalState = true) {
         val allowRunningInBackground = boolean("allow_running_in_background", false)
-        val minDelay = integer("min_delay", defaultValue = 50) {
-            inputCheck = { it.toIntOrNull()?.coerceAtLeast(0) != null }
-        }
-        val maxDelayMs = integer("max_delay_ms", defaultValue = 100) {
-            inputCheck = { it.toIntOrNull()?.coerceAtLeast(0) != null && it.toInt() > minDelay.get() }
-        }
         val queueSize = integer("queue_size", defaultValue = 700) {
             inputCheck = { it.toIntOrNull()?.coerceAtLeast(1) != null }
         }
         val retryAttempts = integer("retry_attempts", defaultValue = 5) {
             inputCheck = { it.toIntOrNull()?.coerceAtLeast(1) != null }
-        }
-        val delayBetweenSnaps = integer("delay_between_snaps", defaultValue = 100) {
-            inputCheck = { it.toIntOrNull()?.coerceAtLeast(0) != null }
-        }
-        val delayBetweenConversations = integer("delay_between_conversations", defaultValue = 500) {
-            inputCheck = { it.toIntOrNull()?.coerceAtLeast(0) != null }
         }
         val retryDelay = integer("retry_delay", defaultValue = 3000) {
             inputCheck = { it.toIntOrNull()?.coerceAtLeast(1000) != null }
@@ -187,7 +176,6 @@ class MessagingTweaks : ConfigContainer() {
         val thermalProtection = boolean("thermal_protection", false)
         
         val onlyOnWifi = boolean("only_on_wifi", false)
-        val safeProcessing = boolean("safe_processing", true)
         val onlyWhenIdle = boolean("only_when_idle", false)
         val sleepWindow = string("sleep_window", defaultValue = "23:00-07:00") {
             addFlags(ConfigFlag.NO_DISABLE_KEY)
@@ -214,7 +202,7 @@ class MessagingTweaks : ConfigContainer() {
     }
 
     class InstantTranslationConfig : ConfigContainer(hasGlobalState = true) {
-        val enabled = boolean("enabled", false)
+        val enabled = boolean("enabled")
         val sourceLanguage = string("source_language", defaultValue = "auto") {
             inputCheck = { it.isNotBlank() }
         }
@@ -226,35 +214,20 @@ class MessagingTweaks : ConfigContainer() {
         val translationPosition = unique("translation_position", "above", "below", "inline") {
             customOptionTranslationPath = "translation_position"
         }.apply { set("below") }
-        val autoTranslate = boolean("auto_translate", defaultValue = true)
         val translateOnTap = boolean("translate_on_tap", defaultValue = false)
         val pauseOnError = boolean("pause_on_error", defaultValue = true)
-        val maxRetries = integer("max_retries", defaultValue = 3) {
-            inputCheck = { it.toIntOrNull()?.coerceIn(1, 10) != null }
-        }
-        val retryDelay = integer("retry_delay", defaultValue = 1000) {
-            inputCheck = { it.toIntOrNull()?.coerceAtLeast(500) != null }
-        }
-
-        val supportedLanguages = multiple("supported_languages",
-            "en", "es", "fr", "de", "it", "pt", "ru", "ja", "ko", "zh", "ar", "hi", "tr", "nl", "pl", "sv", "da", "no", "fi", "cs", "hu", "ro", "bg", "hr", "sk", "sl", "et", "lv", "lt", "mt", "ga", "cy"
-        ) {
-            customOptionTranslationPath = "language_codes"
-        }.apply {
-            set(mutableListOf("en", "es", "fr", "de", "it", "pt", "ru", "ja", "ko", "zh", "ar", "hi", "tr"))
-        }
     }
 
     val bypassScreenshotDetection = boolean("bypass_screenshot_detection") { requireRestart() }
-    val anonymousStoryViewing = boolean("anonymous_story_viewing")
-    val preventStoryRewatchIndicator = boolean("prevent_story_rewatch_indicator") { requireRestart() }
-    val hidePeekAPeek = boolean("hide_peek_a_peek")
-    val hideBitmojiPresence = boolean("hide_bitmoji_presence")
-    val spoofViewingGalleryPresence = boolean("spoof_viewing_gallery_presence")
-    val spoofReplyCameraPresence = boolean("spoof_reply_camera_presence")
-    val hideTypingNotifications = boolean("hide_typing_notifications")
+    val anonymousStoryViewing = boolean("anonymous_story_viewing") { addNotices(FeatureNotice.BAN_RISK) }
+    val preventStoryRewatchIndicator = boolean("prevent_story_rewatch_indicator") { requireRestart(); addNotices(FeatureNotice.BAN_RISK) }
+    val hidePeekAPeek = boolean("hide_peek_a_peek") { addNotices(FeatureNotice.BAN_RISK) }
+    val hideBitmojiPresence = boolean("hide_bitmoji_presence") { addNotices(FeatureNotice.BAN_RISK) }
+    val spoofViewingGalleryPresence = boolean("spoof_viewing_gallery_presence") { addNotices(FeatureNotice.BAN_RISK) }
+    val spoofReplyCameraPresence = boolean("spoof_reply_camera_presence") { addNotices(FeatureNotice.BAN_RISK) }
+    val hideTypingNotifications = boolean("hide_typing_notifications") { addNotices(FeatureNotice.BAN_RISK) }
     val unlimitedSnapViewTime = boolean("unlimited_snap_view_time")
-    val autoMarkAsRead = multiple("auto_mark_as_read", "snap_reply", "conversation_read", "save_snap_in_chat") { requireRestart() }
+    val autoMarkAsRead = multiple("auto_mark_as_read", "snap_reply", "conversation_read", "save_snap_in_chat") { requireRestart(); addNotices(FeatureNotice.BAN_RISK) }
     val markSnapAsSeenButton = boolean("mark_snap_as_seen_button") { requireRestart() }
     val markSnapAsSeenProcessingMode = unique("mark_snap_as_seen_processing_mode", "limit", "complete").apply {
         set("limit")
@@ -283,16 +256,16 @@ class MessagingTweaks : ConfigContainer() {
         "NOTE",
         "EXTERNAL_MEDIA",
         "STICKER"
-    ) { requireRestart(); customOptionTranslationPath = "content_type" }
+    ) { requireRestart(); customOptionTranslationPath = "content_type"; addNotices(FeatureNotice.BAN_RISK) }
     
     class UnsaveableMessagesConfig : ConfigContainer() {
-        val chat = boolean("chat", defaultValue = true)
+        val chat = boolean("chat", defaultValue = true) { addFlags(ConfigFlag.HIDDEN) }
         val snap = boolean("snap")
-        val externalMedia = boolean("external_media")
-        val sticker = boolean("sticker")
-        val share = boolean("share")
+        val externalMedia = boolean("external_media") { addFlags(ConfigFlag.HIDDEN) }
+        val sticker = boolean("sticker") { addFlags(ConfigFlag.HIDDEN) }
+        val share = boolean("share") { addFlags(ConfigFlag.HIDDEN) }
         val note = boolean("note")
-        val storyReply = boolean("story_reply")
+        val storyReply = boolean("story_reply") { addFlags(ConfigFlag.HIDDEN) }
     }
 
     val unsaveableMessages = container("unsaveable_messages", UnsaveableMessagesConfig()) { requireRestart() }
@@ -324,14 +297,14 @@ class MessagingTweaks : ConfigContainer() {
 
     val galleryMediaSendOverride = container("gallery_media_send_override", GalleryMediaSendOverrideConfig()) { requireRestart() }
     val scheduledSendAllowRunningInBackground = boolean("scheduled_send_allow_running_in_background", false)
-    val stripMediaMetadata = multiple("strip_media_metadata", "hide_caption_text", "hide_snap_filters", "hide_extras", "remove_audio_note_duration", "remove_audio_note_transcript_capability") { requireRestart() }
-    val bypassMessageRetentionPolicy = boolean("bypass_message_retention_policy") { addNotices(FeatureNotice.UNSTABLE); requireRestart() }
+    val stripMediaMetadata = multiple("strip_media_metadata", "hide_caption_text", "hide_snap_filters", "hide_extras", "remove_audio_note_duration", "remove_audio_note_transcript_capability") { requireRestart(); addNotices(FeatureNotice.BAN_RISK) }
+    val bypassMessageRetentionPolicy = boolean("bypass_message_retention_policy") { addNotices(FeatureNotice.UNSTABLE, FeatureNotice.BAN_RISK); requireRestart() }
     val bypassMessageActionRestrictions = boolean("bypass_message_action_restrictions") { requireRestart() }
-    val removeGroupsLockedStatus = boolean("remove_groups_locked_status") { requireRestart() }
+    val removeGroupsLockedStatus = boolean("remove_groups_locked_status") { requireRestart(); addNotices(FeatureNotice.BAN_RISK) }
     val doubleTapChatAction = unique("double_tap_chat_action", "like_message", "copy_text", "delete_message", "mark_as_read", "custom_emoji_reaction") { requireRestart() }
     val doubleTapChatActionCustomEmoji = string("double_tap_chat_action_custom_emoji") {
         inputCheck = { it.length == 2 && it.toByteArray(Charsets.UTF_8).size >= 4 } }
-    val autoReply = container("auto_reply", AutoReplyConfig()) { requireRestart() }
+    val autoReply = container("auto_reply", AutoReplyConfig()) { requireRestart(); addNotices(FeatureNotice.BAN_RISK) }
     val autoDeleteSentMessages = container("auto_delete_sent_messages", AutoDeleteSentMessagesConfig()) { requireRestart() }
     
     val autoOpenSnaps = container("auto_open_snaps", AutoOpenSnapsConfig()) { requireRestart(); addNotices(FeatureNotice.BAN_RISK, FeatureNotice.UNSTABLE) }

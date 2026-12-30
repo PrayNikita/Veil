@@ -241,6 +241,8 @@
                 "update_title": "Veil Update",
                 "update_content": "Version {version} ist verfügbar!",
                 "update_button": "Herunterladen",
+                "skip_update_button": "Überspringen",
+                "update_skipped_toast": "Update übersprungen. Du wirst über neuere Versionen benachrichtigt.",
                 "hero_tagline": "Ein Xposed-Modul, um dein Snapchat-Erlebnis zu verbessern",
                 "hero_version_label": "Version: {version} - {channel}",
                 "hero_build_label": "Build: {build}",
@@ -340,6 +342,9 @@
                 "auto_update_check": "Automatische Update-Prüfung",
                 "beta_testing_label": "Beta-Tests",
                 "beta_testing_description": "Pre-Release-Updates von GitHub erhalten",
+                "update_skip_reset_action": "Übersprungenes Update wieder anzeigen",
+                "update_skip_reset_subtitle": "Übersprungene Version: {version}",
+                "update_skip_reset_toast": "Übersprungenes Update wird wieder angeboten",
                 "update_check_frequency_daily": "Täglich",
                 "update_check_frequency_weekly": "Wöchentlich",
                 "update_check_frequency_monthly": "Monatlich",
@@ -1805,7 +1810,7 @@
                     },
                     "better_location": {
                         "name": "Besserer Standort",
-                        "description": "Verbessert den Snapchat-Standort",
+                        "description": "Verbessert den Snapchat-Standort. Hinweis: bleibt unabhängig vom EndpointsBlocker aktiv und kann serverseitig erkannt werden",
                         "properties": {
                             "spoof_location": {
                                 "name": "Standort fälschen",
@@ -2060,7 +2065,7 @@
                         "properties": {
                             "composer_hooks": {
                                 "name": "Composer Hooks",
-                                "description": "Injiziert Code in das Composer Cross-Platform UI Framework",
+                                "description": "Experimentelles Opt-In: injiziert Code in das Composer Cross-Platform UI Framework. Dieser Hook kann nach Snapchat-Updates still brechen und birgt ein Ban-Risiko",
                                 "properties": {
                                     "show_first_created_username": {
                                         "name": "Zuerst erstellten Benutzernamen anzeigen",

@@ -117,7 +117,7 @@ private fun veilTextStyle(
     letterSpacing = letterSpacing.sp
 )
 
-private val VeilTypography = Typography(
+val VeilTypography = Typography(
     displayLarge = veilTextStyle(VeilDisplay, FontWeight.Bold, 48, 52, -1.5f),
     displayMedium = veilTextStyle(VeilDisplay, FontWeight.Bold, 38, 44, -1f),
     displaySmall = veilTextStyle(VeilDisplay, FontWeight.SemiBold, 30, 36, -0.6f),
@@ -201,6 +201,14 @@ private val DarkThemeColors = darkColorScheme(
     scrim = md_theme_dark_scrim
 )
 
+val VeilShapes = Shapes(
+    extraSmall = RoundedCornerShape(10.dp),
+    small = RoundedCornerShape(14.dp),
+    medium = RoundedCornerShape(18.dp),
+    large = RoundedCornerShape(24.dp),
+    extraLarge = RoundedCornerShape(30.dp)
+)
+
 @Composable
 fun AppMaterialTheme(
     isDarkTheme: Boolean = isSystemInDarkTheme(),
@@ -229,17 +237,10 @@ fun AppMaterialTheme(
             else -> LightThemeColors
         }
     }
-    val shapes = Shapes(
-        extraSmall = RoundedCornerShape(10.dp),
-        small = RoundedCornerShape(14.dp),
-        medium = RoundedCornerShape(18.dp),
-        large = RoundedCornerShape(24.dp),
-        extraLarge = RoundedCornerShape(30.dp)
-    )
     MaterialTheme(
         colorScheme = colorScheme,
         typography = VeilTypography,
-        shapes = shapes
+        shapes = VeilShapes
     ) {
         ProvideTextStyle(value = VeilTypography.bodyMedium, content = content)
     }

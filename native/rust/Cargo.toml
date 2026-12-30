@@ -24,7 +24,6 @@ goldberg = "0.1.0"
 crc32fast = "1.4.0"
 libc = "0.2"
 sha2 = "0.10"
-zip = "0.6.6"
 base64 = "0.22.1"
 ed25519-dalek = { version = "2.1.1", default-features = true, features = ["std"] }
 

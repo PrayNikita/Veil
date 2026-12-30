@@ -35,7 +35,6 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.compose.rememberNavController
 import io.github.praynikita.veil.R
 import io.github.praynikita.veil.RemoteSideContext
-import io.github.praynikita.veil.common.TargetApp
 import io.github.praynikita.veil.common.ui.theme.LocalVeilSkin
 import io.github.praynikita.veil.ui.manager.Navigation
 import io.github.praynikita.veil.ui.manager.Routes
@@ -66,12 +65,11 @@ class RemoteOverlay(
     fun close() {
         if (!::dialog.isInitialized || !dialog.isShowing) return
         dismissCallback = null
-        context.setTargetAppOverride(null)
         context.sharedPreferences.edit().putBoolean("overlay_active", false).apply()
         context.androidContext.mainExecutor.execute { dialog.dismiss() }
     }
 
-    fun show(targetAppOverride: TargetApp? = null, route: (Routes) -> Routes.Route) {
+    fun show(route: (Routes) -> Routes.Route) {
         if (!android.provider.Settings.canDrawOverlays(context.androidContext)) {
             val myIntent = Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION)
             myIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -82,7 +80,6 @@ class RemoteOverlay(
 
         if (::dialog.isInitialized && dialog.isShowing) return
 
-        context.setTargetAppOverride(targetAppOverride)
         context.sharedPreferences.edit().putBoolean("overlay_active", true).apply()
         context.androidContext.mainExecutor.execute {
             dialog = object: Dialog(context.androidContext, R.style.FullscreenOverlayDialog) {
@@ -90,7 +87,6 @@ class RemoteOverlay(
                     dismissCallback?.also { if (it()) return }
                     super.dismiss()
                     this@RemoteOverlay.context.sharedPreferences.edit().putBoolean("overlay_active", false).apply()
-                    this@RemoteOverlay.context.setTargetAppOverride(null)
                     this@RemoteOverlay.context.config.writeConfig()
                 }
             }

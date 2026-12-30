@@ -113,10 +113,6 @@ class Navigation(
     private val translation by lazy { context.translation.getCategory("manager.navigation") }
     var openBottomBarCustomization by mutableStateOf(false)
     var globalScrollOffset by mutableIntStateOf(0)
-    var pendingTransmission by mutableStateOf<String?>(null)
-    var isFirstUnlock by mutableStateOf(false)
-    var showCinematic by mutableStateOf(false)
-    var showGame by mutableStateOf(false)
     val themeRevealState = ThemeRevealState()
 
     @Composable
@@ -219,13 +215,8 @@ class Navigation(
         val haptic = LocalHapticFeedback.current
         val navBackStackEntry by navController.currentBackStackEntryAsState()
         val currentRoute = remember(navBackStackEntry) { routes.getCurrentRoute(navBackStackEntry) }
-        val isLimitedTargetMode = context.isLimitedTargetMode
-        val availableRoutes = remember(isLimitedTargetMode) {
-            if (isLimitedTargetMode) {
-                listOf(routes.home, routes.features)
-            } else {
-                listOf(routes.tasks, routes.features, routes.home, routes.social, routes.scripting, routes.friendTracker)
-            }
+        val availableRoutes = remember {
+            listOf(routes.tasks, routes.features, routes.home, routes.social, routes.scripting, routes.friendTracker)
         }
         val availableRouteMap = remember(availableRoutes) { availableRoutes.associateBy { it.routeInfo.id } }
 
@@ -241,24 +232,19 @@ class Navigation(
         val isMechanicalMode = skin.id == "AETHER" || skin.id == "LUMINA"
 
         val prefs = remember { context.sharedPreferences }
-        val defaultOrder = remember(isLimitedTargetMode) {
-            if (isLimitedTargetMode) listOf("home", "features") else listOf("tasks", "features", "home", "social", "scripts")
-        }
+        val defaultOrder = remember { listOf("tasks", "features", "home", "social", "scripts") }
         fun loadSelected(): List<String> {
-            if (isLimitedTargetMode) return defaultOrder
             val raw = prefs.getString("manager_nav_tabs", null)?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() } ?: emptyList()
             val cleaned = raw.filter { availableRouteMap.containsKey(it) }
             val list = (if (cleaned.isNotEmpty()) cleaned else defaultOrder).distinct()
             return list.take(5)
         }
-        var defaultTabId by remember(isLimitedTargetMode) { mutableStateOf(if (isLimitedTargetMode) "home" else prefs.getString("manager_default_tab", "home") ?: "home") }
+        var defaultTabId by remember { mutableStateOf(prefs.getString("manager_default_tab", "home") ?: "home") }
         fun saveDefault(id: String) {
-            if (isLimitedTargetMode) return
             defaultTabId = id
             prefs.edit().putString("manager_default_tab", id).apply()
         }
         fun saveSelected(ids: List<String>) {
-            if (isLimitedTargetMode) return
             if (defaultTabId !in ids) {
                 val candidate = when {
                     "home" in ids -> "home"
@@ -269,7 +255,7 @@ class Navigation(
             }
             prefs.edit().putString("manager_nav_tabs", ids.joinToString(",")).apply()
         }
-        var selectedTabIds by remember(isLimitedTargetMode) { mutableStateOf(loadSelected()) }
+        var selectedTabIds by remember { mutableStateOf(loadSelected()) }
         val selectedRoutes = remember(selectedTabIds) { selectedTabIds.mapNotNull { availableRouteMap[it] } }
 
         // GATED GEOMETRY: unified squircle for every skin, pill on collapse
@@ -800,21 +786,33 @@ class Navigation(
                             route.routeInfo.id == Routes.CONFIG_EXPORT_SUMMARY_ROUTE ||
                             route.routeInfo.id == Routes.FRIEND_TRACKER_CONFIG_EXPORT_ROUTE ||
                             route.routeInfo.id == Routes.FRIEND_TRACKER_CONFIG_IMPORT_ROUTE
-                    val animatedRoutes = setOf("friend_tracker_catalog", "manage_friend_tracker_repos", "manage_script_repos", "manage_repos")
+                    val animatedRoutes = setOf<String>()
                     val isAnimatedRoute = animatedRoutes.contains(route.routeInfo.id)
                     composable(
                         route.routeInfo.id,
-                        enterTransition = { if (isSummaryScreen) slideInHorizontally { it } else if (isAnimatedRoute) slideInHorizontally { it } else fadeIn(tween(100)) },   
-                        exitTransition = { if (isSummaryScreen) slideOutHorizontally { -it } else if (isAnimatedRoute) slideOutHorizontally { -it } else fadeOut(tween(100)) },
-                        popEnterTransition = { if (isSummaryScreen) slideInHorizontally { -it } else if (isAnimatedRoute) slideInHorizontally { -it } else fadeIn(tween(100)) },
-                        popExitTransition = { if (isSummaryScreen) slideOutHorizontally { it } else if (isAnimatedRoute) slideOutHorizontally { it } else fadeOut(tween(100)) }
+                        enterTransition = { if (isSummaryScreen) slideInHorizontally { it } else fadeIn(tween(100)) },
+                        exitTransition = { if (isSummaryScreen) slideOutHorizontally { -it } else fadeOut(tween(100)) },
+                        popEnterTransition = { if (isSummaryScreen) slideInHorizontally { -it } else fadeIn(tween(100)) },
+                        popExitTransition = { if (isSummaryScreen) slideOutHorizontally { it } else fadeOut(tween(100)) }
                     ) { route.content.invoke(it) }
                     route.customComposables.invoke(this)
                 } else {
                     navigation("main_" + route.routeInfo.id, route.routeInfo.id) {
-                        composable("main_" + route.routeInfo.id) { route.content.invoke(it) }
+                        composable(
+                            "main_" + route.routeInfo.id,
+                            enterTransition = { fadeIn(tween(100)) },
+                            exitTransition = { fadeOut(tween(100)) },
+                            popEnterTransition = { fadeIn(tween(100)) },
+                            popExitTransition = { fadeOut(tween(100)) }
+                        ) { route.content.invoke(it) }
                         children.forEach { child ->
-                            composable(child.routeInfo.id) { child.content.invoke(it) }
+                            composable(
+                                child.routeInfo.id,
+                                enterTransition = { fadeIn(tween(100)) },
+                                exitTransition = { fadeOut(tween(100)) },
+                                popEnterTransition = { fadeIn(tween(100)) },
+                                popExitTransition = { fadeOut(tween(100)) }
+                            ) { child.content.invoke(it) }
                         }
                         route.customComposables.invoke(this)
                     }

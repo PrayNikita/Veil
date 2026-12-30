@@ -12,7 +12,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import io.github.praynikita.veil.RemoteSideContext
 import io.github.praynikita.veil.SharedContextHolder
-import io.github.praynikita.veil.common.TargetApp
 import io.github.praynikita.veil.bridge.call.CallDownloadSession
 import io.github.praynikita.veil.bridge.snapclient.MessagingBridge
 import io.github.praynikita.veil.common.data.MessagingFriendInfo
@@ -75,7 +74,6 @@ class BridgeService : Service() {
                 val uri = android.net.Uri.parse(saveFolderUri)
                 val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
                 grantUriPermission("com.snapchat.android", uri, flags)
-                grantUriPermission("com.reddit.frontpage", uri, flags)
                 remoteSideContext.log.info("Successfully granted Tree URI permission to target apps: $uri", "BridgeService")
             }
         }.onFailure {
@@ -347,7 +345,7 @@ class BridgeService : Service() {
         override fun openOverlay(type: String) {
             runCatching {
                 val overlayType = OverlayType.fromKey(type) ?: throw IllegalArgumentException("Unknown overlay type: $type")
-                remoteSideContext.remoteOverlay.show(TargetApp.SNAPCHAT) { routes ->
+                remoteSideContext.remoteOverlay.show { routes ->
                     when (overlayType) {
                         OverlayType.SETTINGS -> routes.features
                         OverlayType.BETTER_LOCATION -> routes.betterLocation
@@ -372,21 +370,6 @@ class BridgeService : Service() {
 
         override fun getDebugProp(key: String, defaultValue: String?): String? {
             return remoteSideContext.sharedPreferences.all["debug_$key"]?.toString() ?: defaultValue
-        }
-
-        override fun getRedditFeaturesJson(): String {
-            remoteSideContext.mirrorRedditFeaturePrefs()
-            return remoteSideContext.getRedditFeaturesJson()
-        }
-
-        override fun getWhatsAppFeaturesJson(): String {
-            remoteSideContext.mirrorWhatsAppFeaturePrefs()
-            return remoteSideContext.getWhatsAppFeaturesJson()
-        }
-
-        override fun getInstagramFeaturesJson(): String {
-            remoteSideContext.mirrorInstagramFeaturePrefs()
-            return remoteSideContext.getInstagramFeaturesJson()
         }
 
         override fun startCallDownload(

@@ -66,7 +66,6 @@ class FeatureManager(
 
     fun init() {
         register(
-            Debug(),
             EndToEndEncryption(),
             ScopeSync(),
             PreventMessageListAutoScroll(),
@@ -131,8 +130,7 @@ class FeatureManager(
             PreventForcedLogout(),
             ConversationToolbox(),
             SpotlightCommentsUsername(),
-			SpotlightCreatorInfo(),
-            OperaStoryCounter(),
+            SpotlightCreatorInfo(),
             OperaViewerParamsOverride(),
             StealthModeIndicator(),
             DisablePermissionRequests(),

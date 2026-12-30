@@ -57,34 +57,43 @@ impl ValdiModule {
         // skip content length
         offset += 4;
 
+        fn read_u32(buffer: &[u8], offset: &mut usize) -> Result<(u32, bool), Error> {
+            let end = offset
+                .checked_add(4)
+                .filter(|end| *end <= buffer.len())
+                .ok_or_else(|| Error::new(std::io::ErrorKind::UnexpectedEof, "Truncated tag header"))?;
+            let bytes = [buffer[*offset], buffer[*offset + 1], buffer[*offset + 2], buffer[*offset + 3]];
+            let value = u32::from_be_bytes(bytes);
+            let has_padding = (value & 0x80000000) != 0;
+            let tag_size = value & 0x7FFFFFFF;
+
+            *offset = end;
+            Ok((tag_size, has_padding))
+        }
+
         let mut tags = Vec::new();
 
-        loop {
-            if offset >= buffer.len() {
-                break;
-            }
-
-            fn read_u32(buffer: &Vec<u8>, offset: &mut usize) -> Result<(u32, bool), Error> {
-                let bytes = [buffer[*offset], buffer[*offset + 1], buffer[*offset + 2], buffer[*offset + 3]];
-                let value = u32::from_be_bytes(bytes);
-                let has_padding = (value & 0x80000000) != 0;
-                let tag_size = value & 0x7FFFFFFF;
-
-                *offset += 4;
-                Ok((tag_size, has_padding))
-            }
-
+        while offset < buffer.len() {
             let (tag_size, has_padding) = read_u32(&buffer, &mut offset)?;
-            let tag_buffer = buffer[offset..offset + tag_size as usize].to_vec();
-            offset += tag_size as usize;
+            let tag_size = tag_size as usize;
+            let tag_end = offset
+                .checked_add(tag_size)
+                .filter(|end| *end <= buffer.len())
+                .ok_or_else(|| Error::new(std::io::ErrorKind::UnexpectedEof, "Truncated tag payload"))?;
+            let tag_buffer = buffer[offset..tag_end].to_vec();
+            offset = tag_end;
 
             let padding = 4 - (tag_size % 4);
 
             if padding != 4 {
-                offset += padding as usize;
+                offset = offset.saturating_add(padding).min(buffer.len());
             }
 
             tags.push(ModuleTag::new(has_padding, tag_buffer));
+        }
+
+        if tags.len() % 2 != 0 {
+            return Err(Error::new(std::io::ErrorKind::InvalidData, "Odd number of tags"));
         }
 
         let tags = tags.chunks(2).map(|chunk| {

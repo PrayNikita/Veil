@@ -416,41 +416,78 @@ class DeviceSpooferHook : Feature("Device Spoofer") {
         }
     }
 
+    private fun pushNativeSystemProperties(properties: Map<String, String>) {
+        if (properties.isEmpty()) return
+        runCatching {
+            context.native.setSpoofedSystemProperties(org.json.JSONObject(properties as Map<*, *>).toString())
+        }.onSuccess {
+            context.log.info("Native SystemProperties spoof active (${properties.size} properties)")
+        }.onFailure {
+            context.log.warn("Failed to push native SystemProperties: ${it.message}")
+        }
+    }
+
+    private fun buildRandomizedSystemProperties(
+        profile: RandomizedDeviceProfile,
+        buildToggles: RandomizedBuildToggleState,
+        localeToggles: RandomizedLocaleToggleState,
+        telephonyToggles: RandomizedTelephonyToggleState
+    ): Map<String, String> {
+        val effectiveLocale = getEffectiveRandomizedLocale(profile)
+        return buildMap {
+            if (buildToggles.deviceIdentity) {
+                put("ro.product.manufacturer", profile.deviceInfo.manufacturer)
+                put("ro.product.model", profile.deviceInfo.model)
+                put("ro.product.brand", profile.deviceInfo.brand)
+                put("ro.product.device", profile.deviceInfo.device)
+                put("ro.product.name", profile.deviceInfo.product)
+                put("ro.product.board", profile.deviceInfo.board)
+                put("ro.hardware", profile.deviceInfo.hardware)
+            }
+            if (buildToggles.fingerprint) {
+                put("ro.build.fingerprint", profile.buildFingerprint)
+            }
+            if (buildToggles.display) {
+                put("ro.build.id", profile.buildDisplayId)
+                put("ro.build.display.id", profile.buildDisplayId)
+            }
+            if (buildToggles.bootloader) {
+                put("ro.bootloader", profile.deviceInfo.bootloader)
+            }
+            if (localeToggles.locale) {
+                put("persist.sys.locale", effectiveLocale.toLanguageTag())
+                put("ro.product.locale", effectiveLocale.toLanguageTag())
+                put("ro.product.locale.language", effectiveLocale.language)
+                put("ro.product.locale.region", effectiveLocale.country)
+            }
+            if (localeToggles.timeZone) {
+                put("persist.sys.timezone", profile.timeZoneId)
+            }
+            if (telephonyToggles.networkIdentity) {
+                put("gsm.operator.alpha", profile.networkOperatorName)
+                put("gsm.operator.numeric", profile.networkOperator)
+            }
+            if (telephonyToggles.simIdentity) {
+                put("gsm.sim.operator.alpha", profile.simOperatorName)
+                put("gsm.sim.operator.numeric", profile.simOperator)
+                put("gsm.sim.operator.iso-country", profile.simCountryIso)
+            }
+        }
+    }
+
     private fun installSystemPropertyHooks(
         profile: RandomizedDeviceProfile,
         buildToggles: RandomizedBuildToggleState,
         localeToggles: RandomizedLocaleToggleState,
         telephonyToggles: RandomizedTelephonyToggleState
     ) {
-        val effectiveLocale = getEffectiveRandomizedLocale(profile)
+        val spoofedProperties = buildRandomizedSystemProperties(profile, buildToggles, localeToggles, telephonyToggles)
+        pushNativeSystemProperties(spoofedProperties)
         runCatching {
             findClass("android.os.SystemProperties").hook("get", HookStage.BEFORE) { param ->
-                when (val key = param.argNullable<String>(0) ?: return@hook) {
-                    "ro.product.manufacturer" -> if (buildToggles.deviceIdentity) param.setResult(profile.deviceInfo.manufacturer) else return@hook
-                    "ro.product.model" -> if (buildToggles.deviceIdentity) param.setResult(profile.deviceInfo.model) else return@hook
-                    "ro.product.brand" -> if (buildToggles.deviceIdentity) param.setResult(profile.deviceInfo.brand) else return@hook
-                    "ro.product.device" -> if (buildToggles.deviceIdentity) param.setResult(profile.deviceInfo.device) else return@hook
-                    "ro.product.name" -> if (buildToggles.deviceIdentity) param.setResult(profile.deviceInfo.product) else return@hook
-                    "ro.product.board" -> if (buildToggles.deviceIdentity) param.setResult(profile.deviceInfo.board) else return@hook
-                    "ro.hardware" -> if (buildToggles.deviceIdentity) param.setResult(profile.deviceInfo.hardware) else return@hook
-                    "ro.build.fingerprint" -> if (buildToggles.fingerprint) param.setResult(profile.buildFingerprint) else return@hook
-                    "ro.build.id" -> if (buildToggles.display) param.setResult(profile.buildDisplayId) else return@hook
-                    "ro.build.display.id" -> if (buildToggles.display) param.setResult(profile.buildDisplayId) else return@hook
-                    "ro.build.version.incremental" -> return@hook
-                    "ro.build.version.release" -> return@hook
-                    "ro.bootloader" -> if (buildToggles.bootloader) param.setResult(profile.deviceInfo.bootloader) else return@hook
-                    "persist.sys.locale" -> if (localeToggles.locale) param.setResult(effectiveLocale.toLanguageTag()) else return@hook
-                    "ro.product.locale" -> if (localeToggles.locale) param.setResult(effectiveLocale.toLanguageTag()) else return@hook
-                    "ro.product.locale.language" -> if (localeToggles.locale) param.setResult(effectiveLocale.language) else return@hook
-                    "ro.product.locale.region" -> if (localeToggles.locale) param.setResult(effectiveLocale.country) else return@hook
-                    "persist.sys.timezone" -> if (localeToggles.timeZone) param.setResult(profile.timeZoneId) else return@hook
-                    "gsm.operator.alpha" -> if (telephonyToggles.networkIdentity) param.setResult(profile.networkOperatorName) else return@hook
-                    "gsm.operator.numeric" -> if (telephonyToggles.networkIdentity) param.setResult(profile.networkOperator) else return@hook
-                    "gsm.sim.operator.alpha" -> if (telephonyToggles.simIdentity) param.setResult(profile.simOperatorName) else return@hook
-                    "gsm.sim.operator.numeric" -> if (telephonyToggles.simIdentity) param.setResult(profile.simOperator) else return@hook
-                    "gsm.sim.operator.iso-country" -> if (telephonyToggles.simIdentity) param.setResult(profile.simCountryIso) else return@hook
-                    else -> return@hook
-                }
+                val key = param.argNullable<String>(0) ?: return@hook
+                val value = spoofedProperties[key] ?: return@hook
+                param.setResult(value)
                 if (key.startsWith("gsm.") || key.startsWith("persist.sys.") || key.startsWith("ro.")) {
                     context.log.verbose("Random profile SystemProperties override: $key")
                 }
@@ -954,20 +991,23 @@ class DeviceSpooferHook : Feature("Device Spoofer") {
                     buildTime = System.currentTimeMillis() - (30L..180L).random() * 24L * 60L * 60L * 1000L
                 )
 
+                val spoofedProperties = mapOf(
+                    "ro.product.manufacturer" to deviceInfo.manufacturer,
+                    "ro.product.model" to deviceInfo.model,
+                    "ro.product.brand" to deviceInfo.brand,
+                    "ro.product.device" to deviceInfo.device,
+                    "ro.product.name" to deviceInfo.product,
+                    "ro.product.board" to deviceInfo.board,
+                    "ro.hardware" to deviceInfo.hardware,
+                    "ro.build.fingerprint" to fingerprint,
+                    "ro.bootloader" to deviceInfo.bootloader,
+                    "ro.build.display.id" to deviceInfo.display
+                )
+                pushNativeSystemProperties(spoofedProperties)
                 runCatching {
                     findClass("android.os.SystemProperties").hook("get", HookStage.BEFORE) { param ->
-                        when (param.argNullable<String>(0) ?: return@hook) {
-                            "ro.product.manufacturer" -> param.setResult(deviceInfo.manufacturer)
-                            "ro.product.model" -> param.setResult(deviceInfo.model)
-                            "ro.product.brand" -> param.setResult(deviceInfo.brand)
-                            "ro.product.device" -> param.setResult(deviceInfo.device)
-                            "ro.product.name" -> param.setResult(deviceInfo.product)
-                            "ro.product.board" -> param.setResult(deviceInfo.board)
-                            "ro.hardware" -> param.setResult(deviceInfo.hardware)
-                            "ro.build.fingerprint" -> param.setResult(fingerprint)
-                            "ro.bootloader" -> param.setResult(deviceInfo.bootloader)
-                            "ro.build.display.id" -> param.setResult(deviceInfo.display)
-                        }
+                        val value = spoofedProperties[param.argNullable<String>(0) ?: return@hook] ?: return@hook
+                        param.setResult(value)
                     }
                     context.log.info("SystemProperties hooks installed successfully")
                 }.onFailure {

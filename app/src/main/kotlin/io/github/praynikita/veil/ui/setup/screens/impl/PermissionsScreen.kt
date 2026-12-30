@@ -54,7 +54,6 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import io.github.praynikita.veil.common.TargetApp
 import io.github.praynikita.veil.common.ui.theme.LocalVeilSkin
 import io.github.praynikita.veil.common.ui.util.G2RoundedRectangle
 import io.github.praynikita.veil.ui.setup.screens.SetupScreen
@@ -68,22 +67,16 @@ data class PermissionData(
     val requestPermission: (PermissionData) -> Unit,
 )
 
-class PermissionsScreen(
-    private val selectedAppsProvider: () -> Set<TargetApp> = { setOf(TargetApp.SNAPCHAT) }
-) : SetupScreen() {
+class PermissionsScreen : SetupScreen() {
     private lateinit var activityLauncherHelper: ActivityLauncherHelper
 
     override fun init() {
         activityLauncherHelper = ActivityLauncherHelper(context.activity!!)
     }
 
-    private fun descriptionFor(key: String, redditOnly: Boolean): String {
+    private fun descriptionFor(key: String): String {
         return when (key) {
-            "notification_access" -> if (redditOnly) {
-                context.translation["setup.permissions.notification_access_description_reddit"]
-            } else {
-                context.translation["setup.permissions.notification_access_description"]
-            }
+            "notification_access" -> context.translation["setup.permissions.notification_access_description"]
             "battery_optimization" -> context.translation["setup.permissions.battery_optimization_description"]
             "display_over_other_apps" -> context.translation["setup.permissions.display_over_other_apps_description"]
             else -> ""
@@ -95,7 +88,6 @@ class PermissionsScreen(
         label: String,
         translationKey: String,
         granted: Boolean,
-        redditOnly: Boolean,
         onRequest: () -> Unit
     ) {
         val skin = LocalVeilSkin.current
@@ -153,7 +145,7 @@ class PermissionsScreen(
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
-                        val description = descriptionFor(translationKey, redditOnly)
+                        val description = descriptionFor(translationKey)
                         if (description.isNotBlank()) {
                             Text(
                                 text = description,
@@ -222,12 +214,10 @@ class PermissionsScreen(
     @Composable
     override fun Content() {
         val coroutineScope = rememberCoroutineScope()
-        val selectedApps = selectedAppsProvider()
-        val redditOnly = selectedApps == setOf(TargetApp.REDDIT)
         val grantedPermissions = remember {
             mutableStateMapOf<String, Boolean>()
         }
-        val permissions = remember(redditOnly) {
+        val permissions = remember {
             listOf(
                 PermissionData(
                     translationKey = "notification_access",
@@ -282,7 +272,7 @@ class PermissionsScreen(
                         }
                     }
                 )
-            ).filterNot { redditOnly && it.translationKey == "display_over_other_apps" }
+            )
         }
 
         fun updateState() {
@@ -320,8 +310,7 @@ class PermissionsScreen(
                     PermissionRow(
                         label = context.translation["setup.permissions.${perm.translationKey}"],
                         translationKey = perm.translationKey,
-                        granted = grantedPermissions[perm.translationKey] == true,
-                        redditOnly = redditOnly
+                        granted = grantedPermissions[perm.translationKey] == true
                     ) {
                         if (perm.isPermissionGranted()) {
                             grantedPermissions[perm.translationKey] = true

@@ -15,7 +15,7 @@ import androidx.activity.compose.setContent
 import io.github.praynikita.veil.SharedContextHolder
 import java.util.concurrent.Executors
 
-class BiometricPromptActivity: ComponentActivity() {
+open class BiometricPromptActivity: ComponentActivity() {
     private val deviceCredentialRequestCode = 2201
 
     override fun onCreate(savedInstanceState: Bundle?) {

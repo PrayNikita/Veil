@@ -17,6 +17,7 @@ class UnsaveableMessages : MessagingRuleFeature(
 
     private fun getEnabledFields(): List<Int> {
         val config = context.config.messaging.unsaveableMessages
+        val supportedFields = setOf(11)
         return buildList {
             if (config.chat.get()) add(2)
             if (config.externalMedia.get()) add(3)
@@ -25,7 +26,7 @@ class UnsaveableMessages : MessagingRuleFeature(
             if (config.note.get()) add(6)
             if (config.storyReply.get()) add(7)
             if (config.snap.get()) add(11)
-        }
+        }.filter { it in supportedFields }
     }
 
     override fun init() {

@@ -1,12 +1,9 @@
 ﻿package io.github.praynikita.veil.ui.manager.pages.home.themes
 
-import android.os.SystemClock
+import androidx.compose.foundation.background
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -54,11 +51,6 @@ fun HomeAbout.AphelionAboutContent(nav: NavBackStackEntry) {
     val scrollState = rememberScrollState()
     val horizontalPadding = 24.dp
     val bottomPadding = routes.bottomPadding
-    val tapSource = remember { MutableInteractionSource() }
-    val tapTimeoutMs = 1500L
-    val tapCount = remember { mutableIntStateOf(0) }
-    val lastTapTime = remember { mutableLongStateOf(0L) }
-    var showSignalEgg by remember { mutableStateOf(false) }
     val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
     val managerTheme = context.config.root.global.uiSettings.managerTheme.get()
     val activeSkin = LocalVeilSkin.current
@@ -115,24 +107,7 @@ fun HomeAbout.AphelionAboutContent(nav: NavBackStackEntry) {
                             fontSize = 32.sp,
                             fontWeight = FontWeight.ExtraBold,
                             color = skin.textPrimary,
-                            fontFamily = avenirNext,
-                            modifier = Modifier.clickable(
-                                interactionSource = tapSource,
-                                indication = null,
-                                onClick = {
-                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                    val now = SystemClock.elapsedRealtime()
-                                    if (now - lastTapTime.longValue > tapTimeoutMs) {
-                                        tapCount.intValue = 0
-                                    }
-                                    tapCount.intValue += 1
-                                    lastTapTime.longValue = now
-                                    if (tapCount.intValue >= 5) {
-                                        tapCount.intValue = 0
-                                        showSignalEgg = true
-                                    }
-                                }
-                            )
+                            fontFamily = avenirNext
                         )
                         Text(
                             text = aboutTagline,
@@ -224,20 +199,6 @@ fun HomeAbout.AphelionAboutContent(nav: NavBackStackEntry) {
             scrollOffset = scrollState.value,
             enableMorph = true,
             modifier = Modifier.headerHeightTracker { controlsHeight = it }
-        )
-    }
-
-    if (showSignalEgg) {
-        VeilSignalGame(
-            title = translation["about_easter_egg_title"] ?: "Signal Hunt",
-            hint = translation["about_egg_hint"] ?: "Tap the glowing tile before it fades.",
-            scoreLabel = { translation.format("about_egg_score", "score" to it.toString()) },
-            bestLabel = { translation.format("about_egg_best", "best" to it.toString()) },
-            timeLabel = { translation.format("about_egg_time", "seconds" to it.toString()) },
-            gameOverText = { translation.format("about_egg_game_over", "score" to it.toString()) },
-            retryText = translation["about_egg_retry"] ?: "Again",
-            closeText = translation["common.close"] ?: "Close",
-            onClose = { showSignalEgg = false }
         )
     }
 }

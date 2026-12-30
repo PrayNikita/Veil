@@ -2,6 +2,50 @@ use std::sync::Mutex;
 
 pub static MUTEX: Mutex<()> = Mutex::new(());
 
+pub trait HookFallback {
+    fn hook_fallback() -> Self;
+}
+
+impl HookFallback for () {
+    fn hook_fallback() -> Self {}
+}
+
+impl HookFallback for i32 {
+    fn hook_fallback() -> Self {
+        0
+    }
+}
+
+impl HookFallback for u32 {
+    fn hook_fallback() -> Self {
+        0
+    }
+}
+
+impl HookFallback for u8 {
+    fn hook_fallback() -> Self {
+        0
+    }
+}
+
+impl HookFallback for i64 {
+    fn hook_fallback() -> Self {
+        0
+    }
+}
+
+impl<T> HookFallback for *const T {
+    fn hook_fallback() -> Self {
+        std::ptr::null()
+    }
+}
+
+impl<T> HookFallback for *mut T {
+    fn hook_fallback() -> Self {
+        std::ptr::null_mut()
+    }
+}
+
 #[macro_export]
 macro_rules! def_hook {
     ($func:ident, $ret:ty, | $($arg:ident : $arg_type:ty),* | $body:block) => {
@@ -9,11 +53,25 @@ macro_rules! def_hook {
             #[allow(non_upper_case_globals)]
             static mut [<$func _original>]: std::option::Option<extern "C" fn($($arg_type),*) -> $ret> = None;
 
+            #[allow(unused_unsafe)]
             fn $func($($arg: $arg_type),*) -> $ret {
-                {
+                let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(move || -> $ret {
                     #[allow(unused_unsafe)]
                     unsafe {
                         $body
+                    }
+                }));
+                match result {
+                    Ok(value) => value,
+                    Err(_) => {
+                        error!("native hook '{}' panicked; falling back to original", stringify!($func));
+                        #[allow(unused_unsafe)]
+                        unsafe {
+                            match [<$func _original>] {
+                                Some(original) => original($($arg),*),
+                                None => <$ret as crate::hook::HookFallback>::hook_fallback(),
+                            }
+                        }
                     }
                 }
             }

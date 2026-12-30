@@ -1,7 +1,7 @@
-What's new in 1.7.8
+What's new in 1.7.9-beta.1
 
-- Beta testing: opt in from Manager → Settings → Updates to receive pre-release builds from GitHub
-- Update checks and the home screen switch to the pre-release channel when Beta testing is enabled
-- The patch and repatch screens now show the required Snapchat version
-- Auto Patcher no longer resets after pressing Install on Android 16
-- English and German translations for the new update options
+- Beta pre-release includes all v1.7.8 changes plus the latest dev fixes and hardening
+- Screenshot detection hardening and UI/feature fixes
+- Ad blocking, native hook, E2EE and media server security improvements
+- Snapchat-only cleanup and updated injected UI
+- Optional update skipping and required Snapchat version hint

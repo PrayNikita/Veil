@@ -199,14 +199,25 @@ class ValdiHooks: Feature("ValdiHooks") {
                 context.log.error("Failed to load valdi loader script", it)
             }.getOrNull() ?: return
             context.native.setValdiLoader("""
-                const i = setInterval(() => {
-                    try {
-                        const _runtimeName = "${if (Veil.classCache.nativeBridge.name == "com.snapchat.client.valdi.NativeBridge") "valdi" else "composer"}";
-                        require(_runtimeName + '_core/src/DeviceBridge').getDisplayWidth();
-                        clearInterval(i);
-                        (() => { const _getImportsFunctionName = "$getImportsFunctionName"; $loaderScript })();
-                    } catch (e) {}
-                }, 200)
+                (() => {
+                    let attempts = 0;
+                    const schedule = () => {
+                        const delay = 120 + Math.floor(Math.random() * 360);
+                        const i = setInterval(() => {
+                            try {
+                                const _runtimeName = "${if (Veil.classCache.nativeBridge.name == "com.snapchat.client.valdi.NativeBridge") "valdi" else "composer"}";
+                                require(_runtimeName + '_core/src/DeviceBridge').getDisplayWidth();
+                                clearInterval(i);
+                                (() => { const _getImportsFunctionName = "$getImportsFunctionName"; $loaderScript })();
+                            } catch (e) {
+                                attempts += 1;
+                                clearInterval(i);
+                                if (attempts < 100) schedule();
+                            }
+                        }, delay);
+                    };
+                    schedule();
+                })();
             """.trimIndent().trim())
         }
 

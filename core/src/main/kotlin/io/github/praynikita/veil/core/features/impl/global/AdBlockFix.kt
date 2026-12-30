@@ -2,6 +2,7 @@ package io.github.praynikita.veil.core.features.impl.global
 
 import android.os.SystemClock
 import android.view.View
+import io.github.praynikita.veil.core.event.events.impl.BindViewEvent
 import io.github.praynikita.veil.core.features.Feature
 import io.github.praynikita.veil.core.ui.hideViewCompletely
 import io.github.praynikita.veil.core.ui.dispatchSyntheticTap
@@ -19,8 +20,28 @@ import io.github.praynikita.veil.mapper.impl.OperaPageViewControllerMapper
 import java.util.ArrayList
 import java.util.Collections
 import java.util.concurrent.ConcurrentHashMap
+import kotlin.random.Random
 
 class AdBlockFix : Feature("AdBlockFix") {
+    companion object {
+        private val AD_CONVERSATION_SUBTYPES = setOf(
+            "CAMPAIGN", "AD", "ADS", "AD_CAMPAIGN", "CHAT_AD", "CHAT_AD_SHARE",
+            "AD_SHARE", "SPONSORED", "SPONSORED_CHAT", "SPONSORED_SNAP",
+            "PROMOTED", "PROMOTED_STORY", "COMMERCIAL"
+        )
+
+        private val AD_METADATA_FIELDS = listOf(
+            "mCampaignMetadata", "mAdMetadata", "mSponsoredMetadata",
+            "mPromotedMetadata", "mPromotedStoryMetadata", "mChatAdMetadata",
+            "mAdShareMetadata", "mCommercialMetadata"
+        )
+
+        private val AD_DUMP_TOKENS = listOf(
+            "CHAT_AD_SHARE", "CHAT_SPONSORED_SNAP", "SPONSORED_SNAP",
+            "PROMOTED_STORY", "AD_CAMPAIGN", "AD_SHARE"
+        )
+    }
+
     private val adConversationIds = Collections.newSetFromMap(ConcurrentHashMap<String, Boolean>())
 
     @Volatile
@@ -34,6 +55,7 @@ class AdBlockFix : Feature("AdBlockFix") {
 
         hookFeedEntryTracking()
         hookMessagingFeedCallbacks()
+        hookChatFeedRowSuppression()
         hookOperaAutoSkip()
     }
 
@@ -43,7 +65,7 @@ class AdBlockFix : Feature("AdBlockFix") {
             val conversationId = feedEntry.getObjectFieldOrNull("mConversationId")?.let(::SnapUUID)?.toString()
                 ?: return@hookConstructor
 
-            if (isCampaignFeedEntry(feedEntry)) {
+            if (isAdFeedEntry(feedEntry)) {
                 adConversationIds.add(conversationId)
             }
         }
@@ -77,7 +99,7 @@ class AdBlockFix : Feature("AdBlockFix") {
                     callbackName.startsWith("FetchAndSyncFeed") && callbackName.endsWith("Callback") -> {
                         hookOnce(className, "onFetchAndSyncFeedComplete") { param ->
                             val deletedEntries = param.argNullable<ArrayList<Any>>(2)
-                            filterCampaignFeed(param.arg(0), deletedEntries)
+                            filterAdFeed(param.arg(0), deletedEntries)
                             if (deletedEntries?.isNotEmpty() == true) {
                                 param.setArg(4, true)
                             }
@@ -86,38 +108,61 @@ class AdBlockFix : Feature("AdBlockFix") {
 
                     callbackName.contains("SyncFeed") && callbackName.endsWith("Callback") -> {
                         hookOnce(className, "onSyncFeedComplete") { param ->
-                            filterCampaignFeed(param.arg(0), param.argNullable(2))
+                            filterAdFeed(param.arg(0), param.argNullable(2))
                         }
                     }
 
                     callbackName == "FetchFeedCallback" || callbackName.contains("FetchFeedCallback") -> {
                         hookOnce(className, "onFetchFeedComplete") { param ->
-                            filterCampaignFeed(param.arg(0))
+                            filterAdFeed(param.arg(0))
                         }
                     }
 
                     callbackName == "FetchFeedEntriesCallback" || callbackName.contains("FetchFeedEntriesCallback") -> {
                         hookOnce(className, "onFetchFeedEntriesComplete") { param ->
-                            filterCampaignFeed(param.arg(0))
+                            filterAdFeed(param.arg(0))
                         }
                     }
 
                     callbackName == "QueryFeedCallback" || callbackName.contains("QueryFeedCallback") -> {
                         hookOnce(className, "onQueryFeedComplete") { param ->
-                            filterCampaignFeed(param.arg(0))
+                            filterAdFeed(param.arg(0))
                         }
                     }
 
                     callbackName == "FeedManagerDelegate" -> {
                         hookOnce(className, "onFeedEntriesUpdated") { param ->
-                            filterCampaignFeed(param.arg(0))
+                            filterAdFeed(param.arg(0))
                         }
                         hookOnce(className, "onInternalSyncFeed") { param ->
-                            filterCampaignFeed(param.arg(0))
+                            filterAdFeed(param.arg(0))
                         }
                     }
                 }
             }
+        }
+    }
+
+    private fun hookChatFeedRowSuppression() {
+        context.event.subscribe(BindViewEvent::class) { event ->
+            event.friendFeedItem { conversationId ->
+                if (adConversationIds.contains(conversationId)) {
+                    hideBoundChatFeedRow(event.view)
+                }
+            }
+        }
+    }
+
+    private fun hideBoundChatFeedRow(view: View) {
+        var current: View? = view
+        repeat(4) {
+            val parent = current?.parent as? View
+            if (parent?.javaClass?.name?.contains("RecyclerView") == true) {
+                current?.hideViewCompletely()
+                return
+            }
+            current?.hideViewCompletely()
+            current = parent
         }
     }
 
@@ -144,12 +189,13 @@ class AdBlockFix : Feature("AdBlockFix") {
 
                         val fingerprint = buildOperaFingerprint(paramMap)
                         val now = SystemClock.elapsedRealtime()
-                        if (fingerprint == lastAutoSkippedOperaFingerprint && now - lastAutoSkippedOperaAt < 1_500L) {
+                        if (fingerprint == lastAutoSkippedOperaFingerprint && now - lastAutoSkippedOperaAt < 3_500L) {
                             return@hook
                         }
                         lastAutoSkippedOperaFingerprint = fingerprint
                         lastAutoSkippedOperaAt = now
 
+                        val delay = 800L + Random.nextLong(0L, 2_001L)
                         runOnUiThread {
                             context.mainActivity?.window?.decorView?.postDelayed({
                                 context.mainActivity?.window?.decorView?.let { decorView ->
@@ -157,7 +203,7 @@ class AdBlockFix : Feature("AdBlockFix") {
                                     val y = decorView.height * 0.5f
                                     decorView.dispatchSyntheticTap(x, y)
                                 }
-                            }, 70L)
+                            }, delay)
                         }
                     }
                 }
@@ -165,11 +211,20 @@ class AdBlockFix : Feature("AdBlockFix") {
         }
     }
 
-    private fun filterCampaignFeed(entries: ArrayList<Any>, deletedEntries: ArrayList<Any>? = null) {
+    private fun filterAdFeed(entries: ArrayList<Any>, deletedEntries: ArrayList<Any>? = null) {
         entries.removeIf { feedEntry ->
-            if (!isCampaignFeedEntry(feedEntry)) return@removeIf false
-            val conversationIdInstance = feedEntry.getObjectFieldOrNull("mConversationId") ?: return@removeIf true
-            deletedEntries?.add(createDeletedFeedEntry(conversationIdInstance))
+            val conversationIdInstance = feedEntry.getObjectFieldOrNull("mConversationId")
+            val conversationId = conversationIdInstance?.let {
+                runCatching { SnapUUID(it).toString() }.getOrNull()
+            }
+            val isAd = isAdFeedEntry(feedEntry) || (conversationId != null && adConversationIds.contains(conversationId))
+            if (!isAd) return@removeIf false
+            if (conversationId != null) {
+                adConversationIds.add(conversationId)
+            }
+            if (conversationIdInstance != null) {
+                deletedEntries?.add(createDeletedFeedEntry(conversationIdInstance))
+            }
             true
         }
     }
@@ -182,28 +237,53 @@ class AdBlockFix : Feature("AdBlockFix") {
             set("mReason", "AD_CAMPAIGN_COMPLETE")
         }!!
 
-    private fun isCampaignFeedEntry(feedEntry: Any?): Boolean {
+    private fun isAdFeedEntry(feedEntry: Any?): Boolean {
         if (feedEntry == null) return false
-        if (feedEntry.getObjectFieldOrNull("mConversationSubType")?.toString() == "CAMPAIGN") {
+        val subtype = feedEntry.getObjectFieldOrNull("mConversationSubType")?.toString()?.uppercase()
+        if (subtype != null && subtype in AD_CONVERSATION_SUBTYPES) {
             return true
         }
-        return feedEntry.getObjectFieldOrNull("mConversationSubTypeMetadata")
-            ?.getObjectFieldOrNull("mCampaignMetadata") != null
+        val metadata = feedEntry.getObjectFieldOrNull("mConversationSubTypeMetadata")
+        if (metadata != null && AD_METADATA_FIELDS.any { metadata.getObjectFieldOrNull(it) != null }) {
+            return true
+        }
+        val interactionDump = feedEntry.getObjectFieldOrNull("mInteractionInfo")?.toString().orEmpty()
+        val displayDump = feedEntry.getObjectFieldOrNull("mDisplayInfo")?.toString().orEmpty()
+        if (interactionDump.isBlank() && displayDump.isBlank()) return false
+        val combined = "$interactionDump $displayDump".uppercase()
+        return AD_DUMP_TOKENS.any { containsToken(combined, it) }
     }
 
-    private fun isSpotlightCommercialPage(paramMap: ParamMap): Boolean {
-        val snapSource = paramMap["SNAP_SOURCE"]?.toString()
-        if (snapSource != "SINGLE_SNAP_STORY" && snapSource != "SPOTLIGHT" && snapSource != "PUBLIC_STORY") {
-            return false
+    private fun containsToken(text: String, token: String): Boolean {
+        var fromIndex = 0
+        while (true) {
+            val index = text.indexOf(token, fromIndex)
+            if (index < 0) return false
+            val beforeOk = index == 0 || !isTokenChar(text[index - 1])
+            val end = index + token.length
+            val afterOk = end == text.length || !isTokenChar(text[end])
+            if (beforeOk && afterOk) return true
+            fromIndex = index + 1
         }
+    }
 
+    private fun isTokenChar(c: Char): Boolean = c.isLetterOrDigit() || c == '_'
+
+    private fun isSpotlightCommercialPage(paramMap: ParamMap): Boolean {
         val adProductType = paramMap["ad_product_type"]?.toString()
         if (!adProductType.isNullOrBlank() && adProductType != "UNKNOWN" && adProductType != "null") {
             return true
         }
 
+        val snapSource = paramMap["SNAP_SOURCE"]?.toString()
+        if (snapSource != "SINGLE_SNAP_STORY" && snapSource != "SPOTLIGHT" && snapSource != "PUBLIC_STORY") {
+            return false
+        }
+
         val pageDump = paramMap.toString().uppercase()
-        return pageDump.contains("COMMERCIAL") || pageDump.contains("PROMOTED_STORY")
+        return containsToken(pageDump, "COMMERCIAL") ||
+            containsToken(pageDump, "PROMOTED_STORY") ||
+            containsToken(pageDump, "SPONSORED")
     }
 
     private fun buildOperaFingerprint(paramMap: ParamMap): String {

@@ -13,41 +13,18 @@ internal data class SetupInstallTarget(
         get() = linkedSetOf(packageName).apply { addAll(alternatePackageNames) }
 }
 
-internal val setupTargetOrder = listOf(TargetApp.SNAPCHAT, TargetApp.REDDIT, TargetApp.WHATSAPP, TargetApp.INSTAGRAM)
+internal val setupTargetOrder = listOf(TargetApp.SNAPCHAT)
 
 internal fun TargetApp.toSetupInstallTarget(): SetupInstallTarget {
-    return when (this) {
-        TargetApp.SNAPCHAT -> SetupInstallTarget(
-            targetApp = this,
-            displayName = "Snapchat",
-            packageName = Constants.SNAPCHAT_PACKAGE_NAME
-        )
-
-        TargetApp.REDDIT -> SetupInstallTarget(
-            targetApp = this,
-            displayName = "Reddit",
-            packageName = Constants.REDDIT_PACKAGE_NAME
-        )
-
-        TargetApp.WHATSAPP -> SetupInstallTarget(
-            targetApp = this,
-            displayName = "WhatsApp",
-            packageName = Constants.WHATSAPP_PACKAGE_NAME
-        )
-
-        TargetApp.INSTAGRAM -> SetupInstallTarget(
-            targetApp = this,
-            displayName = "Instagram",
-            packageName = Constants.INSTAGRAM_PACKAGE_NAME,
-            alternatePackageNames = Constants.INSTAGRAM_PACKAGE_NAMES - Constants.INSTAGRAM_PACKAGE_NAME
-        )
-    }
+    return SetupInstallTarget(
+        targetApp = TargetApp.SNAPCHAT,
+        displayName = "Snapchat",
+        packageName = Constants.SNAPCHAT_PACKAGE_NAME
+    )
 }
 
 internal fun setupInstallTargets(selectedApps: Set<TargetApp>): List<SetupInstallTarget> {
-    val normalized = setupTargetOrder.filter { it in selectedApps }
-    return normalized.ifEmpty { listOf(TargetApp.SNAPCHAT) }
-        .map { it.toSetupInstallTarget() }
+    return listOf(TargetApp.SNAPCHAT.toSetupInstallTarget())
 }
 
 internal fun parseSetupTargetApps(value: String?, fallback: Set<TargetApp> = emptySet()): Set<TargetApp> {

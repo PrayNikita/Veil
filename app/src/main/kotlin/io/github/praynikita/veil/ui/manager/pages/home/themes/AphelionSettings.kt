@@ -1,4 +1,4 @@
-package io.github.praynikita.veil.ui.manager.pages.home.themes
+﻿package io.github.praynikita.veil.ui.manager.pages.home.themes
 
 import android.content.SharedPreferences
 import android.content.Intent
@@ -68,6 +68,7 @@ import io.github.praynikita.veil.storage.getGroupInfo
 import io.github.praynikita.veil.storage.setAllScopeNotes
 import io.github.praynikita.veil.ui.manager.Routes
 import io.github.praynikita.veil.ui.manager.components.AestheticDialog
+import io.github.praynikita.veil.ui.manager.data.Updater
 import io.github.praynikita.veil.ui.manager.components.FloatingTopBar
 import io.github.praynikita.veil.ui.manager.pages.home.HomeSettings
 import io.github.praynikita.veil.ui.manager.theme.aphelion.AphelionHaptics
@@ -667,6 +668,28 @@ fun HomeSettings.AphelionSettingsContent(nav: NavBackStackEntry) {
                                 }
                                 Switch(checked = betaTesting, onCheckedChange = { if (context.config.root.global.uiSettings.hapticFeedback.get()) hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress); betaTesting = it; context.config.root.global.updateSettings.betaTesting.set(it); context.config.writeConfig(); scheduleUpdateCheck() }, colors = veilSwitchColors())
                             }
+                            var skippedUpdateVersion by remember { mutableStateOf(Updater.skippedVersion(context.sharedPreferences)) }
+                            skippedUpdateVersion?.let { skippedVersion ->
+                                Row(
+                                    modifier = Modifier.fillMaxWidth().heightIn(min = 55.dp).clickable {
+                                        Updater.clearSkippedVersion(context.sharedPreferences)
+                                        skippedUpdateVersion = null
+                                        context.shortToast(translation["update_skip_reset_toast"])
+                                    },
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(text = translation["update_skip_reset_action"], fontSize = 14.sp, color = skin.textPrimary)
+                                        Text(
+                                            text = translation.format("update_skip_reset_subtitle", "version" to skippedVersion),
+                                            fontSize = 12.sp,
+                                            color = skin.textSecondary
+                                        )
+                                    }
+                                    Icon(imageVector = Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null, tint = skin.textPrimary)
+                                }
+                            }
                         }
                     }
 
@@ -880,7 +903,7 @@ fun HomeSettings.AphelionSettingsContent(nav: NavBackStackEntry) {
                                 searchTarget.friendDisplayName?.let { displayName ->
                                     val username = searchTarget.friendUsername
                                     val formattedName = if (username != null && !username.equals(displayName, ignoreCase = true)) {
-                                        "$displayName ΓÇó @$username"
+                                        "$displayName Î“Ã‡Ã³ @$username"
                                     } else {
                                         displayName
                                     }
@@ -1053,7 +1076,7 @@ fun HomeSettings.AphelionSettingsContent(nav: NavBackStackEntry) {
                                             writer.appendLine(
                                                 "<div class=\"meta\">${
                                                     htmlEscape(
-                                                        "${dateFormatter.format(Date(parsed.timestamp))} ΓÇó $senderLabel ΓÇó ${
+                                                        "${dateFormatter.format(Date(parsed.timestamp))} Î“Ã‡Ã³ $senderLabel Î“Ã‡Ã³ ${
                                                             parsed.contentType.name.lowercase()
                                                         }"
                                                     )

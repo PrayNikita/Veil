@@ -220,7 +220,13 @@ if [ -f "$HOME/.cargo/env" ]; then
 fi
 
 # Ensure the requested toolchain (default: stable) is installed
-rustup toolchain install "$TOOLCHAIN" --profile minimal
+if ! rustup toolchain install "$TOOLCHAIN" --profile minimal; then
+  if ! rustup toolchain list 2>/dev/null | grep -q "$TOOLCHAIN"; then
+    echo "rustup: failed to install '$TOOLCHAIN' and it is not present locally" >&2
+    exit 1
+  fi
+  echo "rustup: '$TOOLCHAIN' install failed (likely offline); continuing with locally present toolchain" >&2
+fi
 
 if [ -n "${ANDROID_NDK_HOME:-}" ] && [ -d "$ANDROID_NDK_HOME" ]; then
   if ensure_ndk_for_host "$ANDROID_NDK_HOME"; then
@@ -290,7 +296,13 @@ else
   echo "OMVLL disabled for this build (USE_OMVLL=$USE_OMVLL)." >&2
 fi
 
-rustup target add --toolchain "$TOOLCHAIN" "$1"
+if ! rustup target add --toolchain "$TOOLCHAIN" "$1"; then
+  if ! rustup target list --toolchain "$TOOLCHAIN" 2>/dev/null | grep -q "$1"; then
+    echo "rustup: failed to add target '$1' and it is not installed for '$TOOLCHAIN'" >&2
+    exit 1
+  fi
+  echo "rustup: target add '$1' failed (likely offline); continuing with installed target" >&2
+fi
 
 HOST_CC=""
 if command -v gcc >/dev/null 2>&1; then

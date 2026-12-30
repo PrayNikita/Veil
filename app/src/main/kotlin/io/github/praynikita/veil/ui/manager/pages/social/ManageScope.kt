@@ -1,5 +1,6 @@
 package io.github.praynikita.veil.ui.manager.pages.social
 
+import android.app.Activity
 import android.content.Intent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
@@ -32,6 +33,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import io.github.praynikita.veil.bridge.ManagerBiometricPromptActivity
 import io.github.praynikita.veil.common.data.FriendStreaks
 import io.github.praynikita.veil.common.data.MessagingFriendInfo
 import io.github.praynikita.veil.common.data.MessagingGroupInfo
@@ -537,21 +539,29 @@ class ManageScope: Routes.Route() {
                                             )
                                         ),
                                         onClick = {
-                                            context.coroutineScope.launch {
-                                                val secretKey = Base64.encode(context.e2eeImplementation.getSharedSecretKey(friend.userId) ?: return@launch)
-                                                //TODO: fingerprint auth
-                                                context.activity!!.startActivity(Intent.createChooser(Intent().apply {
-                                                    action = Intent.ACTION_SEND
-                                                    putExtra(Intent.EXTRA_TEXT, secretKey)
-                                                    type = "text/plain"
-                                                }, "").apply {
-                                                    putExtra(Intent.EXTRA_INITIAL_INTENTS, arrayOf(
-                                                        Intent().apply {
-                                                            putExtra(Intent.EXTRA_TEXT, secretKey)
-                                                            putExtra(Intent.EXTRA_SUBJECT, secretKey)
-                                                        })
-                                                    )
-                                                })
+                                            val activity = context.activity
+                                            if (activity != null) {
+                                                routes.activityLauncher.launch(
+                                                    Intent(activity, ManagerBiometricPromptActivity::class.java),
+                                                    callback = share@{ resultCode, _ ->
+                                                        if (resultCode != Activity.RESULT_OK) return@share
+                                                        context.coroutineScope.launch {
+                                                            val secretKey = Base64.encode(context.e2eeImplementation.getSharedSecretKey(friend.userId) ?: return@launch)
+                                                            activity.startActivity(Intent.createChooser(Intent().apply {
+                                                                action = Intent.ACTION_SEND
+                                                                putExtra(Intent.EXTRA_TEXT, secretKey)
+                                                                type = "text/plain"
+                                                            }, "").apply {
+                                                                putExtra(Intent.EXTRA_INITIAL_INTENTS, arrayOf(
+                                                                    Intent().apply {
+                                                                        putExtra(Intent.EXTRA_TEXT, secretKey)
+                                                                        putExtra(Intent.EXTRA_SUBJECT, secretKey)
+                                                                    })
+                                                                )
+                                                            })
+                                                        }
+                                                    }
+                                                )
                                             }
                                         }
                                     )

@@ -160,6 +160,7 @@ class UITweaks : Feature("UITweaks") {
         val chatNoteRecordButton = getId("chat_note_record_button", "id")
         val unreadHintButton = getId("unread_hint_button", "id")
         val spotlightNavIds = listOf(
+            getId("ngs_spotlight_icon_container", "id"),
             getId("hova_nav_spotlight", "id"),
             getId("ngs_hova_nav_spotlight", "id"),
             getId("hova_nav_spotlight_tab", "id"),

@@ -76,14 +76,6 @@ class MediaUploadQualityOverride : Feature("Media Upload Quality Override") {
                     context.log.error("Failed to override image compression", e)
                 }
             }
-
-            try {
-                findClass("com.snap.camera.jni.SnapImageTranscoder").hook("nativeEncodeBitmapToJpeg", HookStage.BEFORE) {
-                    it.setResult(ByteArray(0))
-                }
-            } catch (e: Exception) {
-                context.log.warn("Failed to hook SnapImageTranscoder - this is expected on some Snapchat versions")
-            }
         }
     }
 }

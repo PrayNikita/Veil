@@ -56,11 +56,6 @@ class IntroShowcaseScreen(
     private val selectedAppsProvider: () -> Set<TargetApp> = { setOf(TargetApp.SNAPCHAT) },
     private val onSelectionChanged: (Set<TargetApp>) -> Unit = {}
 ) : SetupScreen() {
-    override fun onLeave() {
-        val preferredTarget = setupTargetOrder.firstOrNull { it in selectedAppsProvider() }
-        preferredTarget?.let { context.setActiveTargetApp(it) }
-    }
-
     @Composable
     override fun Content() {
         val skin = LocalVeilSkin.current

@@ -1,8 +1,7 @@
-package io.github.praynikita.veil
+﻿package io.github.praynikita.veil
 
 import android.util.Log
 import com.google.gson.GsonBuilder
-import io.github.praynikita.veil.common.TargetApp
 import io.github.praynikita.veil.common.data.FileType
 import io.github.praynikita.veil.common.logger.AbstractLogger
 import io.github.praynikita.veil.common.logger.LogChannel
@@ -129,8 +128,6 @@ class LogManager(
 ): AbstractLogger(LogChannel.MANAGER) {
     companion object {
         private val LOG_LIFETIME = 24.hours
-        private const val REDDIT_LOG_OFFSET_PREF = "reddit_xposed_log_offset"
-        private const val WHATSAPP_LOG_OFFSET_PREF = "whatsapp_xposed_log_offset"
     }
 
     private val printLogLock = Any()
@@ -157,7 +154,6 @@ class LogManager(
         if (System.currentTimeMillis() - remoteSideContext.sharedPreferences.getLong("last_created", 0) > LOG_LIFETIME.inWholeMilliseconds) {
             newLogFile()
         }
-        syncExternalTargetLogs()
     }
 
     fun internalLog(tag: String, logLevel: LogLevel, message: Any?) {
@@ -203,18 +199,10 @@ class LogManager(
 
     fun clearLogs() {
         logFolder.listFiles()?.forEach { it.delete() }
-        remoteSideContext.sharedPreferences.edit()
-            .remove(REDDIT_LOG_OFFSET_PREF)
-            .remove(WHATSAPP_LOG_OFFSET_PREF)
-            .apply()
         newLogFile()
     }
 
     fun exportLogsToZip(outputStream: OutputStream) {
-        exportLogsToZip(outputStream, null)
-    }
-
-    fun exportLogsToZip(outputStream: OutputStream, targetApp: TargetApp?) {
         ZipOutputStream(outputStream).use { zipOutputStream ->
             fun putEntry(fileName: String, writer: ZipOutputStream.() -> Unit) {
                 zipOutputStream.putNextEntry(ZipEntry(fileName))
@@ -236,125 +224,9 @@ class LogManager(
             // add log files to zip
             logFolder.walk().forEach {
                 if (it.isFile) {
-                    val content = if (targetApp == null) {
-                        it.readText(Charsets.UTF_8)
-                    } else {
-                        it.readLines(Charsets.UTF_8)
-                            .filter { line ->
-                                val parsed = LogLine.fromString(line.removePrefix("|"))
-                                parsed != null && isLogForTarget(parsed, targetApp)
-                            }
-                            .joinToString("\n")
-                            .let { text -> if (text.isBlank()) text else "$text\n" }
-                    }
-                    if (targetApp == null || content.isNotBlank()) {
-                        putEntry(it.name) {
-                            write(content.toByteArray(Charsets.UTF_8))
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    fun isLogForTarget(line: LogLine, targetApp: TargetApp): Boolean {
-        val isReddit = isRedditLog(line)
-        val isWhatsApp = isWhatsAppLog(line)
-        val isInstagram = isInstagramLog(line)
-        return when (targetApp) {
-            TargetApp.REDDIT -> isReddit
-            TargetApp.WHATSAPP -> isWhatsApp
-            TargetApp.INSTAGRAM -> isInstagram
-            TargetApp.SNAPCHAT -> !isReddit && !isWhatsApp && !isInstagram
-        }
-    }
-
-    private fun isRedditLog(line: LogLine): Boolean {
-        return line.tag.contains("reddit", ignoreCase = true) ||
-                line.message.contains("[reddit]", ignoreCase = true) ||
-                line.message.contains("reddit:", ignoreCase = true)
-    }
-
-    private fun isWhatsAppLog(line: LogLine): Boolean {
-        return line.tag.contains("whatsapp", ignoreCase = true) ||
-                line.tag.contains("veilwa", ignoreCase = true) ||
-                line.message.contains("[whatsapp]", ignoreCase = true) ||
-                line.message.contains("whatsapp:", ignoreCase = true) ||
-                line.message.contains("veilwa", ignoreCase = true)
-    }
-
-    private fun isInstagramLog(line: LogLine): Boolean {
-        return line.tag.contains("instagram", ignoreCase = true) ||
-                line.tag.contains("veilinsta", ignoreCase = true) ||
-                line.message.contains("[instagram]", ignoreCase = true) ||
-                line.message.contains("instagram:", ignoreCase = true) ||
-                line.message.contains("veilinsta", ignoreCase = true)
-    }
-
-    private fun markExternalTargetLogs(text: String, markerTag: String, isTargetLog: (LogLine) -> Boolean): String {
-        return text.lineSequence()
-            .filter { it.isNotBlank() }
-            .joinToString("\n") { rawLine ->
-                val lineBody = rawLine.removePrefix("|").trimEnd()
-                val parsed = LogLine.fromString(lineBody)
-                val marked = if (parsed == null || isTargetLog(parsed)) {
-                    lineBody
-                } else {
-                    LogLine(parsed.logLevel, parsed.dateTime, markerTag, parsed.message).toString()
-                }
-                "|$marked"
-            }
-            .let { marked -> if (marked.isBlank()) marked else "$marked\n" }
-    }
-
-    private fun markExternalRedditLogs(text: String): String {
-        return markExternalTargetLogs(text, "VeilReddit", ::isRedditLog)
-    }
-
-    private fun markExternalWhatsAppLogs(text: String): String {
-        return markExternalTargetLogs(text, "VeilWA", ::isWhatsAppLog)
-    }
-
-    private fun syncExternalTargetLogs() {
-        syncExternalRedditLogs()
-        syncExternalWhatsAppLogs()
-    }
-
-    private fun syncExternalRedditLogs() {
-        syncExternalLog("reddit_xposed.log", REDDIT_LOG_OFFSET_PREF, ::markExternalRedditLogs)
-    }
-
-    private fun syncExternalWhatsAppLogs() {
-        syncExternalLog("whatsapp_xposed.log", WHATSAPP_LOG_OFFSET_PREF, ::markExternalWhatsAppLogs)
-    }
-
-    private fun syncExternalLog(
-        fileName: String,
-        offsetPreference: String,
-        marker: (String) -> String
-    ) {
-        synchronized(printLogLock) {
-            runCatching {
-                val externalLog = File(
-                    "/storage/emulated/0/Android/media/${remoteSideContext.androidContext.packageName}/logs",
-                    fileName
-                )
-                if (!externalLog.exists()) return@runCatching
-                val prefs = remoteSideContext.sharedPreferences
-                val storedOffset = prefs.getLong(offsetPreference, 0L)
-                val offset = storedOffset.takeIf { it in 0..externalLog.length() } ?: 0L
-                if (offset >= externalLog.length()) return@runCatching
-                RandomAccessFile(externalLog, "r").use { input ->
-                    input.seek(offset)
-                    val bytes = ByteArray((externalLog.length() - offset).coerceAtMost(256 * 1024L).toInt())
-                    val read = input.read(bytes)
-                    if (read > 0) {
-                        val text = String(bytes, 0, read, Charsets.UTF_8)
-                        val completeText = if (text.endsWith("\n")) text else text.substringBeforeLast("\n", "")
-                        if (completeText.isNotBlank()) {
-                            logFile?.appendText(marker(completeText), Charsets.UTF_8)
-                        }
-                        prefs.edit().putLong(offsetPreference, input.filePointer).apply()
+                    val content = it.readText(Charsets.UTF_8)
+                    putEntry(it.name) {
+                        write(content.toByteArray(Charsets.UTF_8))
                     }
                 }
             }
@@ -362,7 +234,6 @@ class LogManager(
     }
 
     fun newReader(onAddLine: (LogLine) -> Unit): LogReader {
-        syncExternalTargetLogs()
         return LogReader(logFile!!).also {
             lineAddListener = { line -> it.incrementLineCount(); onAddLine(line) }
         }

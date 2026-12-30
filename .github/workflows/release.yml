@@ -10,6 +10,11 @@ on:
         description: 'Upload to CI channel'
         required: false
         type: boolean
+      prerelease:
+        description: 'Publish as GitHub pre-release using changelogs-prerelease.txt'
+        required: false
+        type: boolean
+        default: false
 jobs:
   job_armv8:
     runs-on: ubuntu-latest
@@ -227,14 +232,22 @@ jobs:
       - name: Create Release with all APKs
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PRERELEASE: ${{ inputs.prerelease }}
         run: |
-          VERSION=$(awk 'NR==1 && $1=="##" {print $2; exit}' changelogs-stable.txt)
-          NOTE=$(awk 'NR==1 {next} /^## / {exit} {sub(/^[[:space:]]+/, "", $0); print}' changelogs-stable.txt)
+          if [ "${PRERELEASE}" = "true" ]; then
+            CHANGELOG_FILE="changelogs-prerelease.txt"
+            RELEASE_FLAGS="--prerelease"
+          else
+            CHANGELOG_FILE="changelogs-stable.txt"
+            RELEASE_FLAGS=""
+          fi
+          VERSION=$(awk 'NR==1 && $1=="##" {print $2; exit}' "$CHANGELOG_FILE")
+          NOTE=$(awk 'NR==1 {next} /^## / {exit} {sub(/^[[:space:]]+/, "", $0); print}' "$CHANGELOG_FILE")
           if [ -z "${VERSION}" ] || [ -z "${NOTE}" ]; then
-            echo "Failed to parse changelogs-stable.txt for release title/body." >&2
+            echo "Failed to parse ${CHANGELOG_FILE} for release title/body." >&2
             exit 1
           fi
           TITLE="${VERSION}"
           APKLIST=$(find ./all-apks -type f -name '*.apk' | tr '\n' ' ')
           echo "APKS: $APKLIST"
-          gh release create "$VERSION" $APKLIST --repo ${{ github.repository }} --title "$TITLE" --notes "$NOTE"
+          gh release create "$VERSION" $APKLIST --repo ${{ github.repository }} --title "$TITLE" --notes "$NOTE" $RELEASE_FLAGS
