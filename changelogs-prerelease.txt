@@ -1,3 +1,16 @@
+## v1.7.9-beta.1
+- New: Beta testing channel for GitHub pre-release updates (also included in stable v1.7.8)
+- New: Required Snapchat version hint on patch and repatch screens
+- Fix: Auto Patcher no longer resets after pressing Install on Android 16 (issue #12)
+- New: Optional skip for offered updates and refreshed Aphelion-injected Snapchat UI
+- Change: Snapchat-only cleanup - removed non-Snapchat targets and legacy/dead features
+- Fix: Ad filtering, randomized spotlight auto-skip timing, and no loopback redirects for ad server URLs
+- Security: Ban-risk warnings, safer defaults, hardened native hooks and camera-roll bypass
+- Security: E2EE AES-GCM/Keystore wrapping and cleanup, biometric auth for E2EE key export, loopback-only media server, hardened HeadlessPatchActivity intents
+- Fix: Screenshot detection hardening, setup/UI slide-in cleanup, removed obsolete signal-hunt easter egg
+- Fix: Spotlight icon container, add-friend button injection, pin/unpin endpoints, media upload quality hook, and dead unsaveable options (PR #16)
+- Build: Updated rand to 0.8.6 and removed unused zip crate
+
 ## v1.1.0
 - Fix: Download Context Menu now resolves Message Logger deleted media when available.
 - Fix: message preview overlap in French.
