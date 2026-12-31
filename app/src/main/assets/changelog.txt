@@ -1,6 +1,6 @@
-What's new in 1.7.9-beta.1
+What's new in 1.8-beta.1
 
-- Beta pre-release includes all v1.7.8 changes plus the latest dev fixes and hardening
+- Includes all v1.7.9 stable fixes: AI assistant/Chimaera removed and ban-risk notices added
 - Screenshot detection hardening and UI/feature fixes
 - Ad blocking, native hook, E2EE and media server security improvements
 - Snapchat-only cleanup and updated injected UI
