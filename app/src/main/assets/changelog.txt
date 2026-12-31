@@ -1,5 +1,6 @@
-What's new in 1.8-beta.1
+What's new in 1.8-beta.2
 
+- Fixed: Native Snapchat chat action menu is preserved alongside the Veil overlay
 - Includes all v1.7.9 stable fixes: AI assistant/Chimaera removed and ban-risk notices added
 - Screenshot detection hardening and UI/feature fixes
 - Ad blocking, native hook, E2EE and media server security improvements

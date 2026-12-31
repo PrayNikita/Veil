@@ -1,4 +1,5 @@
-## v1.8-beta.1
+## v1.8-beta.2
+- Fix: Preserve the native Snapchat chat action menu alongside the Veil overlay
 - Includes stable v1.7.9 fixes: Chimaera game and AI assistant removed, ban-risk notices added
 - New: Beta testing channel for GitHub pre-release updates (also included in stable v1.7.8)
 - New: Required Snapchat version hint on patch and repatch screens
